@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ch18-02-trait 对象</title>
+<style>
+:root { --fg:#1f2328; --muted:#6a737d; --line:#e3e6ea; --bg:#fffdf9; --code-bg:#f6f8fa;
+        --quote-bg:#fafbfc; --th-bg:#f2f4f6; --top-bg:rgba(255,253,249,.94); --link:#0b6bcb; }
+html.dark { --fg:#d6dce4; --muted:#8b949e; --line:#2b313a; --bg:#111316; --code-bg:#1a1e24;
+        --quote-bg:#171a1f; --th-bg:#1c2027; --top-bg:rgba(17,19,22,.94); --link:#6cb6ff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:17px; line-height:1.8; transition:background .2s,color .2s; }
+.wrap { max-width:820px; margin:0 auto; padding:28px 22px 90px; }
+.topbar { position:sticky; top:0; z-index:9; background:var(--top-bg); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line); padding:8px 0; margin-bottom:8px; font-size:14px;
+  color:var(--muted); display:flex; align-items:center; gap:12px; }
+.topbar a { color:var(--muted); text-decoration:none; }
+.topbar a:hover { color:var(--link); }
+.topbar .sp { flex:1; }
+#theme { cursor:pointer; border:1px solid var(--line); background:none; color:var(--muted);
+  border-radius:999px; padding:3px 12px; font-size:14px; font-family:inherit; }
+#theme:hover { color:var(--link); border-color:var(--link); }
+h1 { font-size:1.9em; line-height:1.4; margin:1.4em 0 .7em; border-bottom:2px solid var(--line); padding-bottom:.3em; }
+h2 { font-size:1.45em; margin:1.6em 0 .6em; }
+h3 { font-size:1.18em; margin:1.4em 0 .5em; }
+h4 { font-size:1.05em; margin:1.2em 0 .4em; }
+p { margin:.85em 0; }
+a { color:var(--link); }
+code { font-family:Consolas,"Cascadia Code","JetBrains Mono",monospace; font-size:.9em;
+  background:rgba(127,127,127,.16); padding:.12em .35em; border-radius:4px; }
+pre { margin:1.1em 0; }
+.codehilite { background:var(--code-bg); border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+.codehilite pre { margin:0; padding:14px 16px; background:transparent; }
+.codehilite code { background:none; padding:0; font-size:13.5px; line-height:1.65; }
+blockquote { margin:1em 0; padding:.4em 1em; border-left:4px solid var(--line);
+  background:var(--quote-bg); color:var(--muted); }
+blockquote.cb-quote { padding:0; background:none; border:none; margin:1.1em 0; color:inherit; }
+.caption { display:block; text-align:center; color:var(--muted); font-size:.86em; margin:-.4em 0 1.4em; }
+img { max-width:100%; }
+table { border-collapse:collapse; margin:1em 0; font-size:.95em; }
+th,td { border:1px solid var(--line); padding:6px 12px; }
+th { background:var(--th-bg); }
+hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
+ul,ol { padding-left:1.6em; }
+.nav { display:flex; justify-content:space-between; gap:16px; margin-top:3em;
+  padding-top:1.2em; border-top:1px solid var(--line); font-size:.92em; }
+.nav a { text-decoration:none; }
+.toc { margin-top:1.6em; }
+.toc h2 { font-size:1.15em; color:var(--muted); font-weight:600; }
+.toc ol { padding-left:1.4em; }
+.toc li { margin:.3em 0; }
+.toc a { text-decoration:none; }
+.toc a:hover { text-decoration:underline; }
+
+.codehilite .hll { background-color: #ffffcc }
+.codehilite  { background: #f0f0f0; }
+.codehilite .c { color: #60a0b0; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #FF0000 } /* Error */
+.codehilite .k { color: #007020; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666666 } /* Operator */
+.codehilite .ch { color: #60a0b0; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #60a0b0; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #007020 } /* Comment.Preproc */
+.codehilite .cpf { color: #60a0b0; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #60a0b0; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #60a0b0; background-color: #fff0f0 } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .gr { color: #FF0000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #888888 } /* Generic.Output */
+.codehilite .gp { color: #c65d09; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #0044DD } /* Generic.Traceback */
+.codehilite .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #007020 } /* Keyword.Pseudo */
+.codehilite .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #902000 } /* Keyword.Type */
+.codehilite .m { color: #40a070 } /* Literal.Number */
+.codehilite .s { color: #4070a0 } /* Literal.String */
+.codehilite .na { color: #4070a0 } /* Name.Attribute */
+.codehilite .nb { color: #007020 } /* Name.Builtin */
+.codehilite .nc { color: #0e84b5; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #60add5 } /* Name.Constant */
+.codehilite .nd { color: #555555; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #d55537; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #007020 } /* Name.Exception */
+.codehilite .nf { color: #06287e } /* Name.Function */
+.codehilite .nl { color: #002070; font-weight: bold } /* Name.Label */
+.codehilite .nn { color: #0e84b5; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #bb60d5 } /* Name.Variable */
+.codehilite .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #bbbbbb } /* Text.Whitespace */
+.codehilite .mb { color: #40a070 } /* Literal.Number.Bin */
+.codehilite .mf { color: #40a070 } /* Literal.Number.Float */
+.codehilite .mh { color: #40a070 } /* Literal.Number.Hex */
+.codehilite .mi { color: #40a070 } /* Literal.Number.Integer */
+.codehilite .mo { color: #40a070 } /* Literal.Number.Oct */
+.codehilite .sa { color: #4070a0 } /* Literal.String.Affix */
+.codehilite .sb { color: #4070a0 } /* Literal.String.Backtick */
+.codehilite .sc { color: #4070a0 } /* Literal.String.Char */
+.codehilite .dl { color: #4070a0 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #4070a0; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #4070a0 } /* Literal.String.Double */
+.codehilite .se { color: #4070a0; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #4070a0 } /* Literal.String.Heredoc */
+.codehilite .si { color: #70a0d0; font-style: italic } /* Literal.String.Interpol */
+.codehilite .sx { color: #c65d09 } /* Literal.String.Other */
+.codehilite .sr { color: #235388 } /* Literal.String.Regex */
+.codehilite .s1 { color: #4070a0 } /* Literal.String.Single */
+.codehilite .ss { color: #517918 } /* Literal.String.Symbol */
+.codehilite .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #06287e } /* Name.Function.Magic */
+.codehilite .vc { color: #bb60d5 } /* Name.Variable.Class */
+.codehilite .vg { color: #bb60d5 } /* Name.Variable.Global */
+.codehilite .vi { color: #bb60d5 } /* Name.Variable.Instance */
+.codehilite .vm { color: #bb60d5 } /* Name.Variable.Magic */
+.codehilite .il { color: #40a070 } /* Literal.Number.Integer.Long */
+html.dark .codehilite .hll { background-color: #49483e }
+html.dark .codehilite  { background: #272822; color: #f8f8f2 }
+html.dark .codehilite .c { color: #75715e } /* Comment */
+html.dark .codehilite .err { color: #960050; background-color: #1e0010 } /* Error */
+html.dark .codehilite .k { color: #66d9ef } /* Keyword */
+html.dark .codehilite .l { color: #ae81ff } /* Literal */
+html.dark .codehilite .n { color: #f8f8f2 } /* Name */
+html.dark .codehilite .o { color: #f92672 } /* Operator */
+html.dark .codehilite .p { color: #f8f8f2 } /* Punctuation */
+html.dark .codehilite .ch { color: #75715e } /* Comment.Hashbang */
+html.dark .codehilite .cm { color: #75715e } /* Comment.Multiline */
+html.dark .codehilite .cp { color: #75715e } /* Comment.Preproc */
+html.dark .codehilite .cpf { color: #75715e } /* Comment.PreprocFile */
+html.dark .codehilite .c1 { color: #75715e } /* Comment.Single */
+html.dark .codehilite .cs { color: #75715e } /* Comment.Special */
+html.dark .codehilite .gd { color: #f92672 } /* Generic.Deleted */
+html.dark .codehilite .ge { font-style: italic } /* Generic.Emph */
+html.dark .codehilite .gi { color: #a6e22e } /* Generic.Inserted */
+html.dark .codehilite .gs { font-weight: bold } /* Generic.Strong */
+html.dark .codehilite .gu { color: #75715e } /* Generic.Subheading */
+html.dark .codehilite .kc { color: #66d9ef } /* Keyword.Constant */
+html.dark .codehilite .kd { color: #66d9ef } /* Keyword.Declaration */
+html.dark .codehilite .kn { color: #f92672 } /* Keyword.Namespace */
+html.dark .codehilite .kp { color: #66d9ef } /* Keyword.Pseudo */
+html.dark .codehilite .kr { color: #66d9ef } /* Keyword.Reserved */
+html.dark .codehilite .kt { color: #66d9ef } /* Keyword.Type */
+html.dark .codehilite .ld { color: #e6db74 } /* Literal.Date */
+html.dark .codehilite .m { color: #ae81ff } /* Literal.Number */
+html.dark .codehilite .s { color: #e6db74 } /* Literal.String */
+html.dark .codehilite .na { color: #a6e22e } /* Name.Attribute */
+html.dark .codehilite .nb { color: #f8f8f2 } /* Name.Builtin */
+html.dark .codehilite .nc { color: #a6e22e } /* Name.Class */
+html.dark .codehilite .no { color: #66d9ef } /* Name.Constant */
+html.dark .codehilite .nd { color: #a6e22e } /* Name.Decorator */
+html.dark .codehilite .ni { color: #f8f8f2 } /* Name.Entity */
+html.dark .codehilite .ne { color: #a6e22e } /* Name.Exception */
+html.dark .codehilite .nf { color: #a6e22e } /* Name.Function */
+html.dark .codehilite .nl { color: #f8f8f2 } /* Name.Label */
+html.dark .codehilite .nn { color: #f8f8f2 } /* Name.Namespace */
+html.dark .codehilite .nx { color: #a6e22e } /* Name.Other */
+html.dark .codehilite .py { color: #f8f8f2 } /* Name.Property */
+html.dark .codehilite .nt { color: #f92672 } /* Name.Tag */
+html.dark .codehilite .nv { color: #f8f8f2 } /* Name.Variable */
+html.dark .codehilite .ow { color: #f92672 } /* Operator.Word */
+html.dark .codehilite .w { color: #f8f8f2 } /* Text.Whitespace */
+html.dark .codehilite .mb { color: #ae81ff } /* Literal.Number.Bin */
+html.dark .codehilite .mf { color: #ae81ff } /* Literal.Number.Float */
+html.dark .codehilite .mh { color: #ae81ff } /* Literal.Number.Hex */
+html.dark .codehilite .mi { color: #ae81ff } /* Literal.Number.Integer */
+html.dark .codehilite .mo { color: #ae81ff } /* Literal.Number.Oct */
+html.dark .codehilite .sa { color: #e6db74 } /* Literal.String.Affix */
+html.dark .codehilite .sb { color: #e6db74 } /* Literal.String.Backtick */
+html.dark .codehilite .sc { color: #e6db74 } /* Literal.String.Char */
+html.dark .codehilite .dl { color: #e6db74 } /* Literal.String.Delimiter */
+html.dark .codehilite .sd { color: #e6db74 } /* Literal.String.Doc */
+html.dark .codehilite .s2 { color: #e6db74 } /* Literal.String.Double */
+html.dark .codehilite .se { color: #ae81ff } /* Literal.String.Escape */
+html.dark .codehilite .sh { color: #e6db74 } /* Literal.String.Heredoc */
+html.dark .codehilite .si { color: #e6db74 } /* Literal.String.Interpol */
+html.dark .codehilite .sx { color: #e6db74 } /* Literal.String.Other */
+html.dark .codehilite .sr { color: #e6db74 } /* Literal.String.Regex */
+html.dark .codehilite .s1 { color: #e6db74 } /* Literal.String.Single */
+html.dark .codehilite .ss { color: #e6db74 } /* Literal.String.Symbol */
+html.dark .codehilite .bp { color: #f8f8f2 } /* Name.Builtin.Pseudo */
+html.dark .codehilite .fm { color: #a6e22e } /* Name.Function.Magic */
+html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
+html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
+html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
+html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+<body><div class="wrap">
+<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="using-trait-objects-that-allow-for-values-of-different-types"></a></p>
+<h2 id="用-trait-对象抽象共享行为"><a id="using-trait-objects-to-abstract-over-shared-behavior"></a>用 trait 对象抽象共享行为</h2>
+<p>第 8 章提到过，vector 的一个局限是它只能存放同一种类型的元素。示例 8-9 里我们用过一种变通做法：定义一个 <code>SpreadsheetCell</code> 枚举，让不同的变体分别存放整数、浮点数和文本。这样，每个单元格可以存放不同类型的数据，同时仍然可以用一个 vector 表示一整行单元格。当我们可互换的元素是一组在编译代码时就已知的固定类型时，这是一个完全可行的方案。</p>
+<p>然而，有时候我们希望库的使用者能够在特定情境下扩展可用的类型集合。为了展示如何做到这一点，我们会创建一个图形用户界面（graphical user interface，GUI）工具的例子：它遍历一个列表，对其中每一项调用 <code>draw</code> 方法，把它画到屏幕上——这是 GUI 工具中很常见的技术。我们将创建一个名为 <code>gui</code> 的库 crate，其中包含一个 GUI 库的结构。这个 crate 可以包含一些供人使用的类型，例如 <code>Button</code> 或 <code>TextField</code>。此外，<code>gui</code> 的使用者会想创建自己的、可以绘制的类型：比如，一位程序员可能添加一个 <code>Image</code>，另一位可能添加一个 <code>SelectBox</code>。</p>
+<p>在编写这个库的时候，我们无法知道、也无法定义其他程序员可能想要创建的所有类型。但我们知道，<code>gui</code> 需要记录许多不同类型的值，并且需要对这些类型各异的每个值调用 <code>draw</code> 方法。它不需要确切知道调用 <code>draw</code> 方法时会发生什么，只需要知道那个值提供了这个方法供我们调用。</p>
+<p>在支持继承的语言里，要这样做，可以定义一个名为 <code>Component</code> 的类，它带有一个名为 <code>draw</code> 的方法。<code>Button</code>、<code>Image</code> 和 <code>SelectBox</code> 等其他类会继承 <code>Component</code>，从而继承 <code>draw</code> 方法。它们可以各自覆盖 <code>draw</code> 方法，定义自己的行为，而框架则可以把所有这些类型都当作 <code>Component</code> 的实例，在它们上面调用 <code>draw</code>。但 Rust 没有继承，所以我们需要用另一种方式组织 <code>gui</code> 库，让使用者能够创建与该库兼容的新类型。</p>
+<h3 id="为共同行为定义-trait"><a id="defining-a-trait-for-common-behavior"></a>为共同行为定义 trait</h3>
+<p>为了实现我们希望 <code>gui</code> 具备的行为，我们定义一个名为 <code>Draw</code> 的 trait，其中只有一个名为 <code>draw</code> 的方法。接着，我们可以定义一个存放 trait 对象的 vector。<em>trait 对象</em>（trait object）同时指向两样东西：一个实现了我们指定 trait 的类型的实例，以及一张用于在运行时查找该类型的 trait 方法的表。创建 trait 对象时，我们先指定某种指针，比如引用或 <code>Box&lt;T&gt;</code> 智能指针，然后写 <code>dyn</code> 关键字，再指定相关的 trait。（trait 对象为什么必须使用指针，我们会在第 20 章的<a href="ch20-03-%E9%AB%98%E7%BA%A7%E7%B1%BB%E5%9E%8B.html#dynamically-sized-types-and-the-sized-trait">“动态大小类型和 <code>Sized</code> trait”</a><!-- ignore -->中讨论。）trait 对象可以用在泛型或具体类型的位置上。凡是我们使用 trait 对象的地方，Rust 的类型系统都会在编译时确保用在该上下文中的任何值实现了 trait 对象的 trait。因此，我们不必在编译时就知道所有可能的类型。</p>
+<p>前面提过，在 Rust 里我们避免把结构体和枚举称为“对象”，以便与其他语言中的对象区分开。在结构体或枚举中，结构体字段里的数据和 <code>impl</code> 块里的行为是分开的，而在其他语言中，合并成一个概念的数据与行为往往被称为对象。trait 对象与其他语言中的对象不同，因为我们不能给 trait 对象添加数据。trait 对象也不像其他语言中的对象那样用途广泛：它专门的用途是允许在共同行为之上进行抽象。</p>
+<p>示例 18-3 展示了如何定义一个名为 <code>Draw</code> 的 trait，其中有一个名为 <code>draw</code> 的方法。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">trait</span><span class="w"> </span><span class="n">Draw</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">draw</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-3：<code>Draw</code> trait 的定义</span></p>
+<p>在第 10 章讨论如何定义 trait 时，这个语法应该已经见过了。接下来是一些新语法：示例 18-4 定义了一个名为 <code>Screen</code> 的结构体，它持有名为 <code>components</code> 的 vector。这个 vector 的类型是 <code>Box&lt;dyn Draw&gt;</code>，也就是一个 trait 对象；它可以代表 <code>Box</code> 内任何实现了 <code>Draw</code> trait 的类型。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">trait</span><span class="w"> </span><span class="n">Draw</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">draw</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">Screen</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">components</span>: <span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">Draw</span><span class="o">&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-4：<code>Screen</code> 结构体的定义，它的 <code>components</code> 字段存放由实现了 <code>Draw</code> trait 的 trait 对象组成的 vector</span></p>
+<p>在 <code>Screen</code> 结构体上，我们会定义一个名为 <code>run</code> 的方法，它对每个 <code>components</code> 调用 <code>draw</code> 方法，如示例 18-5 所示。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">trait</span><span class="w"> </span><span class="n">Draw</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">draw</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">Screen</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">components</span>: <span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">Draw</span><span class="o">&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Screen</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">run</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">component</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">components</span><span class="p">.</span><span class="n">iter</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">component</span><span class="p">.</span><span class="n">draw</span><span class="p">();</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-5：<code>Screen</code> 上的 <code>run</code> 方法，它会对每个 component 调用 <code>draw</code> 方法</span></p>
+<p>这种工作方式与定义一个使用泛型类型参数和 trait bound 的结构体不同。泛型类型参数一次只能代入一个具体类型，而 trait 对象允许在运行时由多个具体类型来充当。例如，我们可以像示例 18-6 那样，用泛型和 trait bound 来定义 <code>Screen</code> 结构体。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">trait</span><span class="w"> </span><span class="n">Draw</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">draw</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">Screen</span><span class="o">&lt;</span><span class="n">T</span>: <span class="nc">Draw</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">components</span>: <span class="nb">Vec</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Screen</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"></span>
+<span class="k">where</span><span class="w"></span>
+<span class="w">    </span><span class="n">T</span>: <span class="nc">Draw</span><span class="p">,</span><span class="w"></span>
+<span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">run</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">component</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">components</span><span class="p">.</span><span class="n">iter</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">component</span><span class="p">.</span><span class="n">draw</span><span class="p">();</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-6：使用泛型和 trait bound 的另一种 <code>Screen</code> 结构体及其 <code>run</code> 方法实现</span></p>
+<p>这会限制我们只能使用这样一个 <code>Screen</code> 实例：它的组件列表要么全是 <code>Button</code> 类型，要么全是 <code>TextField</code> 类型。如果你面对的始终是同质的集合，那么使用泛型和 trait bound 更合适，因为这些定义会在编译时按具体类型进行单态化。</p>
+<p>另一方面，用 trait 对象的方法，一个 <code>Screen</code> 实例可以持有这样一个 <code>Vec&lt;T&gt;</code>：里面既有 <code>Box&lt;Button&gt;</code>，也有 <code>Box&lt;TextField&gt;</code>。我们来看看它是如何工作的，之后再谈运行时性能方面的影响。</p>
+<h3 id="实现-trait"><a id="implementing-the-trait"></a>实现 trait</h3>
+<p>现在我们来添加一些实现了 <code>Draw</code> trait 的类型。我们将提供 <code>Button</code> 类型。再强调一次，真正实现一个 GUI 库超出了本书的范围，所以 <code>draw</code> 方法体内不会有任何有用的实现。可以想象一下实现大致是什么样子：一个 <code>Button</code> 结构体可能会有 <code>width</code>、<code>height</code> 和 <code>label</code> 字段，如示例 18-7 所示。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">trait</span><span class="w"> </span><span class="n">Draw</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">draw</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">Screen</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">components</span>: <span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">Draw</span><span class="o">&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Screen</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">run</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">component</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">components</span><span class="p">.</span><span class="n">iter</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">component</span><span class="p">.</span><span class="n">draw</span><span class="p">();</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">Button</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">width</span>: <span class="kt">u32</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">height</span>: <span class="kt">u32</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="n">label</span>: <span class="nb">String</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Draw</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Button</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">draw</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="c1">// 实际绘制按钮的代码</span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-7：一个实现了 <code>Draw</code> trait 的 <code>Button</code> 结构体</span></p>
+<p><code>Button</code> 上的 <code>width</code>、<code>height</code> 和 <code>label</code> 字段与其他组件上的字段不同；例如，<code>TextField</code> 类型可能有同样这几个字段，外加一个 <code>placeholder</code> 字段。我们想在屏幕上绘制的每一种类型都会实现 <code>Draw</code> trait，但在 <code>draw</code> 方法中使用不同的代码，定义如何绘制该类型，就像这里的 <code>Button</code> 一样（如前所述，不包含实际的 GUI 代码）。比如，<code>Button</code> 类型可能还有一个额外的 <code>impl</code> 块，里面的方法处理用户点击按钮时发生的事情。这类方法不适用于 <code>TextField</code> 之类的类型。</p>
+<p>如果使用我们库的人决定实现一个 <code>SelectBox</code> 结构体，带有 <code>width</code>、<code>height</code> 和 <code>options</code> 字段，那么他也会在 <code>SelectBox</code> 类型上实现 <code>Draw</code> trait，如示例 18-8 所示。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">gui</span>::<span class="n">Draw</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">SelectBox</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">width</span>: <span class="kt">u32</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">height</span>: <span class="kt">u32</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">options</span>: <span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Draw</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">SelectBox</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">draw</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="c1">// 实际绘制选择框的代码</span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-8：另一个使用 <code>gui</code> 的 crate，它在 <code>SelectBox</code> 结构体上实现了 <code>Draw</code> trait</span></p>
+<p>现在，库的使用者可以编写自己的 <code>main</code> 函数来创建一个 <code>Screen</code> 实例。他们可以把 <code>SelectBox</code> 和 <code>Button</code> 各自放进一个 <code>Box&lt;T&gt;</code>，使其成为 trait 对象，再添加到 <code>Screen</code> 实例中。接着就可以调用 <code>Screen</code> 实例上的 <code>run</code> 方法，它会依次对每个组件调用 <code>draw</code>。示例 18-9 展示了这个实现。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">gui</span>::<span class="n">Draw</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">SelectBox</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">width</span>: <span class="kt">u32</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">height</span>: <span class="kt">u32</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">options</span>: <span class="nb">Vec</span><span class="o">&lt;</span><span class="nb">String</span><span class="o">&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Draw</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">SelectBox</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">draw</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="c1">// 实际绘制选择框的代码</span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">use</span><span class="w"> </span><span class="n">gui</span>::<span class="p">{</span><span class="n">Button</span><span class="p">,</span><span class="w"> </span><span class="n">Screen</span><span class="p">};</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">screen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Screen</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">components</span>: <span class="nc">vec</span><span class="o">!</span><span class="p">[</span><span class="w"></span>
+<span class="w">            </span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">SelectBox</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                </span><span class="n">width</span>: <span class="mi">75</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="n">height</span>: <span class="mi">10</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="n">options</span>: <span class="nc">vec</span><span class="o">!</span><span class="p">[</span><span class="w"></span>
+<span class="w">                    </span><span class="nb">String</span>::<span class="n">from</span><span class="p">(</span><span class="s">&quot;Yes&quot;</span><span class="p">),</span><span class="w"></span>
+<span class="w">                    </span><span class="nb">String</span>::<span class="n">from</span><span class="p">(</span><span class="s">&quot;Maybe&quot;</span><span class="p">),</span><span class="w"></span>
+<span class="w">                    </span><span class="nb">String</span>::<span class="n">from</span><span class="p">(</span><span class="s">&quot;No&quot;</span><span class="p">),</span><span class="w"></span>
+<span class="w">                </span><span class="p">],</span><span class="w"></span>
+<span class="w">            </span><span class="p">}),</span><span class="w"></span>
+<span class="w">            </span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">Button</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                </span><span class="n">width</span>: <span class="mi">50</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="n">height</span>: <span class="mi">10</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="n">label</span>: <span class="nb">String</span>::<span class="n">from</span><span class="p">(</span><span class="s">&quot;OK&quot;</span><span class="p">),</span><span class="w"></span>
+<span class="w">            </span><span class="p">}),</span><span class="w"></span>
+<span class="w">        </span><span class="p">],</span><span class="w"></span>
+<span class="w">    </span><span class="p">};</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">screen</span><span class="p">.</span><span class="n">run</span><span class="p">();</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-9：使用 trait 对象存放实现了同一 trait 的不同类型的值</span></p>
+<p>我们编写这个库的时候，并不知道有人可能会添加 <code>SelectBox</code> 类型，但 <code>Screen</code> 的实现依然能够操作并绘制这个新类型，因为 <code>SelectBox</code> 实现了 <code>Draw</code> trait，也就是说它实现了 <code>draw</code> 方法。</p>
+<p>这种只关心值会响应哪些消息、而不关心值的具体类型的思想，类似于动态类型语言中的 <em>鸭子类型</em>（duck typing）概念：如果它走起来像鸭子，叫起来也像鸭子，那它一定是只鸭子！在示例 18-5 中 <code>Screen</code> 对 <code>run</code> 的实现里，<code>run</code> 不需要知道每个组件的具体类型。它不检查某个组件是 <code>Button</code> 还是 <code>SelectBox</code> 的实例，只是在组件上调用 <code>draw</code> 方法。通过把 <code>Box&lt;dyn Draw&gt;</code> 指定为 <code>components</code> vector 中值的类型，我们定义的 <code>Screen</code> 所需要的就是能够在其上调用 <code>draw</code> 方法的值。</p>
+<p>用 trait 对象和 Rust 的类型系统写出类似鸭子类型的代码，好处在于：我们永远不必在运行时检查某个值是否实现了某个方法，也不必担心值没有实现某个方法却被我们调用而导致错误。如果这些值没有实现 trait 对象所需的 trait，Rust 根本不会编译我们的代码。</p>
+<p>例如，示例 18-10 展示了如果试图用一个 <code>String</code> 作为组件来创建 <code>Screen</code> 会发生什么。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">gui</span>::<span class="n">Screen</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">screen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Screen</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">components</span>: <span class="nc">vec</span><span class="o">!</span><span class="p">[</span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="nb">String</span>::<span class="n">from</span><span class="p">(</span><span class="s">&quot;Hi&quot;</span><span class="p">))],</span><span class="w"></span>
+<span class="w">    </span><span class="p">};</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">screen</span><span class="p">.</span><span class="n">run</span><span class="p">();</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-10：尝试使用没有实现 trait 对象的 trait 的类型</span></p>
+<p>我们会得到这个错误，因为 <code>String</code> 没有实现 <code>Draw</code> trait：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling gui v0.1.0 (file:///projects/gui)</span>
+<span class="go">error[E0277]: the trait bound `String: Draw` is not satisfied</span>
+<span class="go">  --&gt; src/main.rs:5:26</span>
+<span class="go">   |</span>
+<span class="go"> 5 |         components: vec![Box::new(String::from(&quot;Hi&quot;))],</span>
+<span class="go">   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Draw` is not implemented for `String`</span>
+<span class="go">   |</span>
+<span class="go">help: the trait `Draw` is implemented for `Button`</span>
+<span class="go">  --&gt; src/lib.rs:23:1</span>
+<span class="go">   |</span>
+<span class="go">23 | impl Draw for Button {</span>
+<span class="go">   | ^^^^^^^^^^^^^^^^^^^^</span>
+<span class="go">   = note: required for the cast from `Box&lt;String&gt;` to `Box&lt;dyn Draw&gt;`</span>
+
+<span class="go">For more information about this error, try `rustc --explain E0277`.</span>
+</pre></div>
+
+
+<p>这个错误告诉我们：要么我们传给 <code>Screen</code> 的东西不是原本想传的，应该换一个类型；要么我们应该为 <code>String</code> 实现 <code>Draw</code>，这样 <code>Screen</code> 就能在它上面调用 <code>draw</code> 了。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="trait-objects-perform-dynamic-dispatch"></a></p>
+<h3 id="执行动态分发"><a id="performing-dynamic-dispatch"></a>执行动态分发</h3>
+<p>回想一下，我们在第 10 章<a href="ch10-01-%E6%B3%9B%E5%9E%8B%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B.html#performance-of-code-using-generics">“泛型代码的性能”</a><!-- ignore -->中讨论过编译器对泛型进行的单态化过程：编译器会为每一个用来替代泛型类型参数的具体类型，生成函数和方法的非泛型实现。单态化生成的代码进行的是 <em>静态分发</em>（static dispatch），也就是编译器在编译时就知道你调用的是哪个方法。与此相对的是 <em>动态分发</em>（dynamic dispatch），即编译器在编译时无法确定你调用的是哪个方法。在动态分发的情况下，编译器生成的代码会在运行时确定该调用哪个方法。</p>
+<p>使用 trait 对象时，Rust 必须采用动态分发。编译器并不知道可能配合使用 trait 对象的代码会用到哪些类型，因此也就不知道应该调用实现在哪个类型上的哪个方法。相反，Rust 会在运行时利用 trait 对象内部的指针来获知该调用哪个方法。这种查找会带来运行时开销，静态分发则没有。动态分发还阻止编译器把方法的代码内联，进而使一些优化无法进行；此外，Rust 对于哪里可用、哪里不可用动态分发作了一些规定，叫作 <em>dyn 兼容性</em>（dyn compatibility）。这些规则超出了本书讨论的范围，不过你可以在<a href="https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility">参考手册</a><!-- ignore -->中读到更多。话说回来，我们在示例 18-5 中写的代码、以及示例 18-9 中所能支持的代码，确实获得了额外的灵活性，所以这是一个需要权衡的取舍。</p>
+<div class="nav"><a href="ch18-01-%E4%BB%80%E4%B9%88%E6%98%AF%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1.html">← ch18-01-什么是面向对象</a><span></span><a href="ch18-03-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F.html">ch18-03-面向对象设计模式 →</a></div>
+</div>
+<script>
+(function(){
+  var k='rustbook-theme', d=document.documentElement, b=document.getElementById('theme');
+  var t=localStorage.getItem(k);
+  if(!t){ t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  if(t==='dark'){ d.classList.add('dark'); }
+  function paint(){ b.textContent = d.classList.contains('dark') ? '☀️ 日间' : '🌙 夜间'; }
+  paint();
+  b.addEventListener('click', function(){
+    var dark = d.classList.toggle('dark');
+    localStorage.setItem(k, dark ? 'dark' : 'light');
+    paint();
+  });
+})();
+</script>
+</body></html>

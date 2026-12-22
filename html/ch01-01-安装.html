@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ch01-01-安装</title>
+<style>
+:root { --fg:#1f2328; --muted:#6a737d; --line:#e3e6ea; --bg:#fffdf9; --code-bg:#f6f8fa;
+        --quote-bg:#fafbfc; --th-bg:#f2f4f6; --top-bg:rgba(255,253,249,.94); --link:#0b6bcb; }
+html.dark { --fg:#d6dce4; --muted:#8b949e; --line:#2b313a; --bg:#111316; --code-bg:#1a1e24;
+        --quote-bg:#171a1f; --th-bg:#1c2027; --top-bg:rgba(17,19,22,.94); --link:#6cb6ff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:17px; line-height:1.8; transition:background .2s,color .2s; }
+.wrap { max-width:820px; margin:0 auto; padding:28px 22px 90px; }
+.topbar { position:sticky; top:0; z-index:9; background:var(--top-bg); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line); padding:8px 0; margin-bottom:8px; font-size:14px;
+  color:var(--muted); display:flex; align-items:center; gap:12px; }
+.topbar a { color:var(--muted); text-decoration:none; }
+.topbar a:hover { color:var(--link); }
+.topbar .sp { flex:1; }
+#theme { cursor:pointer; border:1px solid var(--line); background:none; color:var(--muted);
+  border-radius:999px; padding:3px 12px; font-size:14px; font-family:inherit; }
+#theme:hover { color:var(--link); border-color:var(--link); }
+h1 { font-size:1.9em; line-height:1.4; margin:1.4em 0 .7em; border-bottom:2px solid var(--line); padding-bottom:.3em; }
+h2 { font-size:1.45em; margin:1.6em 0 .6em; }
+h3 { font-size:1.18em; margin:1.4em 0 .5em; }
+h4 { font-size:1.05em; margin:1.2em 0 .4em; }
+p { margin:.85em 0; }
+a { color:var(--link); }
+code { font-family:Consolas,"Cascadia Code","JetBrains Mono",monospace; font-size:.9em;
+  background:rgba(127,127,127,.16); padding:.12em .35em; border-radius:4px; }
+pre { margin:1.1em 0; }
+.codehilite { background:var(--code-bg); border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+.codehilite pre { margin:0; padding:14px 16px; background:transparent; }
+.codehilite code { background:none; padding:0; font-size:13.5px; line-height:1.65; }
+blockquote { margin:1em 0; padding:.4em 1em; border-left:4px solid var(--line);
+  background:var(--quote-bg); color:var(--muted); }
+blockquote.cb-quote { padding:0; background:none; border:none; margin:1.1em 0; color:inherit; }
+.caption { display:block; text-align:center; color:var(--muted); font-size:.86em; margin:-.4em 0 1.4em; }
+img { max-width:100%; }
+table { border-collapse:collapse; margin:1em 0; font-size:.95em; }
+th,td { border:1px solid var(--line); padding:6px 12px; }
+th { background:var(--th-bg); }
+hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
+ul,ol { padding-left:1.6em; }
+.nav { display:flex; justify-content:space-between; gap:16px; margin-top:3em;
+  padding-top:1.2em; border-top:1px solid var(--line); font-size:.92em; }
+.nav a { text-decoration:none; }
+.toc { margin-top:1.6em; }
+.toc h2 { font-size:1.15em; color:var(--muted); font-weight:600; }
+.toc ol { padding-left:1.4em; }
+.toc li { margin:.3em 0; }
+.toc a { text-decoration:none; }
+.toc a:hover { text-decoration:underline; }
+
+.codehilite .hll { background-color: #ffffcc }
+.codehilite  { background: #f0f0f0; }
+.codehilite .c { color: #60a0b0; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #FF0000 } /* Error */
+.codehilite .k { color: #007020; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666666 } /* Operator */
+.codehilite .ch { color: #60a0b0; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #60a0b0; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #007020 } /* Comment.Preproc */
+.codehilite .cpf { color: #60a0b0; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #60a0b0; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #60a0b0; background-color: #fff0f0 } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .gr { color: #FF0000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #888888 } /* Generic.Output */
+.codehilite .gp { color: #c65d09; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #0044DD } /* Generic.Traceback */
+.codehilite .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #007020 } /* Keyword.Pseudo */
+.codehilite .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #902000 } /* Keyword.Type */
+.codehilite .m { color: #40a070 } /* Literal.Number */
+.codehilite .s { color: #4070a0 } /* Literal.String */
+.codehilite .na { color: #4070a0 } /* Name.Attribute */
+.codehilite .nb { color: #007020 } /* Name.Builtin */
+.codehilite .nc { color: #0e84b5; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #60add5 } /* Name.Constant */
+.codehilite .nd { color: #555555; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #d55537; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #007020 } /* Name.Exception */
+.codehilite .nf { color: #06287e } /* Name.Function */
+.codehilite .nl { color: #002070; font-weight: bold } /* Name.Label */
+.codehilite .nn { color: #0e84b5; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #bb60d5 } /* Name.Variable */
+.codehilite .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #bbbbbb } /* Text.Whitespace */
+.codehilite .mb { color: #40a070 } /* Literal.Number.Bin */
+.codehilite .mf { color: #40a070 } /* Literal.Number.Float */
+.codehilite .mh { color: #40a070 } /* Literal.Number.Hex */
+.codehilite .mi { color: #40a070 } /* Literal.Number.Integer */
+.codehilite .mo { color: #40a070 } /* Literal.Number.Oct */
+.codehilite .sa { color: #4070a0 } /* Literal.String.Affix */
+.codehilite .sb { color: #4070a0 } /* Literal.String.Backtick */
+.codehilite .sc { color: #4070a0 } /* Literal.String.Char */
+.codehilite .dl { color: #4070a0 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #4070a0; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #4070a0 } /* Literal.String.Double */
+.codehilite .se { color: #4070a0; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #4070a0 } /* Literal.String.Heredoc */
+.codehilite .si { color: #70a0d0; font-style: italic } /* Literal.String.Interpol */
+.codehilite .sx { color: #c65d09 } /* Literal.String.Other */
+.codehilite .sr { color: #235388 } /* Literal.String.Regex */
+.codehilite .s1 { color: #4070a0 } /* Literal.String.Single */
+.codehilite .ss { color: #517918 } /* Literal.String.Symbol */
+.codehilite .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #06287e } /* Name.Function.Magic */
+.codehilite .vc { color: #bb60d5 } /* Name.Variable.Class */
+.codehilite .vg { color: #bb60d5 } /* Name.Variable.Global */
+.codehilite .vi { color: #bb60d5 } /* Name.Variable.Instance */
+.codehilite .vm { color: #bb60d5 } /* Name.Variable.Magic */
+.codehilite .il { color: #40a070 } /* Literal.Number.Integer.Long */
+html.dark .codehilite .hll { background-color: #49483e }
+html.dark .codehilite  { background: #272822; color: #f8f8f2 }
+html.dark .codehilite .c { color: #75715e } /* Comment */
+html.dark .codehilite .err { color: #960050; background-color: #1e0010 } /* Error */
+html.dark .codehilite .k { color: #66d9ef } /* Keyword */
+html.dark .codehilite .l { color: #ae81ff } /* Literal */
+html.dark .codehilite .n { color: #f8f8f2 } /* Name */
+html.dark .codehilite .o { color: #f92672 } /* Operator */
+html.dark .codehilite .p { color: #f8f8f2 } /* Punctuation */
+html.dark .codehilite .ch { color: #75715e } /* Comment.Hashbang */
+html.dark .codehilite .cm { color: #75715e } /* Comment.Multiline */
+html.dark .codehilite .cp { color: #75715e } /* Comment.Preproc */
+html.dark .codehilite .cpf { color: #75715e } /* Comment.PreprocFile */
+html.dark .codehilite .c1 { color: #75715e } /* Comment.Single */
+html.dark .codehilite .cs { color: #75715e } /* Comment.Special */
+html.dark .codehilite .gd { color: #f92672 } /* Generic.Deleted */
+html.dark .codehilite .ge { font-style: italic } /* Generic.Emph */
+html.dark .codehilite .gi { color: #a6e22e } /* Generic.Inserted */
+html.dark .codehilite .gs { font-weight: bold } /* Generic.Strong */
+html.dark .codehilite .gu { color: #75715e } /* Generic.Subheading */
+html.dark .codehilite .kc { color: #66d9ef } /* Keyword.Constant */
+html.dark .codehilite .kd { color: #66d9ef } /* Keyword.Declaration */
+html.dark .codehilite .kn { color: #f92672 } /* Keyword.Namespace */
+html.dark .codehilite .kp { color: #66d9ef } /* Keyword.Pseudo */
+html.dark .codehilite .kr { color: #66d9ef } /* Keyword.Reserved */
+html.dark .codehilite .kt { color: #66d9ef } /* Keyword.Type */
+html.dark .codehilite .ld { color: #e6db74 } /* Literal.Date */
+html.dark .codehilite .m { color: #ae81ff } /* Literal.Number */
+html.dark .codehilite .s { color: #e6db74 } /* Literal.String */
+html.dark .codehilite .na { color: #a6e22e } /* Name.Attribute */
+html.dark .codehilite .nb { color: #f8f8f2 } /* Name.Builtin */
+html.dark .codehilite .nc { color: #a6e22e } /* Name.Class */
+html.dark .codehilite .no { color: #66d9ef } /* Name.Constant */
+html.dark .codehilite .nd { color: #a6e22e } /* Name.Decorator */
+html.dark .codehilite .ni { color: #f8f8f2 } /* Name.Entity */
+html.dark .codehilite .ne { color: #a6e22e } /* Name.Exception */
+html.dark .codehilite .nf { color: #a6e22e } /* Name.Function */
+html.dark .codehilite .nl { color: #f8f8f2 } /* Name.Label */
+html.dark .codehilite .nn { color: #f8f8f2 } /* Name.Namespace */
+html.dark .codehilite .nx { color: #a6e22e } /* Name.Other */
+html.dark .codehilite .py { color: #f8f8f2 } /* Name.Property */
+html.dark .codehilite .nt { color: #f92672 } /* Name.Tag */
+html.dark .codehilite .nv { color: #f8f8f2 } /* Name.Variable */
+html.dark .codehilite .ow { color: #f92672 } /* Operator.Word */
+html.dark .codehilite .w { color: #f8f8f2 } /* Text.Whitespace */
+html.dark .codehilite .mb { color: #ae81ff } /* Literal.Number.Bin */
+html.dark .codehilite .mf { color: #ae81ff } /* Literal.Number.Float */
+html.dark .codehilite .mh { color: #ae81ff } /* Literal.Number.Hex */
+html.dark .codehilite .mi { color: #ae81ff } /* Literal.Number.Integer */
+html.dark .codehilite .mo { color: #ae81ff } /* Literal.Number.Oct */
+html.dark .codehilite .sa { color: #e6db74 } /* Literal.String.Affix */
+html.dark .codehilite .sb { color: #e6db74 } /* Literal.String.Backtick */
+html.dark .codehilite .sc { color: #e6db74 } /* Literal.String.Char */
+html.dark .codehilite .dl { color: #e6db74 } /* Literal.String.Delimiter */
+html.dark .codehilite .sd { color: #e6db74 } /* Literal.String.Doc */
+html.dark .codehilite .s2 { color: #e6db74 } /* Literal.String.Double */
+html.dark .codehilite .se { color: #ae81ff } /* Literal.String.Escape */
+html.dark .codehilite .sh { color: #e6db74 } /* Literal.String.Heredoc */
+html.dark .codehilite .si { color: #e6db74 } /* Literal.String.Interpol */
+html.dark .codehilite .sx { color: #e6db74 } /* Literal.String.Other */
+html.dark .codehilite .sr { color: #e6db74 } /* Literal.String.Regex */
+html.dark .codehilite .s1 { color: #e6db74 } /* Literal.String.Single */
+html.dark .codehilite .ss { color: #e6db74 } /* Literal.String.Symbol */
+html.dark .codehilite .bp { color: #f8f8f2 } /* Name.Builtin.Pseudo */
+html.dark .codehilite .fm { color: #a6e22e } /* Name.Function.Magic */
+html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
+html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
+html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
+html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+<body><div class="wrap">
+<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<h2 id="安装"><a id="installation"></a>安装</h2>
+<p>第一步是安装 Rust。我们将通过 <code>rustup</code> 来下载 Rust，这是一个管理 Rust 版本和相关工具的命令行工具。这需要互联网连接才能下载。</p>
+<blockquote>
+<p>注意：如果你出于某些原因不想用 <code>rustup</code>，请参阅 <a href="https://forge.rust-lang.org/infra/other-installation-methods.html">Rust 其他安装方法的页面</a><!-- ignore -->了解更多选项。</p>
+</blockquote>
+<p>下面步骤将安装 Rust 编译器的最新稳定版本。Rust 的稳定性保证可确保本书中所有能编译的示例在更新的 Rust 版本中能够继续通过编译。不同版本之间的输出可能会略有不同，因为 Rust 经常会改进错误消息和警告。也就是说，任何通过这些步骤安装的较新稳定版本的 Rust 应该都可以正常运行本书的内容。</p>
+<blockquote>
+<h3 id="命令行符号"><a id="command-line-notation"></a>命令行符号</h3>
+<p>在本章以及整本书中，我们将展示一些在终端中使用的命令。在终端中输入的行均以 <code>$</code> 开头，你不需输入 <code>$</code> 字符；它表示每个命令的开始。不以 <code>$</code> 开头的行通常表示上一个命令的输出内容。另外，专用于 PowerShell 的示例将使用 <code>&gt;</code> 而不是 <code>$</code>。</p>
+</blockquote>
+<h3 id="在-linux-或-macos-上安装-rustup"><a id="installing-rustup-on-linux-or-macos"></a>在 Linux 或 macOS 上安装 <code>rustup</code></h3>
+<p>如果你使用的是 Linux 或 macOS，打开终端并输入下面命令：</p>
+<div class="codehilite"><pre><span></span></pre></div>
+
+
+<p>这个命令将下载一个脚本并开始安装 <code>rustup</code> 工具，此工具将安装 Rust 的最新稳定版本。可能会提示你输入密码。如果安装成功，将出现下面这行：</p>
+<div class="codehilite"><pre><span></span>Rust is installed now. Great!
+</pre></div>
+
+
+<p>此外，你还需要一个链接器（linker），这是 Rust 用来将其编译的输出关联到一个文件中的程序。很可能你已经有一个了。如果你遇到了链接器错误，请尝试安装一个 C 编译器，其通常包括一个链接器。C 编译器也很有用，因为一些常见的 Rust 包依赖于 C 代码，因此需要安装一个 C 编译器。</p>
+<p>在 macOS 上，可运行以下命令获得 C 编译器：</p>
+<div class="codehilite"><pre><span></span></pre></div>
+
+
+<p>Linux 用户一般应按照相应发行版的文档来安装 GCC 或 Clang。例如，如果你使用 Ubuntu，则可安装 <code>build-essential</code> 包。</p>
+<h3 id="在-windows-上安装-rustup"><a id="installing-rustup-on-windows"></a>在 Windows 上安装 <code>rustup</code></h3>
+<p>在 Windows 上，访问 <a href="https://www.rust-lang.org/zh-CN/tools/install">https://www.rust-lang.org/zh-CN/tools/install</a><!-- ignore --> 页面并按照说明安装 Rust。在安装过程的某个步骤，你可能会收到一条消息，提示你需要安装 Visual Studio。它会提供链接器以及编译程序所需的原生库。如果你在这一步需要更多帮助，请参阅 <a href="https://rust-lang.github.io/rustup/installation/windows-msvc.html">https://rust-lang.github.io/rustup/installation/windows-msvc.html</a><!-- ignore -->。</p>
+<p>本书的其余部分使用的命令行在 <code>cmd.exe</code> 和 <code>PowerShell</code> 中都可以运行。如果有特定差异，我们将说明使用哪个。</p>
+<h3 id="疑难解答"><a id="troubleshooting"></a>疑难解答</h3>
+<p>要检查是否正确安装了 Rust，可打开 shell 并输入下面这行：</p>
+<div class="codehilite"><pre><span></span></pre></div>
+
+
+<p>你应该看到最新发布的稳定版本的版本号、提交哈希值和提交日期，如下所示格式：</p>
+<div class="codehilite"><pre><span></span>rustc x.y.z (abcabcabc yyyy-mm-dd)
+</pre></div>
+
+
+<p>如果你看到此信息，则说明您已成功安装 Rust！如果没看到此信息，请按下面的方法检查 Rust 是否在 <code>%PATH%</code> 系统变量中：</p>
+<p>在 Windows CMD 中，使用：</p>
+<div class="codehilite"><pre><span></span></pre></div>
+
+
+<p>在 PowerShell 中，使用：</p>
+<div class="codehilite"><pre><span></span><span class="p">&gt;</span> <span class="n">echo</span> <span class="nv">$env:Path</span>
+</pre></div>
+
+
+<p>在 Linux 和 macOS 中，使用：</p>
+<div class="codehilite"><pre><span></span></pre></div>
+
+
+<p>如果都正确，但 <code>Rust</code> 仍然无法正常工作，那么你可以在很多地方获得帮助。你可以在 <a href="https://www.rust-lang.org/community">社区页面</a> 上了解如何与其他 Rustacean（我们给自己起的傻乎乎的昵称）取得联系。</p>
+<h3 id="更新和卸载"><a id="updating-and-uninstalling"></a>更新和卸载</h3>
+<p>通过 <code>rustup</code> 安装 Rust 后，更新到最新版本很简单。在 shell 中运行以下更新命令：</p>
+<div class="codehilite"><pre><span></span></pre></div>
+
+
+<p>要卸载 Rust 和 <code>rustup</code>，在 shell 中运行以下卸载命令：</p>
+<div class="codehilite"><pre><span></span></pre></div>
+
+
+<p><a id="local-documentation"></a></p>
+<h3 id="阅读本地文档"><a id="reading-the-local-documentation"></a>阅读本地文档</h3>
+<p>Rust 的安装还自带文档的本地副本，可以方便地离线阅读。运行 <code>rustup doc</code> 让浏览器打开本地文档。</p>
+<p>每当遇到标准库提供的类型或函数不知道怎么用时，都可以在 API 文档中查找到！</p>
+<p><a id="text-editors-and-integrated-development-environments"></a></p>
+<h3 id="使用文本编辑器和-ide"><a id="using-text-editors-and-ides"></a>使用文本编辑器和 IDE</h3>
+<p>本书不对你使用什么工具编写 Rust 代码做任何假设。几乎任何文本编辑器都能完成任务！不过，很多文本编辑器和集成开发环境（IDE）都内置了对 Rust 的支持。你总能在 Rust 网站的<a href="https://www.rust-lang.org/tools">工具页面</a>上找到一份相当新的、包含许多编辑器和 IDE 的列表。</p>
+<h3 id="离线使用本书"><a id="working-offline-with-this-book"></a>离线使用本书</h3>
+<p>在好几个示例中，我们会用到标准库之外的 Rust 包。要完成这些示例，你要么需要联网，要么提前下载好这些依赖。要提前下载这些依赖，可以运行下面的命令。（我们稍后会详细解释 <code>cargo</code> 是什么，以及这些命令各自都做什么。）</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo new get-dependencies
+<span class="gp">$</span> <span class="nb">cd</span> get-dependencies
+</pre></div>
+
+
+<p>这会把这两个包的下载内容缓存起来，这样你之后就不需要再下载它们了。运行完这条命令后，你不需要保留 <code>get-dependencies</code> 文件夹。如果你运行过这条命令，那么在本书接下来的部分，你可以在所有 <code>cargo</code> 命令中使用 <code>--offline</code> 标志，改用这些缓存的版本，而不是尝试访问网络。</p>
+<div class="nav"><a href="ch01-00-%E5%85%A5%E9%97%A8%E6%8C%87%E5%8D%97.html">← 入门指南</a><span></span><a href="ch01-02-Hello%20World.html">ch01-02-Hello World →</a></div>
+</div>
+<script>
+(function(){
+  var k='rustbook-theme', d=document.documentElement, b=document.getElementById('theme');
+  var t=localStorage.getItem(k);
+  if(!t){ t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  if(t==='dark'){ d.classList.add('dark'); }
+  function paint(){ b.textContent = d.classList.contains('dark') ? '☀️ 日间' : '🌙 夜间'; }
+  paint();
+  b.addEventListener('click', function(){
+    var dark = d.classList.toggle('dark');
+    localStorage.setItem(k, dark ? 'dark' : 'light');
+    paint();
+  });
+})();
+</script>
+</body></html>

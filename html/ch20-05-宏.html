@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ch20-05-宏</title>
+<style>
+:root { --fg:#1f2328; --muted:#6a737d; --line:#e3e6ea; --bg:#fffdf9; --code-bg:#f6f8fa;
+        --quote-bg:#fafbfc; --th-bg:#f2f4f6; --top-bg:rgba(255,253,249,.94); --link:#0b6bcb; }
+html.dark { --fg:#d6dce4; --muted:#8b949e; --line:#2b313a; --bg:#111316; --code-bg:#1a1e24;
+        --quote-bg:#171a1f; --th-bg:#1c2027; --top-bg:rgba(17,19,22,.94); --link:#6cb6ff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:17px; line-height:1.8; transition:background .2s,color .2s; }
+.wrap { max-width:820px; margin:0 auto; padding:28px 22px 90px; }
+.topbar { position:sticky; top:0; z-index:9; background:var(--top-bg); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line); padding:8px 0; margin-bottom:8px; font-size:14px;
+  color:var(--muted); display:flex; align-items:center; gap:12px; }
+.topbar a { color:var(--muted); text-decoration:none; }
+.topbar a:hover { color:var(--link); }
+.topbar .sp { flex:1; }
+#theme { cursor:pointer; border:1px solid var(--line); background:none; color:var(--muted);
+  border-radius:999px; padding:3px 12px; font-size:14px; font-family:inherit; }
+#theme:hover { color:var(--link); border-color:var(--link); }
+h1 { font-size:1.9em; line-height:1.4; margin:1.4em 0 .7em; border-bottom:2px solid var(--line); padding-bottom:.3em; }
+h2 { font-size:1.45em; margin:1.6em 0 .6em; }
+h3 { font-size:1.18em; margin:1.4em 0 .5em; }
+h4 { font-size:1.05em; margin:1.2em 0 .4em; }
+p { margin:.85em 0; }
+a { color:var(--link); }
+code { font-family:Consolas,"Cascadia Code","JetBrains Mono",monospace; font-size:.9em;
+  background:rgba(127,127,127,.16); padding:.12em .35em; border-radius:4px; }
+pre { margin:1.1em 0; }
+.codehilite { background:var(--code-bg); border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+.codehilite pre { margin:0; padding:14px 16px; background:transparent; }
+.codehilite code { background:none; padding:0; font-size:13.5px; line-height:1.65; }
+blockquote { margin:1em 0; padding:.4em 1em; border-left:4px solid var(--line);
+  background:var(--quote-bg); color:var(--muted); }
+blockquote.cb-quote { padding:0; background:none; border:none; margin:1.1em 0; color:inherit; }
+.caption { display:block; text-align:center; color:var(--muted); font-size:.86em; margin:-.4em 0 1.4em; }
+img { max-width:100%; }
+table { border-collapse:collapse; margin:1em 0; font-size:.95em; }
+th,td { border:1px solid var(--line); padding:6px 12px; }
+th { background:var(--th-bg); }
+hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
+ul,ol { padding-left:1.6em; }
+.nav { display:flex; justify-content:space-between; gap:16px; margin-top:3em;
+  padding-top:1.2em; border-top:1px solid var(--line); font-size:.92em; }
+.nav a { text-decoration:none; }
+.toc { margin-top:1.6em; }
+.toc h2 { font-size:1.15em; color:var(--muted); font-weight:600; }
+.toc ol { padding-left:1.4em; }
+.toc li { margin:.3em 0; }
+.toc a { text-decoration:none; }
+.toc a:hover { text-decoration:underline; }
+
+.codehilite .hll { background-color: #ffffcc }
+.codehilite  { background: #f0f0f0; }
+.codehilite .c { color: #60a0b0; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #FF0000 } /* Error */
+.codehilite .k { color: #007020; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666666 } /* Operator */
+.codehilite .ch { color: #60a0b0; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #60a0b0; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #007020 } /* Comment.Preproc */
+.codehilite .cpf { color: #60a0b0; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #60a0b0; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #60a0b0; background-color: #fff0f0 } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .gr { color: #FF0000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #888888 } /* Generic.Output */
+.codehilite .gp { color: #c65d09; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #0044DD } /* Generic.Traceback */
+.codehilite .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #007020 } /* Keyword.Pseudo */
+.codehilite .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #902000 } /* Keyword.Type */
+.codehilite .m { color: #40a070 } /* Literal.Number */
+.codehilite .s { color: #4070a0 } /* Literal.String */
+.codehilite .na { color: #4070a0 } /* Name.Attribute */
+.codehilite .nb { color: #007020 } /* Name.Builtin */
+.codehilite .nc { color: #0e84b5; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #60add5 } /* Name.Constant */
+.codehilite .nd { color: #555555; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #d55537; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #007020 } /* Name.Exception */
+.codehilite .nf { color: #06287e } /* Name.Function */
+.codehilite .nl { color: #002070; font-weight: bold } /* Name.Label */
+.codehilite .nn { color: #0e84b5; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #bb60d5 } /* Name.Variable */
+.codehilite .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #bbbbbb } /* Text.Whitespace */
+.codehilite .mb { color: #40a070 } /* Literal.Number.Bin */
+.codehilite .mf { color: #40a070 } /* Literal.Number.Float */
+.codehilite .mh { color: #40a070 } /* Literal.Number.Hex */
+.codehilite .mi { color: #40a070 } /* Literal.Number.Integer */
+.codehilite .mo { color: #40a070 } /* Literal.Number.Oct */
+.codehilite .sa { color: #4070a0 } /* Literal.String.Affix */
+.codehilite .sb { color: #4070a0 } /* Literal.String.Backtick */
+.codehilite .sc { color: #4070a0 } /* Literal.String.Char */
+.codehilite .dl { color: #4070a0 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #4070a0; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #4070a0 } /* Literal.String.Double */
+.codehilite .se { color: #4070a0; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #4070a0 } /* Literal.String.Heredoc */
+.codehilite .si { color: #70a0d0; font-style: italic } /* Literal.String.Interpol */
+.codehilite .sx { color: #c65d09 } /* Literal.String.Other */
+.codehilite .sr { color: #235388 } /* Literal.String.Regex */
+.codehilite .s1 { color: #4070a0 } /* Literal.String.Single */
+.codehilite .ss { color: #517918 } /* Literal.String.Symbol */
+.codehilite .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #06287e } /* Name.Function.Magic */
+.codehilite .vc { color: #bb60d5 } /* Name.Variable.Class */
+.codehilite .vg { color: #bb60d5 } /* Name.Variable.Global */
+.codehilite .vi { color: #bb60d5 } /* Name.Variable.Instance */
+.codehilite .vm { color: #bb60d5 } /* Name.Variable.Magic */
+.codehilite .il { color: #40a070 } /* Literal.Number.Integer.Long */
+html.dark .codehilite .hll { background-color: #49483e }
+html.dark .codehilite  { background: #272822; color: #f8f8f2 }
+html.dark .codehilite .c { color: #75715e } /* Comment */
+html.dark .codehilite .err { color: #960050; background-color: #1e0010 } /* Error */
+html.dark .codehilite .k { color: #66d9ef } /* Keyword */
+html.dark .codehilite .l { color: #ae81ff } /* Literal */
+html.dark .codehilite .n { color: #f8f8f2 } /* Name */
+html.dark .codehilite .o { color: #f92672 } /* Operator */
+html.dark .codehilite .p { color: #f8f8f2 } /* Punctuation */
+html.dark .codehilite .ch { color: #75715e } /* Comment.Hashbang */
+html.dark .codehilite .cm { color: #75715e } /* Comment.Multiline */
+html.dark .codehilite .cp { color: #75715e } /* Comment.Preproc */
+html.dark .codehilite .cpf { color: #75715e } /* Comment.PreprocFile */
+html.dark .codehilite .c1 { color: #75715e } /* Comment.Single */
+html.dark .codehilite .cs { color: #75715e } /* Comment.Special */
+html.dark .codehilite .gd { color: #f92672 } /* Generic.Deleted */
+html.dark .codehilite .ge { font-style: italic } /* Generic.Emph */
+html.dark .codehilite .gi { color: #a6e22e } /* Generic.Inserted */
+html.dark .codehilite .gs { font-weight: bold } /* Generic.Strong */
+html.dark .codehilite .gu { color: #75715e } /* Generic.Subheading */
+html.dark .codehilite .kc { color: #66d9ef } /* Keyword.Constant */
+html.dark .codehilite .kd { color: #66d9ef } /* Keyword.Declaration */
+html.dark .codehilite .kn { color: #f92672 } /* Keyword.Namespace */
+html.dark .codehilite .kp { color: #66d9ef } /* Keyword.Pseudo */
+html.dark .codehilite .kr { color: #66d9ef } /* Keyword.Reserved */
+html.dark .codehilite .kt { color: #66d9ef } /* Keyword.Type */
+html.dark .codehilite .ld { color: #e6db74 } /* Literal.Date */
+html.dark .codehilite .m { color: #ae81ff } /* Literal.Number */
+html.dark .codehilite .s { color: #e6db74 } /* Literal.String */
+html.dark .codehilite .na { color: #a6e22e } /* Name.Attribute */
+html.dark .codehilite .nb { color: #f8f8f2 } /* Name.Builtin */
+html.dark .codehilite .nc { color: #a6e22e } /* Name.Class */
+html.dark .codehilite .no { color: #66d9ef } /* Name.Constant */
+html.dark .codehilite .nd { color: #a6e22e } /* Name.Decorator */
+html.dark .codehilite .ni { color: #f8f8f2 } /* Name.Entity */
+html.dark .codehilite .ne { color: #a6e22e } /* Name.Exception */
+html.dark .codehilite .nf { color: #a6e22e } /* Name.Function */
+html.dark .codehilite .nl { color: #f8f8f2 } /* Name.Label */
+html.dark .codehilite .nn { color: #f8f8f2 } /* Name.Namespace */
+html.dark .codehilite .nx { color: #a6e22e } /* Name.Other */
+html.dark .codehilite .py { color: #f8f8f2 } /* Name.Property */
+html.dark .codehilite .nt { color: #f92672 } /* Name.Tag */
+html.dark .codehilite .nv { color: #f8f8f2 } /* Name.Variable */
+html.dark .codehilite .ow { color: #f92672 } /* Operator.Word */
+html.dark .codehilite .w { color: #f8f8f2 } /* Text.Whitespace */
+html.dark .codehilite .mb { color: #ae81ff } /* Literal.Number.Bin */
+html.dark .codehilite .mf { color: #ae81ff } /* Literal.Number.Float */
+html.dark .codehilite .mh { color: #ae81ff } /* Literal.Number.Hex */
+html.dark .codehilite .mi { color: #ae81ff } /* Literal.Number.Integer */
+html.dark .codehilite .mo { color: #ae81ff } /* Literal.Number.Oct */
+html.dark .codehilite .sa { color: #e6db74 } /* Literal.String.Affix */
+html.dark .codehilite .sb { color: #e6db74 } /* Literal.String.Backtick */
+html.dark .codehilite .sc { color: #e6db74 } /* Literal.String.Char */
+html.dark .codehilite .dl { color: #e6db74 } /* Literal.String.Delimiter */
+html.dark .codehilite .sd { color: #e6db74 } /* Literal.String.Doc */
+html.dark .codehilite .s2 { color: #e6db74 } /* Literal.String.Double */
+html.dark .codehilite .se { color: #ae81ff } /* Literal.String.Escape */
+html.dark .codehilite .sh { color: #e6db74 } /* Literal.String.Heredoc */
+html.dark .codehilite .si { color: #e6db74 } /* Literal.String.Interpol */
+html.dark .codehilite .sx { color: #e6db74 } /* Literal.String.Other */
+html.dark .codehilite .sr { color: #e6db74 } /* Literal.String.Regex */
+html.dark .codehilite .s1 { color: #e6db74 } /* Literal.String.Single */
+html.dark .codehilite .ss { color: #e6db74 } /* Literal.String.Symbol */
+html.dark .codehilite .bp { color: #f8f8f2 } /* Name.Builtin.Pseudo */
+html.dark .codehilite .fm { color: #a6e22e } /* Name.Function.Magic */
+html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
+html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
+html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
+html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+<body><div class="wrap">
+<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<h2 id="宏"><a id="macros"></a>宏</h2>
+<p>我们已经在本书中一直使用像 <code>println!</code> 这样的宏，但还没有完整地探讨过什么是宏，以及它是如何工作的。<em>宏</em>（macro）这个词指的是 Rust 中的一族特性——用 <code>macro_rules!</code> 定义的声明宏，以及三种过程宏：</p>
+<ul>
+<li>自定义 <code>#[derive]</code> 宏，指定用在结构体和枚举上的 <code>derive</code> 属性所添加的代码</li>
+<li>类属性宏，定义可用于任何项的自定义属性</li>
+<li>类函数宏，看起来像函数调用，但作用于作为参数传给它的 token</li>
+</ul>
+<p>我们会逐一讨论它们，不过首先，让我们看看已经拥有函数的情况下，为什么还需要宏。</p>
+<h3 id="宏和函数的区别"><a id="the-difference-between-macros-and-functions"></a>宏和函数的区别</h3>
+<p>从根本上说，宏是一种编写“生成其他代码的代码”的方式，这被称为<em>元编程</em>（metaprogramming）。在附录 C 中，我们讨论了 <code>derive</code> 属性，它能为你生成各种 trait 的实现。我们也在整本书中用过 <code>println!</code> 和 <code>vec!</code> 宏。所有这些宏都会<em>展开</em>，生成比你手写的代码更多的代码。</p>
+<p>元编程有助于减少你需要编写和维护的代码量，这也是函数的作用之一。不过，宏还拥有一些函数所不具备的额外能力。</p>
+<p>函数签名必须声明函数参数的数量和类型。而宏可以接受可变数量的参数：我们可以用一个参数调用 <code>println!("hello")</code>，也可以用两个参数调用 <code>println!("hello {}", name)</code>。此外，宏在编译器解释代码含义之前就会展开，所以宏可以做到比如为给定的类型实现一个 trait。函数做不到这一点，因为函数是在运行时被调用的，而 trait 需要在编译时实现。</p>
+<p>用宏而不是函数来实现的缺点是，宏定义比函数定义更复杂，因为你写的是“生成 Rust 代码的 Rust 代码”。由于多了一层间接，宏定义通常比函数定义更难阅读、理解和维护。</p>
+<p>宏和函数的另一个重要区别是：在一个文件里，你必须在调用宏<em>之前</em>定义它或把它引入作用域；而函数则可以在任何地方定义，也可以在任何地方调用。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="declarative-macros-with-macro_rules-for-general-metaprogramming"></a></p>
+<h3 id="用于通用元编程的声明宏"><a id="declarative-macros-for-general-metaprogramming"></a>用于通用元编程的声明宏</h3>
+<p>Rust 中使用最广泛的宏形式是<em>声明宏</em>（declarative macro）。它们有时也被称为“macros by example”、“<code>macro_rules!</code> 宏”，或者干脆就叫“宏”。从核心上讲，声明宏让你可以写出类似 Rust <code>match</code> 表达式的东西。正如第 6 章讨论过的，<code>match</code> 表达式是一种控制结构：它接收一个表达式，把表达式求值的结果与模式比较，然后运行与匹配模式相关联的代码。宏同样把一个值与和特定代码相关联的模式进行比较：在这种情况下，值就是传给宏的 Rust 源代码字面量；模式则用来和这段源代码的结构比对；每个模式所关联的代码在匹配时，会替换掉传给宏的代码。这一切都发生在编译期间。</p>
+<p>要定义宏，得用 <code>macro_rules!</code> 结构。我们通过看看 <code>vec!</code> 宏是怎么定义的，来探索如何使用 <code>macro_rules!</code>。第 8 章讲过，可以用 <code>vec!</code> 宏创建一个包含特定值的新 vector。例如，下面的宏创建了一个包含三个整数的 vector：</p>
+<div class="codehilite"><pre><span></span><span class="cp">#![allow(unused)]</span><span class="w"></span>
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="kd">let</span><span class="w"> </span><span class="n">v</span>: <span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u32</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>我们也可以用 <code>vec!</code> 宏创建一个包含两个整数的 vector，或者一个包含五个字符串切片的 vector。换成函数就做不到同样的事，因为我们无法预先知道值的数量和类型。</p>
+<p>示例 20-35 展示了稍微简化过的 <code>vec!</code> 宏定义。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="cp">#[macro_export]</span><span class="w"></span>
+<span class="n">macro_rules</span><span class="o">!</span><span class="w"> </span><span class="n">vec</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="p">(</span><span class="w"> </span><span class="cp">$(</span><span class="w"> </span><span class="cp">$x</span>:<span class="nc">expr</span><span class="w"> </span><span class="p">),</span><span class="o">*</span><span class="w"> </span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">temp_vec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span>::<span class="n">new</span><span class="p">();</span><span class="w"></span>
+<span class="w">            </span><span class="cp">$(</span><span class="w"></span>
+<span class="w">                </span><span class="n">temp_vec</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="cp">$x</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="p">)</span><span class="o">*</span><span class="w"></span>
+<span class="w">            </span><span class="n">temp_vec</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">};</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 20-35：简化版的 <code>vec!</code> 宏定义</span></p>
+<blockquote>
+<p>注意：标准库中 <code>vec!</code> 宏的实际定义还包含预先分配好适当内存的代码。那段代码是一种优化，为了让示例更简单，我们在这里没有把它包含进来。</p>
+</blockquote>
+<p><code>#[macro_export]</code> 标注表示：只要定义这个宏的 crate 被引入作用域，这个宏就应当可用。没有这个标注，这个宏就无法被引入作用域。</p>
+<p>接着，我们用 <code>macro_rules!</code> 和正在定义的宏的名字来开始宏定义，名字<em>不带</em>感叹号。这里名字是 <code>vec</code>，后面跟着一对花括号，表示宏定义的主体。</p>
+<p><code>vec!</code> 主体中的结构和 <code>match</code> 表达式的结构类似。这里有一个模式为 <code>( $( $x:expr ),* )</code> 的分支，后面跟着 <code>=&gt;</code> 以及与该模式关联的代码块。如果模式匹配，就会输出关联的代码块。由于这是这个宏里唯一的模式，所以只有一种有效的匹配方式；其他任何模式都会导致错误。更复杂的宏会有不止一个分支。</p>
+<p>宏定义中合法的模式语法与第 19 章讲过的模式语法不同，因为宏的模式匹配的是 Rust 代码结构，而不是值。我们来逐一看看示例 20-29 中各个模式片段的含义；完整的宏模式语法请参见 <a href="https://doc.rust-lang.org/reference/macros-by-example">Rust 参考手册</a>。</p>
+<p>首先，我们用一对括号把整个模式包起来。我们用美元符号（<code>$</code>）在宏系统中声明一个变量，用来存放与模式匹配的 Rust 代码。美元符号让人一眼就能看出这是宏变量，而不是普通的 Rust 变量。接下来是一对括号，它捕获括号内与模式匹配的值，供替换代码使用。<code>$()</code> 里面是 <code>$x:expr</code>，它匹配任何 Rust 表达式，并把这个表达式命名为 <code>$x</code>。</p>
+<p><code>$()</code> 后面的逗号表示，在每一段与 <code>$()</code> 中代码匹配的代码实例之间，必须出现一个字面上的逗号分隔符。<code>*</code> 表示这个模式匹配它前面的内容零次或多次。</p>
+<p>当我们用 <code>vec![1, 2, 3];</code> 调用这个宏时，<code>$x</code> 模式会跟三个表达式 <code>1</code>、<code>2</code> 和 <code>3</code> 分别匹配三次。</p>
+<p>现在我们来看看与这个分支关联的代码主体中的模式：<code>$()*</code> 中的 <code>temp_vec.push()</code> 会针对模式中与 <code>$()</code> 匹配的每一部分生成，重复零次或多次，具体次数取决于模式匹配了多少次。<code>$x</code> 会被替换成每一个匹配到的表达式。当我们用 <code>vec![1, 2, 3];</code> 调用这个宏时，替换这次宏调用所生成的代码就是下面这样：</p>
+<div class="codehilite"><pre><span></span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">temp_vec</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Vec</span>::<span class="n">new</span><span class="p">();</span><span class="w"></span>
+<span class="w">    </span><span class="n">temp_vec</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">temp_vec</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">temp_vec</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">temp_vec</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>我们定义了一个宏，它可以接受任意数量、任意类型的参数，并能生成代码来创建一个包含指定元素的 vector。</p>
+<p>要了解更多关于如何编写宏的内容，可以查阅在线文档或其他资料，比如由 Daniel Keep 发起、Lukas Wirth 接续维护的<a href="https://veykril.github.io/tlborm/">“The Little Book of Rust Macros”</a>。</p>
+<h3 id="用于从属性生成代码的过程宏"><a id="procedural-macros-for-generating-code-from-attributes"></a>用于从属性生成代码的过程宏</h3>
+<p>第二种宏是过程宏，它的行为更像函数（也是一种过程）。<em>过程宏</em>（procedural macros）接收一些代码作为输入，对这段代码进行操作，然后产生一些代码作为输出；而不像声明宏那样，匹配模式并用其他代码替换当前代码。过程宏有三种：自定义 <code>derive</code>、类属性和类函数，它们的工作方式都很相似。</p>
+<p>创建过程宏时，定义必须放在它们自己的、具有特殊 crate 类型的 crate 中。这么做出于一些复杂的技术原因，我们希望将来能消除这一限制。在示例 20-36 中，我们展示了如何定义一个过程宏，其中 <code>some_attribute</code> 是某个具体宏种类的占位符。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">proc_macro</span>::<span class="n">TokenStream</span><span class="p">;</span><span class="w"></span>
+
+<span class="cp">#[some_attribute]</span><span class="w"></span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">some_name</span><span class="p">(</span><span class="n">input</span>: <span class="nc">TokenStream</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nc">TokenStream</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 20-36：定义一个过程宏的示例</span></p>
+<p>定义过程宏的函数接收一个 <code>TokenStream</code> 作为输入，并产生一个 <code>TokenStream</code> 作为输出。<code>TokenStream</code> 类型由 Rust 自带的 <code>proc_macro</code> crate 定义，表示一串 token。这就是宏的核心：宏所操作的源代码构成输入的 <code>TokenStream</code>，宏产生的代码则是输出的 <code>TokenStream</code>。这个函数上还附有一个属性，用来指定我们正在创建的是哪一种过程宏。同一个 crate 里可以有多种过程宏。</p>
+<p>我们来看看不同种类的过程宏。先从自定义 <code>derive</code> 宏开始，然后解释让其他形式有所不同的那些细微差别。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="how-to-write-a-custom-derive-macro"></a></p>
+<h3 id="自定义-derive-宏"><a id="custom-derive-macros"></a>自定义 <code>derive</code> 宏</h3>
+<p>我们来创建一个名为 <code>hello_macro</code> 的 crate，它定义了一个名为 <code>HelloMacro</code> 的 trait，其中有一个名为 <code>hello_macro</code> 的关联函数。与其让用户为他们的每一个类型实现 <code>HelloMacro</code> trait，我们不如提供一个过程宏，让用户可以用 <code>#[derive(HelloMacro)]</code> 标注自己的类型，从而得到 <code>hello_macro</code> 函数的默认实现。这个默认实现会打印 <code>Hello, Macro! My name is TypeName!</code>，其中 <code>TypeName</code> 是该 trait 所定义的那个类型的名字。换句话说，我们要写一个 crate，让别的程序员可以用它写出像示例 20-37 这样的代码。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">hello_macro</span>::<span class="n">HelloMacro</span><span class="p">;</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">hello_macro_derive</span>::<span class="n">HelloMacro</span><span class="p">;</span><span class="w"></span>
+
+<span class="cp">#[derive(HelloMacro)]</span><span class="w"></span>
+<span class="k">struct</span> <span class="nc">Pancakes</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">Pancakes</span>::<span class="n">hello_macro</span><span class="p">();</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 20-37：使用我们的过程宏后，crate 用户能够写出的代码</span></p>
+<p>等我们完成后，这段代码会打印 <code>Hello, Macro! My name is Pancakes!</code>。第一步是新建一个库 crate，像这样：</p>
+<div class="codehilite"><pre><span></span></pre></div>
+
+
+<p>接下来，在示例 20-38 中，我们来定义 <code>HelloMacro</code> trait 及其关联函数。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">trait</span><span class="w"> </span><span class="n">HelloMacro</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">hello_macro</span><span class="p">();</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 20-38：我们将在 <code>derive</code> 宏中使用的一个简单 trait</span></p>
+<p>我们有了一个 trait 和它的函数。这时，crate 的用户可以自己实现这个 trait 来获得想要的功能，如示例 20-39 所示。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">hello_macro</span>::<span class="n">HelloMacro</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">Pancakes</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">HelloMacro</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Pancakes</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">hello_macro</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Hello, Macro! My name is Pancakes!&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">Pancakes</span>::<span class="n">hello_macro</span><span class="p">();</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 20-39：如果用户手写 <code>HelloMacro</code> 的 trait 实现，代码会是什么样</span></p>
+<p>然而，每多一个想与 <code>hello_macro</code> 配合使用的类型，他们就得写一个实现块；我们希望帮他们省掉这份工作。</p>
+<p>另外，我们还无法给 <code>hello_macro</code> 函数提供一个默认实现去打印实现了该 trait 的类型的名字：Rust 没有反射能力，因此它在运行时无法查到类型的名字。我们需要一个在编译时生成代码的宏。</p>
+<p>下一步是定义过程宏。在写这本书的时候，过程宏仍然需要放在它们自己的 crate 里。将来这个限制可能会被取消。组织 crate 和宏 crate 的惯例是这样的：对于一个名为 <code>foo</code> 的 crate，自定义 <code>derive</code> 过程宏 crate 叫做 <code>foo_derive</code>。我们在 <code>hello_macro</code> 项目里新建一个名为 <code>hello_macro_derive</code> 的 crate：</p>
+<div class="codehilite"><pre><span></span></pre></div>
+
+
+<p>我们的两个 crate 联系紧密，所以我们在 <code>hello_macro</code> crate 的目录里创建这个过程宏 crate。如果改了 <code>hello_macro</code> 里的 trait 定义，<code>hello_macro_derive</code> 中过程宏的实现也得跟着改。这两个 crate 需要分别发布，使用它们的程序员需要把两个都加为依赖，并把两个都引入作用域。我们也可以让 <code>hello_macro</code> crate 把 <code>hello_macro_derive</code> 当作依赖，并重新导出过程宏的代码。不过，按现在这样组织项目，即使用户不需要 <code>derive</code> 功能，也依然可以使用 <code>hello_macro</code>。</p>
+<p>我们需要把 <code>hello_macro_derive</code> crate 声明为过程宏 crate。稍后你会看到，我们还需要 <code>syn</code> 和 <code>quote</code> crate 的功能，所以要把它们加为依赖。把下面的内容加到 <code>hello_macro_derive</code> 的 <em>Cargo.toml</em> 文件中：</p>
+<p><span class="filename">文件名: hello_macro_derive/Cargo.toml</span></p>
+<div class="codehilite"><pre><span></span>[lib]
+proc-macro = true
+
+[dependencies]
+syn = &quot;2.0&quot;
+quote = &quot;1.0&quot;
+</pre></div>
+
+
+<p>为了开始定义过程宏，请把示例 20-40 中的代码放进 <code>hello_macro_derive</code> crate 的 <em>src/lib.rs</em> 文件。注意，在我们补上 <code>impl_hello_macro</code> 函数的定义之前，这段代码是无法编译的。</p>
+<p><span class="filename">文件名: hello_macro_derive/src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">proc_macro</span>::<span class="n">TokenStream</span><span class="p">;</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">quote</span>::<span class="n">quote</span><span class="p">;</span><span class="w"></span>
+
+<span class="cp">#[proc_macro_derive(HelloMacro)]</span><span class="w"></span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">hello_macro_derive</span><span class="p">(</span><span class="n">input</span>: <span class="nc">TokenStream</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nc">TokenStream</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="c1">// 把 Rust 代码表示为一棵语法树，</span>
+<span class="w">    </span><span class="c1">// 以便我们对其进行操作。</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">ast</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">syn</span>::<span class="n">parse</span><span class="p">(</span><span class="n">input</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 构建 trait 实现。</span>
+<span class="w">    </span><span class="n">impl_hello_macro</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ast</span><span class="p">)</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 20-40：大多数过程宏 crate 处理 Rust 代码时都需要的代码</span></p>
+<p>注意，我们把代码分成了两个函数：<code>hello_macro_derive</code> 负责解析 <code>TokenStream</code>，<code>impl_hello_macro</code> 负责转换语法树；这样写过程宏更方便。外层函数（这里是 <code>hello_macro_derive</code>）里的代码，对于你看到或创建的几乎每个过程宏 crate 来说都是一样的。内层函数（这里是 <code>impl_hello_macro</code>）函数体里写的代码，则取决于你的过程宏要做什么。</p>
+<p>我们引入了三个新的 crate：<code>proc_macro</code>、<a href="https://crates.io/crates/syn"><code>syn</code></a><!-- ignore --> 和 <a href="https://crates.io/crates/quote"><code>quote</code></a><!-- ignore -->。<code>proc_macro</code> crate 随 Rust 一起提供，所以不需要把它加到 <em>Cargo.toml</em> 的依赖里。<code>proc_macro</code> crate 是编译器提供的 API，让我们可以从自己的代码里读取和操作 Rust 代码。</p>
+<p><code>syn</code> crate 把 Rust 代码从字符串解析成我们可以进行操作的数据结构。<code>quote</code> crate 则把 <code>syn</code> 的数据结构转换回 Rust 代码。这些 crate 让解析任何我们想处理的 Rust 代码都简单多了：给 Rust 写一个完整的解析器可不是件容易的事。</p>
+<p>当我们的库的用户在一个类型上指定 <code>#[derive(HelloMacro)]</code> 时，<code>hello_macro_derive</code> 函数就会被调用。之所以能这样，是因为我们给这里的 <code>hello_macro_derive</code> 函数标注了 <code>proc_macro_derive</code>，并指定了名字 <code>HelloMacro</code>，与我们的 trait 名一致；这是大多数过程宏遵循的惯例。</p>
+<p><code>hello_macro_derive</code> 函数首先把 <code>input</code> 从 <code>TokenStream</code> 转换成一种我们可以解释和操作的数据结构。这正是 <code>syn</code> 的用武之地。<code>syn</code> 中的 <code>parse</code> 函数接收一个 <code>TokenStream</code>，返回一个表示解析后的 Rust 代码的 <code>DeriveInput</code> 结构体。示例 20-41 展示了从 <code>struct Pancakes;</code> 这个字符串解析得到的 <code>DeriveInput</code> 结构体的相关部分。</p>
+<div class="codehilite"><pre><span></span><span class="n">DeriveInput</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="c1">// --snip--</span>
+
+<span class="w">    </span><span class="n">ident</span>: <span class="nc">Ident</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">ident</span>: <span class="s">&quot;Pancakes&quot;</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="n">span</span>: <span class="err">#</span><span class="mi">0</span><span class="w"> </span><span class="n">bytes</span><span class="p">(</span><span class="mi">95</span><span class="p">..</span><span class="mi">103</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="p">},</span><span class="w"></span>
+<span class="w">    </span><span class="n">data</span>: <span class="nc">Struct</span><span class="p">(</span><span class="w"></span>
+<span class="w">        </span><span class="n">DataStruct</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">struct_token</span>: <span class="nc">Struct</span><span class="p">,</span><span class="w"></span>
+<span class="w">            </span><span class="n">fields</span>: <span class="nc">Unit</span><span class="p">,</span><span class="w"></span>
+<span class="w">            </span><span class="n">semi_token</span>: <span class="nb">Some</span><span class="p">(</span><span class="w"></span>
+<span class="w">                </span><span class="n">Semi</span><span class="w"></span>
+<span class="w">            </span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">)</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 20-41：解析示例 20-37 中带有宏属性的代码时得到的 <code>DeriveInput</code> 实例</span></p>
+<p>这个结构体的字段表明，我们解析的 Rust 代码是一个单元结构体，其 <code>ident</code>（<em>identifier</em>，也就是标识符、名字）为 <code>Pancakes</code>。这个结构体上还有更多字段，用来描述各种各样的 Rust 代码；更多信息请查阅 <a href="https://docs.rs/syn/2.0/syn/struct.DeriveInput.html"><code>syn</code> 中 <code>DeriveInput</code> 的文档</a>。</p>
+<p>接下来我们就要定义 <code>impl_hello_macro</code> 函数了，我们将在这里构建想要包含进去的新 Rust 代码。不过在那之前，要注意我们的 <code>derive</code> 宏的输出同样是一个 <code>TokenStream</code>。返回的 <code>TokenStream</code> 会被添加到 crate 用户写下的代码里，所以当他们编译自己的 crate 时，就会得到我们在修改后的 <code>TokenStream</code> 中提供的额外功能。</p>
+<p>你可能已经注意到，我们调用了 <code>unwrap</code>，这样当这里对 <code>syn::parse</code> 函数的调用失败时，<code>hello_macro_derive</code> 函数就会 panic。对过程宏来说，在出错时 panic 是必要的，因为 <code>proc_macro_derive</code> 函数必须返回 <code>TokenStream</code> 而不是 <code>Result</code>，这样才符合过程宏的 API。这里我们用 <code>unwrap</code> 简化了例子；在生产代码中，你应该用 <code>panic!</code> 或 <code>expect</code> 给出更具体的错误信息，说明出了什么问题。</p>
+<p>现在，我们已经有了把带标注的 Rust 代码从 <code>TokenStream</code> 转换成 <code>DeriveInput</code> 实例的代码，接下来生成在被标注的类型上实现 <code>HelloMacro</code> trait 的代码，如示例 20-42 所示。</p>
+<p><span class="filename">文件名: hello_macro_derive/src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">proc_macro</span>::<span class="n">TokenStream</span><span class="p">;</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">quote</span>::<span class="n">quote</span><span class="p">;</span><span class="w"></span>
+
+<span class="cp">#[proc_macro_derive(HelloMacro)]</span><span class="w"></span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">hello_macro_derive</span><span class="p">(</span><span class="n">input</span>: <span class="nc">TokenStream</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nc">TokenStream</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="c1">// 把 Rust 代码表示为一棵语法树，</span>
+<span class="w">    </span><span class="c1">// 以便我们对其进行操作</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">ast</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">syn</span>::<span class="n">parse</span><span class="p">(</span><span class="n">input</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 构建 trait 实现</span>
+<span class="w">    </span><span class="n">impl_hello_macro</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ast</span><span class="p">)</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">impl_hello_macro</span><span class="p">(</span><span class="n">ast</span>: <span class="kp">&amp;</span><span class="nc">syn</span>::<span class="n">DeriveInput</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nc">TokenStream</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">ast</span><span class="p">.</span><span class="n">ident</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">generated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">quote</span><span class="o">!</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">impl</span><span class="w"> </span><span class="n">HelloMacro</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="err">#</span><span class="n">name</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="k">fn</span> <span class="nf">hello_macro</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Hello, Macro! My name is {}!&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">stringify</span><span class="o">!</span><span class="p">(</span><span class="err">#</span><span class="n">name</span><span class="p">));</span><span class="w"></span>
+<span class="w">            </span><span class="p">}</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">};</span><span class="w"></span>
+<span class="w">    </span><span class="n">generated</span><span class="p">.</span><span class="n">into</span><span class="p">()</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 20-42：使用解析后的 Rust 代码实现 <code>HelloMacro</code> trait</span></p>
+<p>我们用 <code>ast.ident</code> 得到一个 <code>Ident</code> 结构体实例，其中包含被标注类型的名字（标识符）。示例 20-41 中的结构体表明，当我们对示例 20-37 中的代码运行 <code>impl_hello_macro</code> 函数时，得到的 <code>ident</code> 里 <code>ident</code> 字段的值是 <code>"Pancakes"</code>。因此，示例 20-42 中的 <code>name</code> 变量会包含一个 <code>Ident</code> 结构体实例，打印出来就是字符串 <code>"Pancakes"</code>，也就是示例 20-37 中结构体的名字。</p>
+<p><code>quote!</code> 宏让我们可以定义想要返回的 Rust 代码。编译器期望的并不是 <code>quote!</code> 宏执行后直接得到的结果，所以我们需要把它转换成 <code>TokenStream</code>。我们通过调用 <code>into</code> 方法来完成转换，它会消费这个中间表示，并返回所需的 <code>TokenStream</code> 类型的值。</p>
+<p><code>quote!</code> 宏还提供了一些非常酷的模板机制：我们可以写 <code>#name</code>，<code>quote!</code> 会把它替换成变量 <code>name</code> 的值。你甚至可以像普通宏那样做一些重复操作。更详细的介绍请查阅 <a href="https://docs.rs/quote"><code>quote</code> crate 的文档</a>。</p>
+<p>我们希望过程宏为用户标注的类型生成 <code>HelloMacro</code> trait 的实现，这个类型可以通过 <code>#name</code> 拿到。这个 trait 实现只有一个函数 <code>hello_macro</code>，它的函数体包含我们想提供的功能：打印 <code>Hello, Macro! My name is</code>，后面跟上被标注类型的名字。</p>
+<p>这里用到的 <code>stringify!</code> 宏是 Rust 内置的。它接收一个 Rust 表达式，比如 <code>1 + 2</code>，在编译时把这个表达式转换成一个字符串字面量，比如 <code>"1 + 2"</code>。这与 <code>format!</code> 或 <code>println!</code> 不同，后两者会对表达式求值，再把结果转换成一个 <code>String</code>。<code>#name</code> 传入的有可能是一个需要原样打印的表达式，所以我们用 <code>stringify!</code>。使用 <code>stringify!</code> 还能省掉一次内存分配，因为它在编译时就把 <code>#name</code> 转换成了字符串字面量。</p>
+<p>到了这一步，在 <code>hello_macro</code> 和 <code>hello_macro_derive</code> 两个 crate 中执行 <code>cargo build</code> 都应该能成功。让我们把这些 crate 接到示例 20-37 的代码上，看看过程宏的实际效果！在你的 <em>projects</em> 目录下用 <code>cargo new pancakes</code> 创建一个新的二进制项目。我们需要在 <code>pancakes</code> crate 的 <em>Cargo.toml</em> 中把 <code>hello_macro</code> 和 <code>hello_macro_derive</code> 加为依赖。如果你要把自己的 <code>hello_macro</code> 和 <code>hello_macro_derive</code> 发布到 <a href="https://crates.io/">crates.io</a><!-- ignore -->，它们就是常规依赖；如果不发布，就可以像下面这样把它们指定为 <code>path</code> 依赖：</p>
+<div class="codehilite"><pre><span></span>[dependencies]
+hello_macro = { path = &quot;../hello_macro&quot; }
+hello_macro_derive = { path = &quot;../hello_macro/hello_macro_derive&quot; }
+</pre></div>
+
+
+<p>把示例 20-37 中的代码放进 <em>src/main.rs</em>，然后运行 <code>cargo run</code>：它应该打印 <code>Hello, Macro! My name is Pancakes!</code>。过程宏生成的 <code>HelloMacro</code> trait 实现被包含进来了，而 <code>pancakes</code> crate 不需要自己实现它；<code>#[derive(HelloMacro)]</code> 添加了这份 trait 实现。</p>
+<p>接下来，我们来探索其他种类的过程宏与自定义 <code>derive</code> 宏有什么不同。</p>
+<h3 id="类属性宏"><a id="attribute-like-macros"></a>类属性宏</h3>
+<p>类属性宏与自定义 <code>derive</code> 宏相似，但它不是为 <code>derive</code> 属性生成代码，而是允许你创建新的属性。它们也更加灵活：<code>derive</code> 只对结构体和枚举有效；而属性还可以应用到其他项上，比如函数。下面是一个使用类属性宏的例子。假设你在使用某个 Web 应用框架，它提供了一个名为 <code>route</code> 的属性用来标注函数：</p>
+<div class="codehilite"><pre><span></span><span class="cp">#[route(GET, </span><span class="s">&quot;/&quot;</span><span class="cp">)]</span><span class="w"></span>
+<span class="k">fn</span> <span class="nf">index</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</pre></div>
+
+
+<p>这个 <code>#[route]</code> 属性会由框架定义为一个过程宏。宏定义函数的签名看起来会像这样：</p>
+<div class="codehilite"><pre><span></span><span class="cp">#[proc_macro_attribute]</span><span class="w"></span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">route</span><span class="p">(</span><span class="n">attr</span>: <span class="nc">TokenStream</span><span class="p">,</span><span class="w"> </span><span class="n">item</span>: <span class="nc">TokenStream</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nc">TokenStream</span><span class="w"> </span><span class="p">{</span>
+</pre></div>
+
+
+<p>这里有两个 <code>TokenStream</code> 类型的参数。第一个是属性的内容，也就是 <code>GET, "/"</code> 这一部分。第二个是属性所附着的项的正文：在这个例子里，是 <code>fn index() {}</code> 以及函数体的其余部分。</p>
+<p>除此之外，类属性宏的工作方式和自定义 <code>derive</code> 宏一样：创建一个 crate 类型为 <code>proc-macro</code> 的 crate，实现一个生成你想要代码的函数！</p>
+<h3 id="类函数宏"><a id="function-like-macros"></a>类函数宏</h3>
+<p>类函数宏定义的是看起来像函数调用的宏。与 <code>macro_rules!</code> 宏类似，它们比函数更灵活；例如，它们可以接受未知数量的参数。不过，<code>macro_rules!</code> 宏只能用我们前面在<a href="#declarative-macros-with-macro_rules-for-general-metaprogramming">“用于通用元编程的声明宏”</a><!-- ignore -->一节中讨论过的、类似 match 的语法来定义。类函数宏接收一个 <code>TokenStream</code> 参数，它们的定义像另外两种过程宏一样，用 Rust 代码来操作这个 <code>TokenStream</code>。类函数宏的一个例子是 <code>sql!</code> 宏，它可能像这样被调用：</p>
+<div class="codehilite"><pre><span></span><span class="kd">let</span><span class="w"> </span><span class="n">sql</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sql</span><span class="o">!</span><span class="p">(</span><span class="n">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">FROM</span><span class="w"> </span><span class="n">posts</span><span class="w"> </span><span class="n">WHERE</span><span class="w"> </span><span class="n">id</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span>
+</pre></div>
+
+
+<p>这个宏会解析里面的 SQL 语句，并检查它在语法上是否正确，这种处理比 <code>macro_rules!</code> 宏能做到的要复杂得多。<code>sql!</code> 宏会像这样定义：</p>
+<div class="codehilite"><pre><span></span><span class="cp">#[proc_macro]</span><span class="w"></span>
+<span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">sql</span><span class="p">(</span><span class="n">input</span>: <span class="nc">TokenStream</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nc">TokenStream</span><span class="w"> </span><span class="p">{</span>
+</pre></div>
+
+
+<p>这个定义与自定义 <code>derive</code> 宏的签名类似：我们接收括号里的 token，并返回想要生成的代码。</p>
+<h2 id="总结"><a id="summary"></a>总结</h2>
+<p>呼！现在你的工具箱里又多了一些 Rust 特性，它们可能不常用到，但你会知道在非常特定的情况下它们是可用的。我们介绍了好几个复杂的主题，这样当你在错误信息的建议里或在别人的代码中遇到它们时，就能认出这些概念和语法。你可以把这一章当作参考，帮你找到解决办法。</p>
+<p>接下来，我们会把整本书讨论过的内容付诸实践，再做最后一个项目！</p>
+<div class="nav"><a href="ch20-04-%E9%AB%98%E7%BA%A7%E5%87%BD%E6%95%B0%E5%92%8C%E9%97%AD%E5%8C%85.html">← ch20-04-高级函数和闭包</a><span></span><a href="ch21-00-%E6%9C%80%E7%BB%88%E9%A1%B9%E7%9B%AE-%E5%A4%9A%E7%BA%BF%E7%A8%8B%20Web%20%E6%9C%8D%E5%8A%A1%E5%99%A8.html">最终项目：构建多线程 Web 服务器 →</a></div>
+</div>
+<script>
+(function(){
+  var k='rustbook-theme', d=document.documentElement, b=document.getElementById('theme');
+  var t=localStorage.getItem(k);
+  if(!t){ t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  if(t==='dark'){ d.classList.add('dark'); }
+  function paint(){ b.textContent = d.classList.contains('dark') ? '☀️ 日间' : '🌙 夜间'; }
+  paint();
+  b.addEventListener('click', function(){
+    var dark = d.classList.toggle('dark');
+    localStorage.setItem(k, dark ? 'dark' : 'light');
+    paint();
+  });
+})();
+</script>
+</body></html>

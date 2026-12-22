@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ch13-02-迭代器</title>
+<style>
+:root { --fg:#1f2328; --muted:#6a737d; --line:#e3e6ea; --bg:#fffdf9; --code-bg:#f6f8fa;
+        --quote-bg:#fafbfc; --th-bg:#f2f4f6; --top-bg:rgba(255,253,249,.94); --link:#0b6bcb; }
+html.dark { --fg:#d6dce4; --muted:#8b949e; --line:#2b313a; --bg:#111316; --code-bg:#1a1e24;
+        --quote-bg:#171a1f; --th-bg:#1c2027; --top-bg:rgba(17,19,22,.94); --link:#6cb6ff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:17px; line-height:1.8; transition:background .2s,color .2s; }
+.wrap { max-width:820px; margin:0 auto; padding:28px 22px 90px; }
+.topbar { position:sticky; top:0; z-index:9; background:var(--top-bg); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line); padding:8px 0; margin-bottom:8px; font-size:14px;
+  color:var(--muted); display:flex; align-items:center; gap:12px; }
+.topbar a { color:var(--muted); text-decoration:none; }
+.topbar a:hover { color:var(--link); }
+.topbar .sp { flex:1; }
+#theme { cursor:pointer; border:1px solid var(--line); background:none; color:var(--muted);
+  border-radius:999px; padding:3px 12px; font-size:14px; font-family:inherit; }
+#theme:hover { color:var(--link); border-color:var(--link); }
+h1 { font-size:1.9em; line-height:1.4; margin:1.4em 0 .7em; border-bottom:2px solid var(--line); padding-bottom:.3em; }
+h2 { font-size:1.45em; margin:1.6em 0 .6em; }
+h3 { font-size:1.18em; margin:1.4em 0 .5em; }
+h4 { font-size:1.05em; margin:1.2em 0 .4em; }
+p { margin:.85em 0; }
+a { color:var(--link); }
+code { font-family:Consolas,"Cascadia Code","JetBrains Mono",monospace; font-size:.9em;
+  background:rgba(127,127,127,.16); padding:.12em .35em; border-radius:4px; }
+pre { margin:1.1em 0; }
+.codehilite { background:var(--code-bg); border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+.codehilite pre { margin:0; padding:14px 16px; background:transparent; }
+.codehilite code { background:none; padding:0; font-size:13.5px; line-height:1.65; }
+blockquote { margin:1em 0; padding:.4em 1em; border-left:4px solid var(--line);
+  background:var(--quote-bg); color:var(--muted); }
+blockquote.cb-quote { padding:0; background:none; border:none; margin:1.1em 0; color:inherit; }
+.caption { display:block; text-align:center; color:var(--muted); font-size:.86em; margin:-.4em 0 1.4em; }
+img { max-width:100%; }
+table { border-collapse:collapse; margin:1em 0; font-size:.95em; }
+th,td { border:1px solid var(--line); padding:6px 12px; }
+th { background:var(--th-bg); }
+hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
+ul,ol { padding-left:1.6em; }
+.nav { display:flex; justify-content:space-between; gap:16px; margin-top:3em;
+  padding-top:1.2em; border-top:1px solid var(--line); font-size:.92em; }
+.nav a { text-decoration:none; }
+.toc { margin-top:1.6em; }
+.toc h2 { font-size:1.15em; color:var(--muted); font-weight:600; }
+.toc ol { padding-left:1.4em; }
+.toc li { margin:.3em 0; }
+.toc a { text-decoration:none; }
+.toc a:hover { text-decoration:underline; }
+
+.codehilite .hll { background-color: #ffffcc }
+.codehilite  { background: #f0f0f0; }
+.codehilite .c { color: #60a0b0; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #FF0000 } /* Error */
+.codehilite .k { color: #007020; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666666 } /* Operator */
+.codehilite .ch { color: #60a0b0; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #60a0b0; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #007020 } /* Comment.Preproc */
+.codehilite .cpf { color: #60a0b0; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #60a0b0; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #60a0b0; background-color: #fff0f0 } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .gr { color: #FF0000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #888888 } /* Generic.Output */
+.codehilite .gp { color: #c65d09; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #0044DD } /* Generic.Traceback */
+.codehilite .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #007020 } /* Keyword.Pseudo */
+.codehilite .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #902000 } /* Keyword.Type */
+.codehilite .m { color: #40a070 } /* Literal.Number */
+.codehilite .s { color: #4070a0 } /* Literal.String */
+.codehilite .na { color: #4070a0 } /* Name.Attribute */
+.codehilite .nb { color: #007020 } /* Name.Builtin */
+.codehilite .nc { color: #0e84b5; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #60add5 } /* Name.Constant */
+.codehilite .nd { color: #555555; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #d55537; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #007020 } /* Name.Exception */
+.codehilite .nf { color: #06287e } /* Name.Function */
+.codehilite .nl { color: #002070; font-weight: bold } /* Name.Label */
+.codehilite .nn { color: #0e84b5; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #bb60d5 } /* Name.Variable */
+.codehilite .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #bbbbbb } /* Text.Whitespace */
+.codehilite .mb { color: #40a070 } /* Literal.Number.Bin */
+.codehilite .mf { color: #40a070 } /* Literal.Number.Float */
+.codehilite .mh { color: #40a070 } /* Literal.Number.Hex */
+.codehilite .mi { color: #40a070 } /* Literal.Number.Integer */
+.codehilite .mo { color: #40a070 } /* Literal.Number.Oct */
+.codehilite .sa { color: #4070a0 } /* Literal.String.Affix */
+.codehilite .sb { color: #4070a0 } /* Literal.String.Backtick */
+.codehilite .sc { color: #4070a0 } /* Literal.String.Char */
+.codehilite .dl { color: #4070a0 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #4070a0; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #4070a0 } /* Literal.String.Double */
+.codehilite .se { color: #4070a0; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #4070a0 } /* Literal.String.Heredoc */
+.codehilite .si { color: #70a0d0; font-style: italic } /* Literal.String.Interpol */
+.codehilite .sx { color: #c65d09 } /* Literal.String.Other */
+.codehilite .sr { color: #235388 } /* Literal.String.Regex */
+.codehilite .s1 { color: #4070a0 } /* Literal.String.Single */
+.codehilite .ss { color: #517918 } /* Literal.String.Symbol */
+.codehilite .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #06287e } /* Name.Function.Magic */
+.codehilite .vc { color: #bb60d5 } /* Name.Variable.Class */
+.codehilite .vg { color: #bb60d5 } /* Name.Variable.Global */
+.codehilite .vi { color: #bb60d5 } /* Name.Variable.Instance */
+.codehilite .vm { color: #bb60d5 } /* Name.Variable.Magic */
+.codehilite .il { color: #40a070 } /* Literal.Number.Integer.Long */
+html.dark .codehilite .hll { background-color: #49483e }
+html.dark .codehilite  { background: #272822; color: #f8f8f2 }
+html.dark .codehilite .c { color: #75715e } /* Comment */
+html.dark .codehilite .err { color: #960050; background-color: #1e0010 } /* Error */
+html.dark .codehilite .k { color: #66d9ef } /* Keyword */
+html.dark .codehilite .l { color: #ae81ff } /* Literal */
+html.dark .codehilite .n { color: #f8f8f2 } /* Name */
+html.dark .codehilite .o { color: #f92672 } /* Operator */
+html.dark .codehilite .p { color: #f8f8f2 } /* Punctuation */
+html.dark .codehilite .ch { color: #75715e } /* Comment.Hashbang */
+html.dark .codehilite .cm { color: #75715e } /* Comment.Multiline */
+html.dark .codehilite .cp { color: #75715e } /* Comment.Preproc */
+html.dark .codehilite .cpf { color: #75715e } /* Comment.PreprocFile */
+html.dark .codehilite .c1 { color: #75715e } /* Comment.Single */
+html.dark .codehilite .cs { color: #75715e } /* Comment.Special */
+html.dark .codehilite .gd { color: #f92672 } /* Generic.Deleted */
+html.dark .codehilite .ge { font-style: italic } /* Generic.Emph */
+html.dark .codehilite .gi { color: #a6e22e } /* Generic.Inserted */
+html.dark .codehilite .gs { font-weight: bold } /* Generic.Strong */
+html.dark .codehilite .gu { color: #75715e } /* Generic.Subheading */
+html.dark .codehilite .kc { color: #66d9ef } /* Keyword.Constant */
+html.dark .codehilite .kd { color: #66d9ef } /* Keyword.Declaration */
+html.dark .codehilite .kn { color: #f92672 } /* Keyword.Namespace */
+html.dark .codehilite .kp { color: #66d9ef } /* Keyword.Pseudo */
+html.dark .codehilite .kr { color: #66d9ef } /* Keyword.Reserved */
+html.dark .codehilite .kt { color: #66d9ef } /* Keyword.Type */
+html.dark .codehilite .ld { color: #e6db74 } /* Literal.Date */
+html.dark .codehilite .m { color: #ae81ff } /* Literal.Number */
+html.dark .codehilite .s { color: #e6db74 } /* Literal.String */
+html.dark .codehilite .na { color: #a6e22e } /* Name.Attribute */
+html.dark .codehilite .nb { color: #f8f8f2 } /* Name.Builtin */
+html.dark .codehilite .nc { color: #a6e22e } /* Name.Class */
+html.dark .codehilite .no { color: #66d9ef } /* Name.Constant */
+html.dark .codehilite .nd { color: #a6e22e } /* Name.Decorator */
+html.dark .codehilite .ni { color: #f8f8f2 } /* Name.Entity */
+html.dark .codehilite .ne { color: #a6e22e } /* Name.Exception */
+html.dark .codehilite .nf { color: #a6e22e } /* Name.Function */
+html.dark .codehilite .nl { color: #f8f8f2 } /* Name.Label */
+html.dark .codehilite .nn { color: #f8f8f2 } /* Name.Namespace */
+html.dark .codehilite .nx { color: #a6e22e } /* Name.Other */
+html.dark .codehilite .py { color: #f8f8f2 } /* Name.Property */
+html.dark .codehilite .nt { color: #f92672 } /* Name.Tag */
+html.dark .codehilite .nv { color: #f8f8f2 } /* Name.Variable */
+html.dark .codehilite .ow { color: #f92672 } /* Operator.Word */
+html.dark .codehilite .w { color: #f8f8f2 } /* Text.Whitespace */
+html.dark .codehilite .mb { color: #ae81ff } /* Literal.Number.Bin */
+html.dark .codehilite .mf { color: #ae81ff } /* Literal.Number.Float */
+html.dark .codehilite .mh { color: #ae81ff } /* Literal.Number.Hex */
+html.dark .codehilite .mi { color: #ae81ff } /* Literal.Number.Integer */
+html.dark .codehilite .mo { color: #ae81ff } /* Literal.Number.Oct */
+html.dark .codehilite .sa { color: #e6db74 } /* Literal.String.Affix */
+html.dark .codehilite .sb { color: #e6db74 } /* Literal.String.Backtick */
+html.dark .codehilite .sc { color: #e6db74 } /* Literal.String.Char */
+html.dark .codehilite .dl { color: #e6db74 } /* Literal.String.Delimiter */
+html.dark .codehilite .sd { color: #e6db74 } /* Literal.String.Doc */
+html.dark .codehilite .s2 { color: #e6db74 } /* Literal.String.Double */
+html.dark .codehilite .se { color: #ae81ff } /* Literal.String.Escape */
+html.dark .codehilite .sh { color: #e6db74 } /* Literal.String.Heredoc */
+html.dark .codehilite .si { color: #e6db74 } /* Literal.String.Interpol */
+html.dark .codehilite .sx { color: #e6db74 } /* Literal.String.Other */
+html.dark .codehilite .sr { color: #e6db74 } /* Literal.String.Regex */
+html.dark .codehilite .s1 { color: #e6db74 } /* Literal.String.Single */
+html.dark .codehilite .ss { color: #e6db74 } /* Literal.String.Symbol */
+html.dark .codehilite .bp { color: #f8f8f2 } /* Name.Builtin.Pseudo */
+html.dark .codehilite .fm { color: #a6e22e } /* Name.Function.Magic */
+html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
+html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
+html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
+html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+<body><div class="wrap">
+<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<h2 id="用迭代器处理元素序列"><a id="processing-a-series-of-items-with-iterators"></a>用迭代器处理元素序列</h2>
+<p>迭代器模式允许你依次对一系列项执行某种任务。迭代器负责遍历每一项的逻辑，并判断序列何时结束。使用迭代器时，你不必自己重新实现这些逻辑。</p>
+<p>在 Rust 中，迭代器是<strong>惰性的</strong>（<em>lazy</em>），意思是除非调用会消费迭代器的方法把它用完，否则它什么也不会做。例如，示例 13-10 中的代码调用定义在 <code>Vec&lt;T&gt;</code> 上的 <code>iter</code> 方法，为 vector <code>v1</code> 中的元素创建了一个迭代器。光凭这段代码本身，它不做任何有用的事。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v1_iter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v1</span><span class="p">.</span><span class="n">iter</span><span class="p">();</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-10：创建一个迭代器</span></p>
+<p>迭代器被保存在 <code>v1_iter</code> 变量里。创建好迭代器之后，我们可以用各种方式使用它。在示例 3-5 中，我们用 <code>for</code> 循环遍历了一个数组，对它的每一项执行一些代码。在底层，这其实是隐式地创建了一个迭代器，又把它消费掉了；只不过在此之前我们一直没有细说它到底是怎么工作的。</p>
+<p>在示例 13-11 的例子中，我们把迭代器的创建和它在 <code>for</code> 循环中的使用分开了。当 <code>for</code> 循环用 <code>v1_iter</code> 中的迭代器开始迭代时，迭代器里的每一个元素被用在循环的一次迭代里，从而把每个值打印出来。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v1_iter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v1</span><span class="p">.</span><span class="n">iter</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">val</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">v1_iter</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Got: {val}&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-11：在 <code>for</code> 循环中使用迭代器</span></p>
+<p>在标准库没有提供迭代器的语言里，你很可能会用这样的方式写同样的功能：从一个值为 0 的索引变量开始，用它去索引 vector 取值，然后在循环里不断增加这个变量的值，直到它达到 vector 中元素的总数。</p>
+<p>迭代器替你处理了所有这些逻辑，减少了那些有可能写错的重复代码。迭代器还给了你更多灵活性：同一套逻辑可以用在多种不同的序列上，而不只是 vector 这种可以通过索引访问的数据结构上。我们来看看迭代器是怎么做到这一点的。</p>
+<h3 id="iterator-trait-和-next-方法"><a id="the-iterator-trait-and-the-next-method"></a><code>Iterator</code> trait 和 <code>next</code> 方法</h3>
+<p>所有迭代器都实现了标准库中定义的、名为 <code>Iterator</code> 的 trait。这个 trait 的定义长这样：</p>
+<div class="codehilite"><pre><span></span><span class="cp">#![allow(unused)]</span><span class="w"></span>
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="k">pub</span><span class="w"> </span><span class="k">trait</span><span class="w"> </span><span class="nb">Iterator</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">type</span> <span class="nc">Item</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">fn</span> <span class="nf">next</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Option</span><span class="o">&lt;</span><span class="n">Self</span>::<span class="n">Item</span><span class="o">&gt;</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 此处省略了带默认实现的方法</span>
+<span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>注意这个定义用到了一些新语法：<code>type Item</code> 和 <code>Self::Item</code>，它们是在给这个 trait 定义一个<strong>关联类型</strong>（<em>associated type</em>）。第 20 章会深入讲解关联类型。现在你只需要知道，这段代码说的是：实现 <code>Iterator</code> trait 时，你也必须定义一个 <code>Item</code> 类型，而这个 <code>Item</code> 类型用在 <code>next</code> 方法的返回类型里。换句话说，<code>Item</code> 类型就是迭代器返回的类型。</p>
+<p><code>Iterator</code> trait 只要求实现者定义一个方法：<code>next</code> 方法。它一次返回迭代器中的一个项，包在 <code>Some</code> 里；迭代结束之后返回 <code>None</code>。</p>
+<p>我们可以直接在迭代器上调用 <code>next</code> 方法；示例 13-12 演示了对由 vector 创建的迭代器反复调用 <code>next</code> 会返回哪些值。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="cp">#[cfg(test)]</span><span class="w"></span>
+<span class="k">mod</span> <span class="nn">tests</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="cp">#[test]</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">iterator_demonstration</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">v1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span><span class="w"></span>
+
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">v1_iter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v1</span><span class="p">.</span><span class="n">iter</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">        </span><span class="n">assert_eq</span><span class="o">!</span><span class="p">(</span><span class="n">v1_iter</span><span class="p">.</span><span class="n">next</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="o">&amp;</span><span class="mi">1</span><span class="p">));</span><span class="w"></span>
+<span class="w">        </span><span class="n">assert_eq</span><span class="o">!</span><span class="p">(</span><span class="n">v1_iter</span><span class="p">.</span><span class="n">next</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="o">&amp;</span><span class="mi">2</span><span class="p">));</span><span class="w"></span>
+<span class="w">        </span><span class="n">assert_eq</span><span class="o">!</span><span class="p">(</span><span class="n">v1_iter</span><span class="p">.</span><span class="n">next</span><span class="p">(),</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="o">&amp;</span><span class="mi">3</span><span class="p">));</span><span class="w"></span>
+<span class="w">        </span><span class="n">assert_eq</span><span class="o">!</span><span class="p">(</span><span class="n">v1_iter</span><span class="p">.</span><span class="n">next</span><span class="p">(),</span><span class="w"> </span><span class="nb">None</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-12：在迭代器上调用 <code>next</code> 方法</span></p>
+<p>注意我们需要把 <code>v1_iter</code> 变成可变的：在迭代器上调用 <code>next</code> 方法会改变迭代器内部用来记录自己在序列中位置的状态。换句话说，这段代码<em>消费</em>（consume）了迭代器，或者说把它用掉了。每调用一次 <code>next</code> 就从迭代器里吃掉一个项。用 <code>for</code> 循环时不需要把 <code>v1_iter</code> 声明为可变的，因为循环获取了 <code>v1_iter</code> 的所有权，并在幕后把它变成了可变的。</p>
+<p>还要注意，我们从 <code>next</code> 调用中得到的值是指向 vector 中元素的不可变引用。<code>iter</code> 方法产生的迭代器遍历的是不可变引用。如果我们想创建一个获取 <code>v1</code> 所有权、返回拥有所有权的值的迭代器，可以调用 <code>into_iter</code> 而不是 <code>iter</code>。类似地，如果想遍历可变引用，可以调用 <code>iter_mut</code> 而不是 <code>iter</code>。</p>
+<h3 id="消费迭代器的方法"><a id="methods-that-consume-the-iterator"></a>消费迭代器的方法</h3>
+<p><code>Iterator</code> trait 有很多不同的方法，标准库为它们提供了默认实现；查阅标准库 API 文档里 <code>Iterator</code> trait 的部分就能了解这些方法。其中一些方法在自己的定义里调用了 <code>next</code> 方法，这也是为什么实现 <code>Iterator</code> trait 时必须实现 <code>next</code> 方法。</p>
+<p>调用 <code>next</code> 的方法叫做<strong>消费适配器</strong>（<em>consuming adapters</em>），因为调用它们会把迭代器用掉。一个例子是 <code>sum</code> 方法，它获取迭代器的所有权，并反复调用 <code>next</code> 来遍历各项，从而消费掉迭代器。遍历的过程中，它把每一项累加到一个运行中的总和上，遍历完成时返回这个总和。示例 13-13 有一个演示 <code>sum</code> 方法用法的测试。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="cp">#[cfg(test)]</span><span class="w"></span>
+<span class="k">mod</span> <span class="nn">tests</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="cp">#[test]</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">iterator_sum</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">v1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span><span class="w"></span>
+
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">v1_iter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v1</span><span class="p">.</span><span class="n">iter</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">total</span>: <span class="kt">i32</span> <span class="o">=</span><span class="w"> </span><span class="n">v1_iter</span><span class="p">.</span><span class="n">sum</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">        </span><span class="n">assert_eq</span><span class="o">!</span><span class="p">(</span><span class="n">total</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-13：调用 <code>sum</code> 方法获取迭代器中所有项的总和</span></p>
+<p>调用 <code>sum</code> 之后就不能再用 <code>v1_iter</code> 了，因为 <code>sum</code> 会获取我们调用它的那个迭代器的所有权。</p>
+<h3 id="产生其他迭代器的方法"><a id="methods-that-produce-other-iterators"></a>产生其他迭代器的方法</h3>
+<p><strong>迭代器适配器</strong>（<em>iterator adapters</em>）是定义在 <code>Iterator</code> trait 上、不消费迭代器的方法。它们通过改变原迭代器的某个方面，产生出不同的迭代器。</p>
+<p>示例 13-14 展示了调用迭代器适配器方法 <code>map</code> 的例子，它接收一个闭包，在遍历每一项时对这个项调用该闭包。<code>map</code> 方法返回一个新的迭代器，产出经过修改的项。这里的闭包创建了一个新迭代器，其中 vector 的每一项都会被加 1。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v1</span>: <span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">i32</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">v1</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-14：调用迭代器适配器 <code>map</code> 来创建一个新迭代器</span></p>
+<p>不过，这段代码会产生一个警告：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling iterators v0.1.0 (file:///projects/iterators)</span>
+<span class="go">warning: unused `Map` that must be used</span>
+<span class="go"> --&gt; src/main.rs:4:5</span>
+<span class="go">  |</span>
+<span class="go">4 |     v1.iter().map(|x| x + 1);</span>
+<span class="go">  |     ^^^^^^^^^^^^^^^^^^^^^^^^</span>
+<span class="go">  |</span>
+<span class="go">  = note: iterators are lazy and do nothing unless consumed</span>
+<span class="go">  = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default</span>
+<span class="go">help: use `let _ = ...` to ignore the resulting value</span>
+<span class="go">  |</span>
+<span class="go">4 |     let _ = v1.iter().map(|x| x + 1);</span>
+<span class="go">  |     +++++++</span>
+
+<span class="go">warning: `iterators` (bin &quot;iterators&quot;) generated 1 warning</span>
+<span class="go">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.47s</span>
+</pre></div>
+
+
+<p>示例 13-14 中的代码什么也没做；我们指定的闭包从未被调用。这个警告提醒了我们原因：迭代器适配器是惰性的，这里需要消费迭代器。</p>
+<p>为了消除这个警告并消费迭代器，我们要用 <code>collect</code> 方法。第 12 章的示例 12-1 里，我们配合 <code>env::args</code> 用过它。这个方法消费迭代器，并把结果值收集到某种集合数据类型里。</p>
+<p>在示例 13-15 中，我们把对 <code>map</code> 调用返回的迭代器遍历的结果收集进一个 vector。这个 vector 最终会包含原始 vector 中的每一项加 1 后的值。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v1</span>: <span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">i32</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">v2</span>: <span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v1</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">).</span><span class="n">collect</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">assert_eq</span><span class="o">!</span><span class="p">(</span><span class="n">v2</span><span class="p">,</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">]);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-15：调用 <code>map</code> 方法创建一个新迭代器，然后调用 <code>collect</code> 方法消费新迭代器并创建一个 vector</span></p>
+<p>因为 <code>map</code> 接收一个闭包，我们可以指定任意想对每一项进行的操作。这是一个很好的例子：闭包让你自定义某部分行为，同时复用 <code>Iterator</code> trait 提供的迭代行为。</p>
+<p>你可以链式调用多个迭代器适配器，以可读的方式完成复杂的操作。但因为所有迭代器都是惰性的，你必须调用某个消费适配器方法，才能从迭代器适配器的调用中得到结果。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="using-closures-that-capture-their-environment"></a></p>
+<h3 id="捕获环境的闭包"><a id="closures-that-capture-their-environment"></a>捕获环境的闭包</h3>
+<p>很多迭代器适配器接收闭包作为参数，而我们传给迭代器适配器的闭包，通常都是捕获环境的闭包。</p>
+<p>这个例子里，我们用接收闭包的 <code>filter</code> 方法。闭包从迭代器拿到一个项，返回一个 <code>bool</code>。如果闭包返回 <code>true</code>，这个值就会包含在 <code>filter</code> 产生的迭代器里；如果返回 <code>false</code>，这个值就不会包含进去。</p>
+<p>在示例 13-16 中，我们使用 <code>filter</code> 和一个从环境中捕获 <code>shoe_size</code> 变量的闭包，来遍历一组 <code>Shoe</code> 结构体实例。它只返回尺寸符合要求的鞋。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="cp">#[derive(PartialEq, Debug)]</span><span class="w"></span>
+<span class="k">struct</span> <span class="nc">Shoe</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">size</span>: <span class="kt">u32</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">style</span>: <span class="nb">String</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">shoes_in_size</span><span class="p">(</span><span class="n">shoes</span>: <span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Shoe</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="n">shoe_size</span>: <span class="kt">u32</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Shoe</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">shoes</span><span class="p">.</span><span class="n">into_iter</span><span class="p">().</span><span class="n">filter</span><span class="p">(</span><span class="o">|</span><span class="n">s</span><span class="o">|</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">size</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">shoe_size</span><span class="p">).</span><span class="n">collect</span><span class="p">()</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="cp">#[cfg(test)]</span><span class="w"></span>
+<span class="k">mod</span> <span class="nn">tests</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">use</span><span class="w"> </span><span class="k">super</span>::<span class="o">*</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="cp">#[test]</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">filters_by_size</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">shoes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="w"></span>
+<span class="w">            </span><span class="n">Shoe</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                </span><span class="n">size</span>: <span class="mi">10</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="n">style</span>: <span class="nb">String</span>::<span class="n">from</span><span class="p">(</span><span class="s">&quot;sneaker&quot;</span><span class="p">),</span><span class="w"></span>
+<span class="w">            </span><span class="p">},</span><span class="w"></span>
+<span class="w">            </span><span class="n">Shoe</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                </span><span class="n">size</span>: <span class="mi">13</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="n">style</span>: <span class="nb">String</span>::<span class="n">from</span><span class="p">(</span><span class="s">&quot;sandal&quot;</span><span class="p">),</span><span class="w"></span>
+<span class="w">            </span><span class="p">},</span><span class="w"></span>
+<span class="w">            </span><span class="n">Shoe</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                </span><span class="n">size</span>: <span class="mi">10</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="n">style</span>: <span class="nb">String</span>::<span class="n">from</span><span class="p">(</span><span class="s">&quot;boot&quot;</span><span class="p">),</span><span class="w"></span>
+<span class="w">            </span><span class="p">},</span><span class="w"></span>
+<span class="w">        </span><span class="p">];</span><span class="w"></span>
+
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">in_my_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">shoes_in_size</span><span class="p">(</span><span class="n">shoes</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">        </span><span class="n">assert_eq</span><span class="o">!</span><span class="p">(</span><span class="w"></span>
+<span class="w">            </span><span class="n">in_my_size</span><span class="p">,</span><span class="w"></span>
+<span class="w">            </span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="w"></span>
+<span class="w">                </span><span class="n">Shoe</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                    </span><span class="n">size</span>: <span class="mi">10</span><span class="p">,</span><span class="w"></span>
+<span class="w">                    </span><span class="n">style</span>: <span class="nb">String</span>::<span class="n">from</span><span class="p">(</span><span class="s">&quot;sneaker&quot;</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="p">},</span><span class="w"></span>
+<span class="w">                </span><span class="n">Shoe</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                    </span><span class="n">size</span>: <span class="mi">10</span><span class="p">,</span><span class="w"></span>
+<span class="w">                    </span><span class="n">style</span>: <span class="nb">String</span>::<span class="n">from</span><span class="p">(</span><span class="s">&quot;boot&quot;</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="p">},</span><span class="w"></span>
+<span class="w">            </span><span class="p">]</span><span class="w"></span>
+<span class="w">        </span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-16：将 <code>filter</code> 方法和一个捕获 <code>shoe_size</code> 的闭包一起使用</span></p>
+<p><code>shoes_in_size</code> 函数获取鞋的 vector 和一个鞋码作为参数，返回一个只包含指定尺寸鞋子的 vector。</p>
+<p>在 <code>shoes_in_size</code> 的函数体里，我们调用 <code>into_iter</code> 创建一个获取 vector 所有权的迭代器。然后调用 <code>filter</code>，把这个迭代器适配成一个只包含闭包返回 <code>true</code> 的元素的新迭代器。</p>
+<p>闭包从环境中捕获 <code>shoe_size</code> 参数，把它的值与每只鞋的尺寸作比较，只留下指定尺寸的鞋。最后，调用 <code>collect</code> 把适配后的迭代器返回的值收集进一个 vector，由函数返回。</p>
+<p>测试表明，调用 <code>shoes_in_size</code> 时，我们只会拿回与指定值尺寸相同的鞋。</p>
+<div class="nav"><a href="ch13-01-%E9%97%AD%E5%8C%85.html">← ch13-01-闭包</a><span></span><a href="ch13-03-%E6%94%B9%E8%BF%9B%E6%88%91%E4%BB%AC%E7%9A%84%20IO%20%E9%A1%B9%E7%9B%AE.html">ch13-03-改进我们的 IO 项目 →</a></div>
+</div>
+<script>
+(function(){
+  var k='rustbook-theme', d=document.documentElement, b=document.getElementById('theme');
+  var t=localStorage.getItem(k);
+  if(!t){ t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  if(t==='dark'){ d.classList.add('dark'); }
+  function paint(){ b.textContent = d.classList.contains('dark') ? '☀️ 日间' : '🌙 夜间'; }
+  paint();
+  b.addEventListener('click', function(){
+    var dark = d.classList.toggle('dark');
+    localStorage.setItem(k, dark ? 'dark' : 'light');
+    paint();
+  });
+})();
+</script>
+</body></html>

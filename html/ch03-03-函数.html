@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ch03-03-函数</title>
+<style>
+:root { --fg:#1f2328; --muted:#6a737d; --line:#e3e6ea; --bg:#fffdf9; --code-bg:#f6f8fa;
+        --quote-bg:#fafbfc; --th-bg:#f2f4f6; --top-bg:rgba(255,253,249,.94); --link:#0b6bcb; }
+html.dark { --fg:#d6dce4; --muted:#8b949e; --line:#2b313a; --bg:#111316; --code-bg:#1a1e24;
+        --quote-bg:#171a1f; --th-bg:#1c2027; --top-bg:rgba(17,19,22,.94); --link:#6cb6ff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:17px; line-height:1.8; transition:background .2s,color .2s; }
+.wrap { max-width:820px; margin:0 auto; padding:28px 22px 90px; }
+.topbar { position:sticky; top:0; z-index:9; background:var(--top-bg); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line); padding:8px 0; margin-bottom:8px; font-size:14px;
+  color:var(--muted); display:flex; align-items:center; gap:12px; }
+.topbar a { color:var(--muted); text-decoration:none; }
+.topbar a:hover { color:var(--link); }
+.topbar .sp { flex:1; }
+#theme { cursor:pointer; border:1px solid var(--line); background:none; color:var(--muted);
+  border-radius:999px; padding:3px 12px; font-size:14px; font-family:inherit; }
+#theme:hover { color:var(--link); border-color:var(--link); }
+h1 { font-size:1.9em; line-height:1.4; margin:1.4em 0 .7em; border-bottom:2px solid var(--line); padding-bottom:.3em; }
+h2 { font-size:1.45em; margin:1.6em 0 .6em; }
+h3 { font-size:1.18em; margin:1.4em 0 .5em; }
+h4 { font-size:1.05em; margin:1.2em 0 .4em; }
+p { margin:.85em 0; }
+a { color:var(--link); }
+code { font-family:Consolas,"Cascadia Code","JetBrains Mono",monospace; font-size:.9em;
+  background:rgba(127,127,127,.16); padding:.12em .35em; border-radius:4px; }
+pre { margin:1.1em 0; }
+.codehilite { background:var(--code-bg); border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+.codehilite pre { margin:0; padding:14px 16px; background:transparent; }
+.codehilite code { background:none; padding:0; font-size:13.5px; line-height:1.65; }
+blockquote { margin:1em 0; padding:.4em 1em; border-left:4px solid var(--line);
+  background:var(--quote-bg); color:var(--muted); }
+blockquote.cb-quote { padding:0; background:none; border:none; margin:1.1em 0; color:inherit; }
+.caption { display:block; text-align:center; color:var(--muted); font-size:.86em; margin:-.4em 0 1.4em; }
+img { max-width:100%; }
+table { border-collapse:collapse; margin:1em 0; font-size:.95em; }
+th,td { border:1px solid var(--line); padding:6px 12px; }
+th { background:var(--th-bg); }
+hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
+ul,ol { padding-left:1.6em; }
+.nav { display:flex; justify-content:space-between; gap:16px; margin-top:3em;
+  padding-top:1.2em; border-top:1px solid var(--line); font-size:.92em; }
+.nav a { text-decoration:none; }
+.toc { margin-top:1.6em; }
+.toc h2 { font-size:1.15em; color:var(--muted); font-weight:600; }
+.toc ol { padding-left:1.4em; }
+.toc li { margin:.3em 0; }
+.toc a { text-decoration:none; }
+.toc a:hover { text-decoration:underline; }
+
+.codehilite .hll { background-color: #ffffcc }
+.codehilite  { background: #f0f0f0; }
+.codehilite .c { color: #60a0b0; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #FF0000 } /* Error */
+.codehilite .k { color: #007020; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666666 } /* Operator */
+.codehilite .ch { color: #60a0b0; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #60a0b0; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #007020 } /* Comment.Preproc */
+.codehilite .cpf { color: #60a0b0; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #60a0b0; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #60a0b0; background-color: #fff0f0 } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .gr { color: #FF0000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #888888 } /* Generic.Output */
+.codehilite .gp { color: #c65d09; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #0044DD } /* Generic.Traceback */
+.codehilite .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #007020 } /* Keyword.Pseudo */
+.codehilite .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #902000 } /* Keyword.Type */
+.codehilite .m { color: #40a070 } /* Literal.Number */
+.codehilite .s { color: #4070a0 } /* Literal.String */
+.codehilite .na { color: #4070a0 } /* Name.Attribute */
+.codehilite .nb { color: #007020 } /* Name.Builtin */
+.codehilite .nc { color: #0e84b5; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #60add5 } /* Name.Constant */
+.codehilite .nd { color: #555555; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #d55537; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #007020 } /* Name.Exception */
+.codehilite .nf { color: #06287e } /* Name.Function */
+.codehilite .nl { color: #002070; font-weight: bold } /* Name.Label */
+.codehilite .nn { color: #0e84b5; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #bb60d5 } /* Name.Variable */
+.codehilite .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #bbbbbb } /* Text.Whitespace */
+.codehilite .mb { color: #40a070 } /* Literal.Number.Bin */
+.codehilite .mf { color: #40a070 } /* Literal.Number.Float */
+.codehilite .mh { color: #40a070 } /* Literal.Number.Hex */
+.codehilite .mi { color: #40a070 } /* Literal.Number.Integer */
+.codehilite .mo { color: #40a070 } /* Literal.Number.Oct */
+.codehilite .sa { color: #4070a0 } /* Literal.String.Affix */
+.codehilite .sb { color: #4070a0 } /* Literal.String.Backtick */
+.codehilite .sc { color: #4070a0 } /* Literal.String.Char */
+.codehilite .dl { color: #4070a0 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #4070a0; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #4070a0 } /* Literal.String.Double */
+.codehilite .se { color: #4070a0; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #4070a0 } /* Literal.String.Heredoc */
+.codehilite .si { color: #70a0d0; font-style: italic } /* Literal.String.Interpol */
+.codehilite .sx { color: #c65d09 } /* Literal.String.Other */
+.codehilite .sr { color: #235388 } /* Literal.String.Regex */
+.codehilite .s1 { color: #4070a0 } /* Literal.String.Single */
+.codehilite .ss { color: #517918 } /* Literal.String.Symbol */
+.codehilite .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #06287e } /* Name.Function.Magic */
+.codehilite .vc { color: #bb60d5 } /* Name.Variable.Class */
+.codehilite .vg { color: #bb60d5 } /* Name.Variable.Global */
+.codehilite .vi { color: #bb60d5 } /* Name.Variable.Instance */
+.codehilite .vm { color: #bb60d5 } /* Name.Variable.Magic */
+.codehilite .il { color: #40a070 } /* Literal.Number.Integer.Long */
+html.dark .codehilite .hll { background-color: #49483e }
+html.dark .codehilite  { background: #272822; color: #f8f8f2 }
+html.dark .codehilite .c { color: #75715e } /* Comment */
+html.dark .codehilite .err { color: #960050; background-color: #1e0010 } /* Error */
+html.dark .codehilite .k { color: #66d9ef } /* Keyword */
+html.dark .codehilite .l { color: #ae81ff } /* Literal */
+html.dark .codehilite .n { color: #f8f8f2 } /* Name */
+html.dark .codehilite .o { color: #f92672 } /* Operator */
+html.dark .codehilite .p { color: #f8f8f2 } /* Punctuation */
+html.dark .codehilite .ch { color: #75715e } /* Comment.Hashbang */
+html.dark .codehilite .cm { color: #75715e } /* Comment.Multiline */
+html.dark .codehilite .cp { color: #75715e } /* Comment.Preproc */
+html.dark .codehilite .cpf { color: #75715e } /* Comment.PreprocFile */
+html.dark .codehilite .c1 { color: #75715e } /* Comment.Single */
+html.dark .codehilite .cs { color: #75715e } /* Comment.Special */
+html.dark .codehilite .gd { color: #f92672 } /* Generic.Deleted */
+html.dark .codehilite .ge { font-style: italic } /* Generic.Emph */
+html.dark .codehilite .gi { color: #a6e22e } /* Generic.Inserted */
+html.dark .codehilite .gs { font-weight: bold } /* Generic.Strong */
+html.dark .codehilite .gu { color: #75715e } /* Generic.Subheading */
+html.dark .codehilite .kc { color: #66d9ef } /* Keyword.Constant */
+html.dark .codehilite .kd { color: #66d9ef } /* Keyword.Declaration */
+html.dark .codehilite .kn { color: #f92672 } /* Keyword.Namespace */
+html.dark .codehilite .kp { color: #66d9ef } /* Keyword.Pseudo */
+html.dark .codehilite .kr { color: #66d9ef } /* Keyword.Reserved */
+html.dark .codehilite .kt { color: #66d9ef } /* Keyword.Type */
+html.dark .codehilite .ld { color: #e6db74 } /* Literal.Date */
+html.dark .codehilite .m { color: #ae81ff } /* Literal.Number */
+html.dark .codehilite .s { color: #e6db74 } /* Literal.String */
+html.dark .codehilite .na { color: #a6e22e } /* Name.Attribute */
+html.dark .codehilite .nb { color: #f8f8f2 } /* Name.Builtin */
+html.dark .codehilite .nc { color: #a6e22e } /* Name.Class */
+html.dark .codehilite .no { color: #66d9ef } /* Name.Constant */
+html.dark .codehilite .nd { color: #a6e22e } /* Name.Decorator */
+html.dark .codehilite .ni { color: #f8f8f2 } /* Name.Entity */
+html.dark .codehilite .ne { color: #a6e22e } /* Name.Exception */
+html.dark .codehilite .nf { color: #a6e22e } /* Name.Function */
+html.dark .codehilite .nl { color: #f8f8f2 } /* Name.Label */
+html.dark .codehilite .nn { color: #f8f8f2 } /* Name.Namespace */
+html.dark .codehilite .nx { color: #a6e22e } /* Name.Other */
+html.dark .codehilite .py { color: #f8f8f2 } /* Name.Property */
+html.dark .codehilite .nt { color: #f92672 } /* Name.Tag */
+html.dark .codehilite .nv { color: #f8f8f2 } /* Name.Variable */
+html.dark .codehilite .ow { color: #f92672 } /* Operator.Word */
+html.dark .codehilite .w { color: #f8f8f2 } /* Text.Whitespace */
+html.dark .codehilite .mb { color: #ae81ff } /* Literal.Number.Bin */
+html.dark .codehilite .mf { color: #ae81ff } /* Literal.Number.Float */
+html.dark .codehilite .mh { color: #ae81ff } /* Literal.Number.Hex */
+html.dark .codehilite .mi { color: #ae81ff } /* Literal.Number.Integer */
+html.dark .codehilite .mo { color: #ae81ff } /* Literal.Number.Oct */
+html.dark .codehilite .sa { color: #e6db74 } /* Literal.String.Affix */
+html.dark .codehilite .sb { color: #e6db74 } /* Literal.String.Backtick */
+html.dark .codehilite .sc { color: #e6db74 } /* Literal.String.Char */
+html.dark .codehilite .dl { color: #e6db74 } /* Literal.String.Delimiter */
+html.dark .codehilite .sd { color: #e6db74 } /* Literal.String.Doc */
+html.dark .codehilite .s2 { color: #e6db74 } /* Literal.String.Double */
+html.dark .codehilite .se { color: #ae81ff } /* Literal.String.Escape */
+html.dark .codehilite .sh { color: #e6db74 } /* Literal.String.Heredoc */
+html.dark .codehilite .si { color: #e6db74 } /* Literal.String.Interpol */
+html.dark .codehilite .sx { color: #e6db74 } /* Literal.String.Other */
+html.dark .codehilite .sr { color: #e6db74 } /* Literal.String.Regex */
+html.dark .codehilite .s1 { color: #e6db74 } /* Literal.String.Single */
+html.dark .codehilite .ss { color: #e6db74 } /* Literal.String.Symbol */
+html.dark .codehilite .bp { color: #f8f8f2 } /* Name.Builtin.Pseudo */
+html.dark .codehilite .fm { color: #a6e22e } /* Name.Function.Magic */
+html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
+html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
+html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
+html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+<body><div class="wrap">
+<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<h2 id="函数"><a id="functions"></a>函数</h2>
+<p>函数在 Rust 代码中很普遍。你已经见过语言中最重要的函数之一：<code>main</code> 函数，它是很多程序的入口点。你也见过 <code>fn</code> 关键字，它用来声明新函数。</p>
+<p>Rust 代码中的函数和变量名使用下划线命名法（<em>snake case</em>，直译为蛇形命名法）规范风格。在下划线命名法中，所有字母都是小写并使用下划线分隔单词。这是一个包含函数定义示例的程序：</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Hello, world!&quot;</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">another_function</span><span class="p">();</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">another_function</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Another function.&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>Rust 中的函数定义以 <code>fn</code> 开始，后跟着函数名和一对圆括号。大括号告诉编译器函数体在哪里开始和结束。</p>
+<p>可以使用函数名后跟圆括号来调用我们定义过的任意函数。因为程序中已定义 <code>another_function</code> 函数，所以可以在 <code>main</code> 函数中调用它。注意，源码中 <code>another_function</code> 定义在 <code>main</code> 函数<strong>之后</strong>；也可以定义在之前。Rust 不关心函数定义于何处，只要定义了就行。</p>
+<p>让我们新建一个叫做 <em>functions</em> 的二进制项目来进一步探讨函数。将上面的 <code>another_function</code> 例子写入 <em>src/main.rs</em> 中并运行。你应该会看到如下输出：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling functions v0.1.0 (file:///projects/functions)</span>
+<span class="go">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s</span>
+<span class="go">     Running `target/debug/functions`</span>
+<span class="go">Hello, world!</span>
+</pre></div>
+
+
+<p><code>main</code> 函数中的代码会按顺序执行。首先，打印 “Hello, world!” 信息，然后调用 <code>another_function</code> 函数并打印它的信息。</p>
+<h3 id="参数"><a id="parameters"></a>参数</h3>
+<p>函数也可以被定义为拥有<strong>参数</strong>（<em>parameter</em>），参数是特殊变量，是函数签名的一部分。当函数拥有参数（形参）时，可以为这些参数提供具体的值（实参）。技术上讲，这些具体值被称为<strong>实参</strong>（<em>argument</em>），但是在日常交流中，人们倾向于不区分使用 <em>parameter</em> 和 <em>argument</em> 来表示函数定义中的变量或调用函数时传入的具体值。</p>
+<p>在这个版本的 <code>another_function</code> 中，我们添加了一个参数：</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">another_function</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">another_function</span><span class="p">(</span><span class="n">x</span>: <span class="kt">i32</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;The value of x is: {x}&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>尝试运行程序，将会输出如下内容：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling functions v0.1.0 (file:///projects/functions)</span>
+<span class="go">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.21s</span>
+<span class="go">     Running `target/debug/functions`</span>
+</pre></div>
+
+
+<p><code>another_function</code> 的声明中有一个命名为 <code>x</code> 的参数。<code>x</code> 的类型被指定为 <code>i32</code>。当将 <code>5</code> 传给 <code>another_function</code> 时，<code>println!</code> 宏将 <code>5</code> 放入格式化字符串中大括号的位置。</p>
+<p>在函数签名中，<strong>必须</strong>声明每个参数的类型。这是一个 Rust 设计中经过慎重考虑的决定：要求在函数定义中提供类型标注，意味着编译器几乎从不需要你在代码的其他地方注明类型来指出你的意图。如果编译器知道函数期望的类型，它也能给出更有帮助的错误信息。</p>
+<p>当一个函数有多个参数时，使用逗号分隔，像这样：</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">print_labeled_measurement</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="sc">&#39;h&#39;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">print_labeled_measurement</span><span class="p">(</span><span class="n">value</span>: <span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="n">unit_label</span>: <span class="nc">char</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;The measurement is: {value}{unit_label}&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>这个例子创建了一个有两个参数的名为 <code>print_labeled_measurement</code> 的函数。第一个参数名为 <code>value</code>， 类型是 <code>i32</code>。第二个参数是 <code>unit_label</code> ，类型是 <code>char</code>。接着该函数打印包含 <code>value</code> 和 <code>unit_label</code> 的文本。</p>
+<p>让我们尝试运行这段代码。使用上面的例子替换当前 <em>functions</em> 项目的 <em>src/main.rs</em> 文件，并用 <code>cargo run</code> 运行它：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling functions v0.1.0 (file:///projects/functions)</span>
+<span class="go">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.31s</span>
+<span class="go">     Running `target/debug/functions`</span>
+</pre></div>
+
+
+<p>因为我们使用 <code>5</code> 作为 <code>value</code> 的值，<code>h</code> 作为 <code>unit_label</code> 的值来调用函数，所以程序的输出包含这些值。</p>
+<h3 id="语句和表达式"><a id="statements-and-expressions"></a>语句和表达式</h3>
+<p>函数体由一系列语句组成，也可选择以表达式结尾。目前为止，我们介绍的函数还没有包含结尾表达式，不过你已经看到了表达式作为语句的一部分。因为 Rust 是一门基于表达式（expression-based）的语言，所以这是一个需要理解的重要区别。其他语言没有这样的区别，所以让我们看看语句和表达式分别是什么，以及它们的区别如何影响函数体。</p>
+<ul>
+<li><strong>语句</strong>（<em>statement</em>）是执行一些操作但不返回值的指令。</li>
+<li><strong>表达式</strong>（<em>expression</em>）计算并产生一个值。</li>
+</ul>
+<p>让我们看一些例子：</p>
+<p>实际上，我们已经使用过语句和表达式。使用 <code>let</code> 关键字创建变量并绑定一个值是一个语句。在示例 3-1 中，<code>let y = 6;</code> 是一个语句。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 3-1：包含一个语句的 <code>main</code> 函数定义</span></p>
+<p>函数定义也是语句，上面整个例子本身就是一个语句。（我们很快就会看到，不过调用函数并不算语句。）</p>
+<p>语句不返回值。因此，不能把 <code>let</code> 语句赋值给另一个变量，就像下面的代码尝试做的那样，会产生一个错误：</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kd">let</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>当运行这个程序时，会得到如下错误：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling functions v0.1.0 (file:///projects/functions)</span>
+<span class="go">error: expected expression, found `let` statement</span>
+<span class="go"> --&gt; src/main.rs:2:14</span>
+<span class="go">  |</span>
+<span class="go">2 |     let x = (let y = 6);</span>
+<span class="go">  |              ^^^</span>
+<span class="go">  |</span>
+<span class="go">  = note: only supported directly in conditions of `if` and `while` expressions</span>
+
+<span class="go">warning: unnecessary parentheses around assigned value</span>
+<span class="go"> --&gt; src/main.rs:2:13</span>
+<span class="go">  |</span>
+<span class="go">2 |     let x = (let y = 6);</span>
+<span class="go">  |             ^         ^</span>
+<span class="go">  |</span>
+<span class="go">  = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default</span>
+<span class="go">help: remove these parentheses</span>
+<span class="go">  |</span>
+<span class="go">2 -     let x = (let y = 6);</span>
+<span class="go">2 +     let x = let y = 6 ;</span>
+<span class="go">  |</span>
+
+<span class="go">warning: `functions` (bin &quot;functions&quot;) generated 1 warning</span>
+</pre></div>
+
+
+<p><code>let y = 6</code> 语句并不返回值，所以没有可以绑定到 <code>x</code> 上的值。这与其他语言不同，例如 C 和 Ruby，它们的赋值语句会返回所赋的值。在这些语言中，可以这么写 <code>x = y = 6</code>，这样 <code>x</code> 和 <code>y</code> 的值都是 <code>6</code>；Rust 中不能这样写。</p>
+<p>表达式会计算出一个值，并且你接下来要用 Rust 编写的大部分代码都由表达式组成。考虑一个数学运算，比如 <code>5 + 6</code>，这是一个表达式并计算出值 <code>11</code>。表达式可以是语句的一部分：在示例 3-1 中，语句 <code>let y = 6;</code> 中的 <code>6</code> 是一个表达式，它计算出的值是 <code>6</code>。函数调用是一个表达式。宏调用是一个表达式。我们用来创建新作用域的大括号（代码块） <code>{}</code> 也是一个表达式，例如：</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">    </span><span class="p">};</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;The value of y is: {y}&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>这个表达式：</p>
+<div class="codehilite"><pre><span></span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>是一个代码块，在这个例子中计算结果是 <code>4</code>。这个值作为 <code>let</code> 语句的一部分被绑定到 <code>y</code> 上。注意，<code>x + 1</code> 行的末尾没有分号，这与你目前见过的大部分代码行不同。表达式的结尾没有分号。如果在表达式的末尾加上分号，那么它就转换为语句，而语句不会返回值。在接下来探讨函数返回值和表达式时，请记住这一点。</p>
+<h3 id="带有返回值的函数"><a id="functions-with-return-values"></a>带有返回值的函数</h3>
+<p>函数可以向调用它的代码返回值。我们并不对返回值命名，但要在箭头（<code>-&gt;</code>）后声明它的类型。在 Rust 中，函数的返回值等同于函数体最后一个表达式的值。使用 <code>return</code> 关键字和指定值，可以从函数中提前返回；但大部分函数隐式返回最后一个表达式。这是一个有返回值函数的例子：</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">five</span><span class="p">()</span><span class="w"> </span>-&gt; <span class="kt">i32</span> <span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="mi">5</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">five</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;The value of x is: {x}&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>在 <code>five</code> 函数中没有函数调用、宏，甚至没有 <code>let</code> 语句——只有数字 <code>5</code> 本身。这在 Rust 中是一个完全有效的函数。注意，函数返回值的类型也被指定好，即 <code>-&gt; i32</code>。尝试运行代码；输出应如下所示：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling functions v0.1.0 (file:///projects/functions)</span>
+<span class="go">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s</span>
+<span class="go">     Running `target/debug/functions`</span>
+</pre></div>
+
+
+<p><code>five</code> 函数的返回值是 <code>5</code>，所以返回值类型是 <code>i32</code>。让我们仔细检查一下这段代码。有两个重要的部分：首先，<code>let x = five();</code> 这一行表明我们使用函数的返回值初始化一个变量。因为 <code>five</code> 函数返回 <code>5</code>，这一行与如下代码相同：</p>
+<div class="codehilite"><pre><span></span><span class="cp">#![allow(unused)]</span><span class="w"></span>
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="kd">let</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>其次，<code>five</code> 函数没有参数并定义了返回值类型，不过函数体只有单单一个 <code>5</code> 也没有分号，因为这是一个表达式，正是我们想要返回的值。</p>
+<p>让我们看看另一个例子：</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">plus_one</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;The value of x is: {x}&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">plus_one</span><span class="p">(</span><span class="n">x</span>: <span class="kt">i32</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kt">i32</span> <span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>运行这段代码会打印出 <code>The value of x is: 6</code>。但如果在包含 <code>x + 1</code> 的行尾加上一个分号，把它从表达式变成语句，会发生什么呢？</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">plus_one</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;The value of x is: {x}&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">plus_one</span><span class="p">(</span><span class="n">x</span>: <span class="kt">i32</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kt">i32</span> <span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>编译这段代码会产生一个错误，如下：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling functions v0.1.0 (file:///projects/functions)</span>
+<span class="go">error[E0308]: mismatched types</span>
+<span class="go"> --&gt; src/main.rs:7:24</span>
+<span class="go">  |</span>
+<span class="go">7 | fn plus_one(x: i32) -&gt; i32 {</span>
+<span class="go">  |    --------            ^^^ expected `i32`, found `()`</span>
+<span class="go">  |    |</span>
+<span class="go">  |    implicitly returns `()` as its body has no tail or `return` expression</span>
+<span class="go">8 |     x + 1;</span>
+<span class="go">  |          - help: remove this semicolon to return this value</span>
+
+<span class="go">For more information about this error, try `rustc --explain E0308`.</span>
+</pre></div>
+
+
+<p>主要的错误信息 “mismatched types”（类型不匹配）揭示了这段代码的核心问题。函数 <code>plus_one</code> 的定义说明它要返回一个 <code>i32</code> 类型的值，不过语句并不会返回值，此值由单元类型 <code>()</code> 表示，表示不返回值。因为不返回值与函数定义相矛盾，从而出现一个错误。在输出中，Rust 提供了一条信息，可能有助于纠正这个错误：它建议删除分号，这将修复错误。</p>
+<div class="nav"><a href="ch03-02-%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B.html">← ch03-02-数据类型</a><span></span><a href="ch03-04-%E6%B3%A8%E9%87%8A.html">ch03-04-注释 →</a></div>
+</div>
+<script>
+(function(){
+  var k='rustbook-theme', d=document.documentElement, b=document.getElementById('theme');
+  var t=localStorage.getItem(k);
+  if(!t){ t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  if(t==='dark'){ d.classList.add('dark'); }
+  function paint(){ b.textContent = d.classList.contains('dark') ? '☀️ 日间' : '🌙 夜间'; }
+  paint();
+  b.addEventListener('click', function(){
+    var dark = d.classList.toggle('dark');
+    localStorage.setItem(k, dark ? 'dark' : 'light');
+    paint();
+  });
+})();
+</script>
+</body></html>

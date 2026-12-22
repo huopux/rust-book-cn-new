@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ch13-01-闭包</title>
+<style>
+:root { --fg:#1f2328; --muted:#6a737d; --line:#e3e6ea; --bg:#fffdf9; --code-bg:#f6f8fa;
+        --quote-bg:#fafbfc; --th-bg:#f2f4f6; --top-bg:rgba(255,253,249,.94); --link:#0b6bcb; }
+html.dark { --fg:#d6dce4; --muted:#8b949e; --line:#2b313a; --bg:#111316; --code-bg:#1a1e24;
+        --quote-bg:#171a1f; --th-bg:#1c2027; --top-bg:rgba(17,19,22,.94); --link:#6cb6ff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:17px; line-height:1.8; transition:background .2s,color .2s; }
+.wrap { max-width:820px; margin:0 auto; padding:28px 22px 90px; }
+.topbar { position:sticky; top:0; z-index:9; background:var(--top-bg); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line); padding:8px 0; margin-bottom:8px; font-size:14px;
+  color:var(--muted); display:flex; align-items:center; gap:12px; }
+.topbar a { color:var(--muted); text-decoration:none; }
+.topbar a:hover { color:var(--link); }
+.topbar .sp { flex:1; }
+#theme { cursor:pointer; border:1px solid var(--line); background:none; color:var(--muted);
+  border-radius:999px; padding:3px 12px; font-size:14px; font-family:inherit; }
+#theme:hover { color:var(--link); border-color:var(--link); }
+h1 { font-size:1.9em; line-height:1.4; margin:1.4em 0 .7em; border-bottom:2px solid var(--line); padding-bottom:.3em; }
+h2 { font-size:1.45em; margin:1.6em 0 .6em; }
+h3 { font-size:1.18em; margin:1.4em 0 .5em; }
+h4 { font-size:1.05em; margin:1.2em 0 .4em; }
+p { margin:.85em 0; }
+a { color:var(--link); }
+code { font-family:Consolas,"Cascadia Code","JetBrains Mono",monospace; font-size:.9em;
+  background:rgba(127,127,127,.16); padding:.12em .35em; border-radius:4px; }
+pre { margin:1.1em 0; }
+.codehilite { background:var(--code-bg); border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+.codehilite pre { margin:0; padding:14px 16px; background:transparent; }
+.codehilite code { background:none; padding:0; font-size:13.5px; line-height:1.65; }
+blockquote { margin:1em 0; padding:.4em 1em; border-left:4px solid var(--line);
+  background:var(--quote-bg); color:var(--muted); }
+blockquote.cb-quote { padding:0; background:none; border:none; margin:1.1em 0; color:inherit; }
+.caption { display:block; text-align:center; color:var(--muted); font-size:.86em; margin:-.4em 0 1.4em; }
+img { max-width:100%; }
+table { border-collapse:collapse; margin:1em 0; font-size:.95em; }
+th,td { border:1px solid var(--line); padding:6px 12px; }
+th { background:var(--th-bg); }
+hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
+ul,ol { padding-left:1.6em; }
+.nav { display:flex; justify-content:space-between; gap:16px; margin-top:3em;
+  padding-top:1.2em; border-top:1px solid var(--line); font-size:.92em; }
+.nav a { text-decoration:none; }
+.toc { margin-top:1.6em; }
+.toc h2 { font-size:1.15em; color:var(--muted); font-weight:600; }
+.toc ol { padding-left:1.4em; }
+.toc li { margin:.3em 0; }
+.toc a { text-decoration:none; }
+.toc a:hover { text-decoration:underline; }
+
+.codehilite .hll { background-color: #ffffcc }
+.codehilite  { background: #f0f0f0; }
+.codehilite .c { color: #60a0b0; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #FF0000 } /* Error */
+.codehilite .k { color: #007020; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666666 } /* Operator */
+.codehilite .ch { color: #60a0b0; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #60a0b0; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #007020 } /* Comment.Preproc */
+.codehilite .cpf { color: #60a0b0; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #60a0b0; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #60a0b0; background-color: #fff0f0 } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .gr { color: #FF0000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #888888 } /* Generic.Output */
+.codehilite .gp { color: #c65d09; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #0044DD } /* Generic.Traceback */
+.codehilite .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #007020 } /* Keyword.Pseudo */
+.codehilite .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #902000 } /* Keyword.Type */
+.codehilite .m { color: #40a070 } /* Literal.Number */
+.codehilite .s { color: #4070a0 } /* Literal.String */
+.codehilite .na { color: #4070a0 } /* Name.Attribute */
+.codehilite .nb { color: #007020 } /* Name.Builtin */
+.codehilite .nc { color: #0e84b5; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #60add5 } /* Name.Constant */
+.codehilite .nd { color: #555555; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #d55537; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #007020 } /* Name.Exception */
+.codehilite .nf { color: #06287e } /* Name.Function */
+.codehilite .nl { color: #002070; font-weight: bold } /* Name.Label */
+.codehilite .nn { color: #0e84b5; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #bb60d5 } /* Name.Variable */
+.codehilite .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #bbbbbb } /* Text.Whitespace */
+.codehilite .mb { color: #40a070 } /* Literal.Number.Bin */
+.codehilite .mf { color: #40a070 } /* Literal.Number.Float */
+.codehilite .mh { color: #40a070 } /* Literal.Number.Hex */
+.codehilite .mi { color: #40a070 } /* Literal.Number.Integer */
+.codehilite .mo { color: #40a070 } /* Literal.Number.Oct */
+.codehilite .sa { color: #4070a0 } /* Literal.String.Affix */
+.codehilite .sb { color: #4070a0 } /* Literal.String.Backtick */
+.codehilite .sc { color: #4070a0 } /* Literal.String.Char */
+.codehilite .dl { color: #4070a0 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #4070a0; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #4070a0 } /* Literal.String.Double */
+.codehilite .se { color: #4070a0; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #4070a0 } /* Literal.String.Heredoc */
+.codehilite .si { color: #70a0d0; font-style: italic } /* Literal.String.Interpol */
+.codehilite .sx { color: #c65d09 } /* Literal.String.Other */
+.codehilite .sr { color: #235388 } /* Literal.String.Regex */
+.codehilite .s1 { color: #4070a0 } /* Literal.String.Single */
+.codehilite .ss { color: #517918 } /* Literal.String.Symbol */
+.codehilite .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #06287e } /* Name.Function.Magic */
+.codehilite .vc { color: #bb60d5 } /* Name.Variable.Class */
+.codehilite .vg { color: #bb60d5 } /* Name.Variable.Global */
+.codehilite .vi { color: #bb60d5 } /* Name.Variable.Instance */
+.codehilite .vm { color: #bb60d5 } /* Name.Variable.Magic */
+.codehilite .il { color: #40a070 } /* Literal.Number.Integer.Long */
+html.dark .codehilite .hll { background-color: #49483e }
+html.dark .codehilite  { background: #272822; color: #f8f8f2 }
+html.dark .codehilite .c { color: #75715e } /* Comment */
+html.dark .codehilite .err { color: #960050; background-color: #1e0010 } /* Error */
+html.dark .codehilite .k { color: #66d9ef } /* Keyword */
+html.dark .codehilite .l { color: #ae81ff } /* Literal */
+html.dark .codehilite .n { color: #f8f8f2 } /* Name */
+html.dark .codehilite .o { color: #f92672 } /* Operator */
+html.dark .codehilite .p { color: #f8f8f2 } /* Punctuation */
+html.dark .codehilite .ch { color: #75715e } /* Comment.Hashbang */
+html.dark .codehilite .cm { color: #75715e } /* Comment.Multiline */
+html.dark .codehilite .cp { color: #75715e } /* Comment.Preproc */
+html.dark .codehilite .cpf { color: #75715e } /* Comment.PreprocFile */
+html.dark .codehilite .c1 { color: #75715e } /* Comment.Single */
+html.dark .codehilite .cs { color: #75715e } /* Comment.Special */
+html.dark .codehilite .gd { color: #f92672 } /* Generic.Deleted */
+html.dark .codehilite .ge { font-style: italic } /* Generic.Emph */
+html.dark .codehilite .gi { color: #a6e22e } /* Generic.Inserted */
+html.dark .codehilite .gs { font-weight: bold } /* Generic.Strong */
+html.dark .codehilite .gu { color: #75715e } /* Generic.Subheading */
+html.dark .codehilite .kc { color: #66d9ef } /* Keyword.Constant */
+html.dark .codehilite .kd { color: #66d9ef } /* Keyword.Declaration */
+html.dark .codehilite .kn { color: #f92672 } /* Keyword.Namespace */
+html.dark .codehilite .kp { color: #66d9ef } /* Keyword.Pseudo */
+html.dark .codehilite .kr { color: #66d9ef } /* Keyword.Reserved */
+html.dark .codehilite .kt { color: #66d9ef } /* Keyword.Type */
+html.dark .codehilite .ld { color: #e6db74 } /* Literal.Date */
+html.dark .codehilite .m { color: #ae81ff } /* Literal.Number */
+html.dark .codehilite .s { color: #e6db74 } /* Literal.String */
+html.dark .codehilite .na { color: #a6e22e } /* Name.Attribute */
+html.dark .codehilite .nb { color: #f8f8f2 } /* Name.Builtin */
+html.dark .codehilite .nc { color: #a6e22e } /* Name.Class */
+html.dark .codehilite .no { color: #66d9ef } /* Name.Constant */
+html.dark .codehilite .nd { color: #a6e22e } /* Name.Decorator */
+html.dark .codehilite .ni { color: #f8f8f2 } /* Name.Entity */
+html.dark .codehilite .ne { color: #a6e22e } /* Name.Exception */
+html.dark .codehilite .nf { color: #a6e22e } /* Name.Function */
+html.dark .codehilite .nl { color: #f8f8f2 } /* Name.Label */
+html.dark .codehilite .nn { color: #f8f8f2 } /* Name.Namespace */
+html.dark .codehilite .nx { color: #a6e22e } /* Name.Other */
+html.dark .codehilite .py { color: #f8f8f2 } /* Name.Property */
+html.dark .codehilite .nt { color: #f92672 } /* Name.Tag */
+html.dark .codehilite .nv { color: #f8f8f2 } /* Name.Variable */
+html.dark .codehilite .ow { color: #f92672 } /* Operator.Word */
+html.dark .codehilite .w { color: #f8f8f2 } /* Text.Whitespace */
+html.dark .codehilite .mb { color: #ae81ff } /* Literal.Number.Bin */
+html.dark .codehilite .mf { color: #ae81ff } /* Literal.Number.Float */
+html.dark .codehilite .mh { color: #ae81ff } /* Literal.Number.Hex */
+html.dark .codehilite .mi { color: #ae81ff } /* Literal.Number.Integer */
+html.dark .codehilite .mo { color: #ae81ff } /* Literal.Number.Oct */
+html.dark .codehilite .sa { color: #e6db74 } /* Literal.String.Affix */
+html.dark .codehilite .sb { color: #e6db74 } /* Literal.String.Backtick */
+html.dark .codehilite .sc { color: #e6db74 } /* Literal.String.Char */
+html.dark .codehilite .dl { color: #e6db74 } /* Literal.String.Delimiter */
+html.dark .codehilite .sd { color: #e6db74 } /* Literal.String.Doc */
+html.dark .codehilite .s2 { color: #e6db74 } /* Literal.String.Double */
+html.dark .codehilite .se { color: #ae81ff } /* Literal.String.Escape */
+html.dark .codehilite .sh { color: #e6db74 } /* Literal.String.Heredoc */
+html.dark .codehilite .si { color: #e6db74 } /* Literal.String.Interpol */
+html.dark .codehilite .sx { color: #e6db74 } /* Literal.String.Other */
+html.dark .codehilite .sr { color: #e6db74 } /* Literal.String.Regex */
+html.dark .codehilite .s1 { color: #e6db74 } /* Literal.String.Single */
+html.dark .codehilite .ss { color: #e6db74 } /* Literal.String.Symbol */
+html.dark .codehilite .bp { color: #f8f8f2 } /* Name.Builtin.Pseudo */
+html.dark .codehilite .fm { color: #a6e22e } /* Name.Function.Magic */
+html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
+html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
+html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
+html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+<body><div class="wrap">
+<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="closures-anonymous-functions-that-can-capture-their-environment"></a>
+<a id="closures-anonymous-functions-that-capture-their-environment"></a></p>
+<h2 id="闭包"><a id="closures"></a>闭包</h2>
+<p>Rust 的<strong>闭包</strong>（<em>closures</em>）是可以保存到变量里、或者作为参数传给其他函数的匿名函数。你可以在一处创建闭包，然后在别处调用它，让它在不同的上下文中求值。和函数不同，闭包能够捕获定义它的作用域中的值。下面我们会演示这些闭包特性如何实现代码复用和行为定制。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="creating-an-abstraction-of-behavior-with-closures"></a>
+<a id="refactoring-using-functions"></a>
+<a id="refactoring-with-closures-to-store-code"></a>
+<a id="capturing-the-environment-with-closures"></a></p>
+<h3 id="捕获环境"><a id="capturing-the-environment"></a>捕获环境</h3>
+<p>我们先来看看怎样用闭包捕获它所在环境中的值，留到以后使用。设想这样一个场景：我们的 T 恤公司时不时做一次推广，从邮件列表里挑一个人，送他一件独占的限量版 T 恤。邮件列表上的人可以选择在个人资料里填上自己最喜欢的颜色。如果被抽中免费 T 恤的人设置了最喜欢的颜色，就会拿到这个颜色的 T 恤。如果没填，就会拿到公司目前库存最多的那种颜色。</p>
+<p>实现方式有很多。这个例子里，我们用一个名为 <code>ShirtColor</code> 的枚举，它有两个变体 <code>Red</code> 和 <code>Blue</code>（为了简单起见，颜色先只留这两种）。公司的库存用 <code>Inventory</code> 结构体表示，它有个名为 <code>shirts</code> 的字段，类型是 <code>Vec&lt;ShirtColor&gt;</code>，记录目前库存的 T 恤颜色。定义在 <code>Inventory</code> 上的 <code>giveaway</code> 方法接收免费 T 恤获得者可选的颜色偏好，并返回这个人将拿到的 T 恤颜色。这套设定见示例 13-1。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="cp">#[derive(Debug, PartialEq, Copy, Clone)]</span><span class="w"></span>
+<span class="k">enum</span> <span class="nc">ShirtColor</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">Red</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">Blue</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">Inventory</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">shirts</span>: <span class="nb">Vec</span><span class="o">&lt;</span><span class="n">ShirtColor</span><span class="o">&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Inventory</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">giveaway</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">user_preference</span>: <span class="nb">Option</span><span class="o">&lt;</span><span class="n">ShirtColor</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nc">ShirtColor</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">user_preference</span><span class="p">.</span><span class="n">unwrap_or_else</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">most_stocked</span><span class="p">())</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">fn</span> <span class="nf">most_stocked</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nc">ShirtColor</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">num_red</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">num_blue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="n">color</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="o">&amp;</span><span class="bp">self</span><span class="p">.</span><span class="n">shirts</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="k">match</span><span class="w"> </span><span class="n">color</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                </span><span class="n">ShirtColor</span>::<span class="n">Red</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">num_red</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="n">ShirtColor</span>::<span class="n">Blue</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">num_blue</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"></span>
+<span class="w">            </span><span class="p">}</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">num_red</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">num_blue</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">ShirtColor</span>::<span class="n">Red</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">ShirtColor</span>::<span class="n">Blue</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">store</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Inventory</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">shirts</span>: <span class="nc">vec</span><span class="o">!</span><span class="p">[</span><span class="n">ShirtColor</span>::<span class="n">Blue</span><span class="p">,</span><span class="w"> </span><span class="n">ShirtColor</span>::<span class="n">Red</span><span class="p">,</span><span class="w"> </span><span class="n">ShirtColor</span>::<span class="n">Blue</span><span class="p">],</span><span class="w"></span>
+<span class="w">    </span><span class="p">};</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">user_pref1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">ShirtColor</span>::<span class="n">Red</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">giveaway1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">store</span><span class="p">.</span><span class="n">giveaway</span><span class="p">(</span><span class="n">user_pref1</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="w"></span>
+<span class="w">        </span><span class="s">&quot;The user with preference {:?} gets {:?}&quot;</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="n">user_pref1</span><span class="p">,</span><span class="w"> </span><span class="n">giveaway1</span><span class="w"></span>
+<span class="w">    </span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">user_pref2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">giveaway2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">store</span><span class="p">.</span><span class="n">giveaway</span><span class="p">(</span><span class="n">user_pref2</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="w"></span>
+<span class="w">        </span><span class="s">&quot;The user with preference {:?} gets {:?}&quot;</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="n">user_pref2</span><span class="p">,</span><span class="w"> </span><span class="n">giveaway2</span><span class="w"></span>
+<span class="w">    </span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-1：T 恤公司的赠送活动</span></p>
+<p><code>main</code> 中定义的 <code>store</code> 在这次限量版推广活动里还剩两件蓝色 T 恤和一件红色 T 恤可以分发。我们对一个偏好红色 T 恤的用户和一个没有任何偏好的用户分别调用了 <code>giveaway</code> 方法。</p>
+<p>同样，这段代码可以有很多种实现方式。这里为了把注意力集中在闭包上，除了 <code>giveaway</code> 方法里用到闭包的函数体之外，我们只用了你已经学过的概念。在 <code>giveaway</code> 方法中，我们把用户偏好作为 <code>Option&lt;ShirtColor&gt;</code> 类型的参数拿到，然后在 <code>user_preference</code> 上调用 <code>unwrap_or_else</code> 方法。<a href="https://doc.rust-lang.org/std/option/enum.Option#method.unwrap_or_else"><code>Option&lt;T&gt;</code> 上的 <code>unwrap_or_else</code> 方法</a><!-- ignore --> 是标准库定义的。它接收一个参数：一个不带参数、返回一个 <code>T</code> 值的闭包（这里的 <code>T</code> 就是 <code>Option&lt;T&gt;</code> 的 <code>Some</code> 变体中存放的类型，在本例中是 <code>ShirtColor</code>）。如果 <code>Option&lt;T&gt;</code> 是 <code>Some</code> 变体，<code>unwrap_or_else</code> 返回 <code>Some</code> 里面的值。如果 <code>Option&lt;T&gt;</code> 是 <code>None</code> 变体，<code>unwrap_or_else</code> 会调用闭包，并返回这个闭包返回的值。</p>
+<p>我们把闭包表达式 <code>|| self.most_stocked()</code> 作为参数传给 <code>unwrap_or_else</code>。这个闭包本身不带参数（如果闭包有参数，它们会出现在两条竖线之间）。闭包体调用了 <code>self.most_stocked()</code>。闭包是在这里定义的，而 <code>unwrap_or_else</code> 的实现会在需要结果时才去求值这个闭包。</p>
+<p>运行这段代码会打印出：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling shirt-company v0.1.0 (file:///projects/shirt-company)</span>
+<span class="go">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s</span>
+<span class="go">     Running `target/debug/shirt-company`</span>
+<span class="go">The user with preference Some(Red) gets Red</span>
+</pre></div>
+
+
+<p>这里有意思的一点是，我们传入的闭包会在当前这个 <code>Inventory</code> 实例上调用 <code>self.most_stocked()</code>。标准库完全不需要了解我们定义的 <code>Inventory</code> 或 <code>ShirtColor</code> 类型，也不需要了解这个场景里想用的逻辑。闭包捕获了对 <code>self</code> 这个 <code>Inventory</code> 实例的不可变引用，并把它连同我们指定的代码一起传给了 <code>unwrap_or_else</code> 方法。函数则无法以这种方式捕获它们的环境。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="closure-type-inference-and-annotation"></a></p>
+<h3 id="推断和标注闭包的类型"><a id="inferring-and-annotating-closure-types"></a>推断和标注闭包的类型</h3>
+<p>函数和闭包之间还有一些别的区别。闭包通常不需要像 <code>fn</code> 函数那样给参数或返回值标注类型。函数上的类型标注是必需的，因为类型属于暴露给用户的一层显式接口的一部分。把接口严格地定下来很重要，这样才能保证所有人对函数使用和返回哪些类型的值有一致的理解。闭包则不同，它们不会被用在这样一层对外暴露的接口里：闭包保存在变量中，使用的时候既不需要给它们起名字，也不会把它们暴露给库的用户。</p>
+<p>闭包通常很短，只跟一个很窄的上下文有关，而不是在任何场景下都通用。在这些有限的上下文里，编译器能够推断出参数和返回值的类型，就像它能够推断大多数变量的类型一样（极少数情况下，编译器也需要闭包的类型标注）。</p>
+<p>和变量一样，如果想在严格必要的程度之外更明确、更清楚一些，我们也可以加上类型标注，代价是更加啰嗦。给闭包标注类型，写出来就像示例 13-2 中的定义那样。这个例子里，我们先定义一个闭包并把它存进变量，而不是像示例 13-1 那样，在把它当参数传出去的地方现场定义闭包。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">thread</span><span class="p">;</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">time</span>::<span class="n">Duration</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">generate_workout</span><span class="p">(</span><span class="n">intensity</span>: <span class="kt">u32</span><span class="p">,</span><span class="w"> </span><span class="n">random_number</span>: <span class="kt">u32</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">expensive_closure</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">|</span><span class="n">num</span>: <span class="kt">u32</span><span class="o">|</span><span class="w"> </span>-&gt; <span class="kt">u32</span> <span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;calculating slowly...&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="n">thread</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">Duration</span>::<span class="n">from_secs</span><span class="p">(</span><span class="mi">2</span><span class="p">));</span><span class="w"></span>
+<span class="w">        </span><span class="n">num</span><span class="w"></span>
+<span class="w">    </span><span class="p">};</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">intensity</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">25</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Today, do {} pushups!&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">expensive_closure</span><span class="p">(</span><span class="n">intensity</span><span class="p">));</span><span class="w"></span>
+<span class="w">        </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Next, do {} situps!&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">expensive_closure</span><span class="p">(</span><span class="n">intensity</span><span class="p">));</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">random_number</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Take a break today! Remember to stay hydrated!&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="w"></span>
+<span class="w">                </span><span class="s">&quot;Today, run for {} minutes!&quot;</span><span class="p">,</span><span class="w"></span>
+<span class="w">                </span><span class="n">expensive_closure</span><span class="p">(</span><span class="n">intensity</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">simulated_user_specified_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">simulated_random_number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">7</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">generate_workout</span><span class="p">(</span><span class="n">simulated_user_specified_value</span><span class="p">,</span><span class="w"> </span><span class="n">simulated_random_number</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-2：在闭包中为参数类型和返回值类型添加可选的类型标注</span></p>
+<p>加上类型标注之后，闭包的语法看起来更像函数的语法了。这里我们把一个给参数加 1 的函数和一段行为相同的闭包放在一起比较。我们加了一些空格来对齐相应的部分。这样就能看出，闭包的语法和函数的语法很像，区别只在竖线的使用以及有多少语法可以省略：</p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span>  <span class="nf">add_one_v1</span><span class="w">   </span><span class="p">(</span><span class="n">x</span>: <span class="kt">u32</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kt">u32</span> <span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">}</span><span class="w"></span>
+<span class="kd">let</span><span class="w"> </span><span class="n">add_one_v2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">|</span><span class="n">x</span>: <span class="kt">u32</span><span class="o">|</span><span class="w"> </span>-&gt; <span class="kt">u32</span> <span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">};</span><span class="w"></span>
+<span class="kd">let</span><span class="w"> </span><span class="n">add_one_v3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w">             </span><span class="p">{</span><span class="w"> </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">};</span><span class="w"></span>
+<span class="kd">let</span><span class="w"> </span><span class="n">add_one_v4</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w">               </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w">  </span><span class="p">;</span>
+</pre></div>
+
+
+<p>第一行是一个函数定义，第二行是一个完整标注的闭包定义。第三行我们去掉了闭包定义里的类型标注。第四行我们去掉了大括号，因为闭包体只有一个表达式，所以大括号是可选的。这些都是合法的定义，调用时产生的行为完全一样。<code>add_one_v3</code> 和 <code>add_one_v4</code> 这两行要求闭包被求值（被调用）之后才能编译通过，因为它们的类型要从使用方式中推断出来。这和 <code>let v = Vec::new();</code> 有点像：要么给类型标注，要么往 <code>Vec</code> 里插入一些某类型的值，Rust 才能推断出 <code>v</code> 的类型。</p>
+<p>对于闭包定义，编译器会为它的每个参数和返回值各推断出一个具体类型。例如，示例 13-3 定义了一个很短的闭包，它只是把收到的参数原样返回。除了这个例子的用途之外，这个闭包没什么实际的用处。注意定义里没有加任何类型标注。正因为没有类型标注，我们本来可以用任意类型来调用这个闭包，这里第一次用的就是 <code>String</code>。但如果之后再用一个整数调用 <code>example_closure</code>，就会得到错误。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">example_closure</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">|</span><span class="n">x</span><span class="o">|</span><span class="w"> </span><span class="n">x</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">example_closure</span><span class="p">(</span><span class="nb">String</span>::<span class="n">from</span><span class="p">(</span><span class="s">&quot;hello&quot;</span><span class="p">));</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">example_closure</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-3：尝试用两种不同的类型调用同一个类型已被推断的闭包</span></p>
+<p>编译器会给出这样的错误：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling closure-example v0.1.0 (file:///projects/closure-example)</span>
+<span class="go">error[E0308]: mismatched types</span>
+<span class="go"> --&gt; src/main.rs:5:29</span>
+<span class="go">  |</span>
+<span class="go">5 |     let n = example_closure(5);</span>
+<span class="go">  |             --------------- ^ expected `String`, found integer</span>
+<span class="go">  |             |</span>
+<span class="go">  |             arguments to this function are incorrect</span>
+<span class="go">  |</span>
+<span class="go">note: expected because the closure was earlier called with an argument of type `String`</span>
+<span class="go"> --&gt; src/main.rs:4:29</span>
+<span class="go">  |</span>
+<span class="go">4 |     let s = example_closure(String::from(&quot;hello&quot;));</span>
+<span class="go">  |             --------------- ^^^^^^^^^^^^^^^^^^^^^ expected because this argument is of type `String`</span>
+<span class="go">  |             |</span>
+<span class="go">  |             in this closure call</span>
+<span class="go">note: closure parameter defined here</span>
+<span class="go"> --&gt; src/main.rs:2:28</span>
+<span class="go">  |</span>
+<span class="go">2 |     let example_closure = |x| x;</span>
+<span class="go">  |                            ^</span>
+<span class="go">help: try using a conversion method</span>
+<span class="go">  |</span>
+<span class="go">5 |     let n = example_closure(5.to_string());</span>
+<span class="go">  |                              ++++++++++++</span>
+
+<span class="go">For more information about this error, try `rustc --explain E0308`.</span>
+</pre></div>
+
+
+<p>第一次用 <code>String</code> 值调用 <code>example_closure</code> 时，编译器把 <code>x</code> 的类型和闭包的返回类型都推断为 <code>String</code>。这两个类型随后就被固定在 <code>example_closure</code> 里的闭包上了，下次再拿别的类型去用同一个闭包，就会得到类型错误。</p>
+<h3 id="捕获引用还是获取所有权"><a id="capturing-references-or-moving-ownership"></a>捕获引用还是获取所有权</h3>
+<p>闭包从环境中捕获值有三种方式，恰好对应函数接收参数的三种方式：不可变借用、可变借用和获取所有权。闭包会根据函数体对被捕获的值做了什么，来决定使用哪一种。</p>
+<p>在示例 13-4 中，我们定义了一个闭包，它捕获对名为 <code>list</code> 的 vector 的不可变引用，因为它只需要不可变引用来打印值。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Before defining closure: {list:?}&quot;</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">only_borrows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;From closure: {list:?}&quot;</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Before calling closure: {list:?}&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">only_borrows</span><span class="p">();</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;After calling closure: {list:?}&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-4：定义并调用一个捕获不可变引用的闭包</span></p>
+<p>这个例子还说明了，变量可以绑定到一个闭包定义，之后可以用变量名加括号来调用闭包，就像变量名是函数名一样。</p>
+<p>因为同一时间可以有多个指向 <code>list</code> 的不可变引用，所以在闭包定义之前、闭包定义之后但尚未调用之前，以及调用闭包之后，<code>list</code> 都仍然可以访问。这段代码能编译、运行，并打印出：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling closure-example v0.1.0 (file:///projects/closure-example)</span>
+<span class="go">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.43s</span>
+<span class="go">     Running `target/debug/closure-example`</span>
+<span class="go">Before defining closure: [1, 2, 3]</span>
+<span class="go">Before calling closure: [1, 2, 3]</span>
+<span class="go">From closure: [1, 2, 3]</span>
+</pre></div>
+
+
+<p>接下来在示例 13-5 中，我们修改闭包体，让它往 <code>list</code> vector 里添加一个元素。现在这个闭包捕获的是可变引用。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Before defining closure: {list:?}&quot;</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">borrows_mutably</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">list</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">7</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">borrows_mutably</span><span class="p">();</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;After calling closure: {list:?}&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-5：定义并调用一个捕获可变引用的闭包</span></p>
+<p>这段代码能编译、运行，并打印出：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling closure-example v0.1.0 (file:///projects/closure-example)</span>
+<span class="go">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.43s</span>
+<span class="go">     Running `target/debug/closure-example`</span>
+<span class="go">Before defining closure: [1, 2, 3]</span>
+</pre></div>
+
+
+<p>注意，在 <code>borrows_mutably</code> 闭包的定义和调用之间已经没有 <code>println!</code> 了：<code>borrows_mutably</code> 定义时捕获了 <code>list</code> 的可变引用。闭包调用之后我们不再用它，所以可变借用到此就结束了。而在闭包定义和调用之间想借一个不可变引用来打印是不允许的，因为存在可变借用时不能再有别的借用。不妨在那里加一个 <code>println!</code>，看看会得到什么错误！</p>
+<p>如果你想让闭包强制获取它在环境中用到的值的所有权，即便闭包体在严格意义上并不需要所有权，也可以在参数列表前加上 <code>move</code> 关键字。</p>
+<p>这个技巧最适合用在把闭包传给新线程、需要把数据移动给新线程由它拥有的场合。我们会在第 16 章讨论并发时详细讲线程以及为什么你会想用线程，现在先简单看看如何用需要 <code>move</code> 关键字的闭包创建一个新线程。示例 13-6 在示例 13-4 的基础上做了修改，把 vector 放到新线程里打印，而不是在主线程里打印。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">thread</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">];</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Before defining closure: {list:?}&quot;</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">thread</span>::<span class="n">spawn</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;From thread: {list:?}&quot;</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="p">.</span><span class="n">join</span><span class="p">()</span><span class="w"></span>
+<span class="w">        </span><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-6：用 <code>move</code> 强制闭包把 <code>list</code> 的所有权拿给线程</span></p>
+<p>我们创建了一个新线程，把一个闭包作为参数交给它运行。闭包体打印出列表。在示例 13-4 里，闭包只用不可变引用的方式捕获 <code>list</code>，因为打印它只需要这么少的访问权限。在这个例子里，尽管闭包体仍然只需要不可变引用，我们还是需要在闭包定义开头加上 <code>move</code> 关键字，指明要把 <code>list</code> 移进闭包。如果主线程在调用新线程的 <code>join</code> 之前又做了些别的操作，那么新线程可能在主线程剩下的活干完之前就结束，也可能是主线程先结束。假如主线程一直持有 <code>list</code> 的所有权，却在结束得比新线程早时把 <code>list</code> 丢弃了，那新线程里的不可变引用就会失效。因此，编译器要求把 <code>list</code> 移进交给新线程的闭包，这样这个引用才能保持有效。不妨试试去掉 <code>move</code> 关键字，或者在闭包定义之后仍在主线程里使用 <code>list</code>，看看会得到什么编译错误！</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="storing-closures-using-generic-parameters-and-the-fn-traits"></a>
+<a id="limitations-of-the-cacher-implementation"></a>
+<a id="moving-captured-values-out-of-the-closure-and-the-fn-traits"></a>
+<a id="moving-captured-values-out-of-closures-and-the-fn-traits"></a></p>
+<h3 id="把捕获的值移出闭包"><a id="moving-captured-values-out-of-closures"></a>把捕获的值移出闭包</h3>
+<p>闭包一旦从定义它的环境中捕获了某个值的引用或所有权（这决定了有没有什么值被移动<em>进</em>闭包），闭包体里的代码就决定了以后对闭包求值的时候，这些引用或值会怎样（这决定了有没有什么值被移动<em>出</em>闭包）。</p>
+<p>闭包体可以做下面任意一件事：把捕获的值移出闭包、改变捕获的值、既不移动也不改变这个值，或者一开始就不从环境中捕获任何东西。</p>
+<p>闭包从环境中捕获和处理值的方式，会影响它实现了哪些 trait；而函数和结构体正是通过 trait 来规定它们能够接受哪种闭包。闭包会自动实现下面三个 <code>Fn</code> trait 中的一个、两个或者全部三个，呈叠加关系，具体取决于闭包体如何对待这些值：</p>
+<ul>
+<li><code>FnOnce</code> 适用于只能被调用一次的闭包。所有闭包至少都实现了这个 trait，因为所有闭包都能被调用。会把捕获的值移出闭包体的闭包只实现 <code>FnOnce</code>，不实现其他 <code>Fn</code> trait，因为它只能被调用一次。</li>
+<li><code>FnMut</code> 适用于不把捕获的值移出闭包体、但可能会改变捕获值的闭包。这些闭包可以被调用不止一次。</li>
+<li><code>Fn</code> 适用于不把捕获的值移出闭包体、也不改变捕获值的闭包，以及不从环境中捕获任何东西的闭包。这些闭包可以被多次调用而不改变它们的环境，在需要同时多次调用同一个闭包之类的场合，这一点很重要。</li>
+</ul>
+<p>我们来看看示例 13-1 中用到的 <code>Option&lt;T&gt;</code> 上的 <code>unwrap_or_else</code> 方法的定义：</p>
+<div class="codehilite"><pre><span></span><span class="k">impl</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="nb">Option</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">unwrap_or_else</span><span class="o">&lt;</span><span class="n">F</span><span class="o">&gt;</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">f</span>: <span class="nc">F</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nc">T</span><span class="w"></span>
+<span class="w">    </span><span class="k">where</span><span class="w"></span>
+<span class="w">        </span><span class="n">F</span>: <span class="nb">FnOnce</span><span class="p">()</span><span class="w"> </span>-&gt; <span class="nc">T</span><span class="w"></span>
+<span class="w">    </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="bp">self</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="nb">Some</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"></span>
+<span class="w">            </span><span class="nb">None</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><span class="p">(),</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>回忆一下，<code>T</code> 是表示 <code>Option</code> 的 <code>Some</code> 变体中所存值类型的泛型参数。这个 <code>T</code> 同时也就是 <code>unwrap_or_else</code> 函数的返回类型：比如对 <code>Option&lt;String&gt;</code> 调用 <code>unwrap_or_else</code>，得到的会是一个 <code>String</code>。</p>
+<p>接下来注意，<code>unwrap_or_else</code> 函数还有一个额外的泛型类型参数 <code>F</code>。<code>F</code> 是名为 <code>f</code> 的形参的类型，而 <code>f</code> 就是调用 <code>unwrap_or_else</code> 时我们提供的闭包。</p>
+<p>泛型 <code>F</code> 上指定的 trait bound 是 <code>FnOnce() -&gt; T</code>，意思是 <code>F</code> 必须能够被调用一次，不接收参数，并返回一个 <code>T</code>。在 trait bound 里使用 <code>FnOnce</code>，表达的约束是 <code>unwrap_or_else</code> 不会调用 <code>f</code> 超过一次。从 <code>unwrap_or_else</code> 的函数体可以看到，如果 <code>Option</code> 是 <code>Some</code>，<code>f</code> 不会被调用；如果 <code>Option</code> 是 <code>None</code>，<code>f</code> 会被调用一次。因为所有闭包都实现了 <code>FnOnce</code>，<code>unwrap_or_else</code> 能接受全部三种闭包，已经尽可能地灵活了。</p>
+<blockquote>
+<p>注意：如果我们要做的事情不需要从环境中捕获值，那么在需要实现了某个 <code>Fn</code> trait 的东西时，可以用函数名代替闭包。比如，对于一个 <code>Option&lt;Vec&lt;T&gt;&gt;</code> 值，可以调用 <code>unwrap_or_else(Vec::new)</code>，在值是 <code>None</code> 时得到一个全新的空 vector。对于函数定义，编译器会自动实现它所适用的那个 <code>Fn</code> trait。</p>
+</blockquote>
+<p>接下来看看定义在 slice 上的标准库方法 <code>sort_by_key</code>，看看它和 <code>unwrap_or_else</code> 有什么不同，以及为什么 <code>sort_by_key</code> 的 trait bound 用的是 <code>FnMut</code> 而不是 <code>FnOnce</code>。这个闭包接收一个参数，是对当前正在处理的 slice 元素的引用；它返回一个可以排序的、类型为 <code>K</code> 的值。当你想要按每一项的某个属性来对 slice 排序时，这个函数很好用。在示例 13-7 中，我们有一个 <code>Rectangle</code> 实例的列表，用 <code>sort_by_key</code> 按它们的 <code>width</code> 属性从小到大排序。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="cp">#[derive(Debug)]</span><span class="w"></span>
+<span class="k">struct</span> <span class="nc">Rectangle</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">width</span>: <span class="kt">u32</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">height</span>: <span class="kt">u32</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="w"></span>
+<span class="w">        </span><span class="n">Rectangle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">width</span>: <span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="n">height</span>: <span class="mi">1</span><span class="w"> </span><span class="p">},</span><span class="w"></span>
+<span class="w">        </span><span class="n">Rectangle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">width</span>: <span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">height</span>: <span class="mi">5</span><span class="w"> </span><span class="p">},</span><span class="w"></span>
+<span class="w">        </span><span class="n">Rectangle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">width</span>: <span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="n">height</span>: <span class="mi">12</span><span class="w"> </span><span class="p">},</span><span class="w"></span>
+<span class="w">    </span><span class="p">];</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">list</span><span class="p">.</span><span class="n">sort_by_key</span><span class="p">(</span><span class="o">|</span><span class="n">r</span><span class="o">|</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">width</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;{list:#?}&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-7：用 <code>sort_by_key</code> 按宽度给矩形排序</span></p>
+<p>这段代码会打印出：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling rectangles v0.1.0 (file:///projects/rectangles)</span>
+<span class="go">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.41s</span>
+<span class="go">     Running `target/debug/rectangles`</span>
+<span class="go">[</span>
+<span class="go">    Rectangle {</span>
+<span class="go">        width: 3,</span>
+<span class="go">        height: 5,</span>
+<span class="go">    },</span>
+<span class="go">    Rectangle {</span>
+<span class="go">        width: 7,</span>
+<span class="go">        height: 12,</span>
+<span class="go">    },</span>
+<span class="go">    Rectangle {</span>
+<span class="go">        width: 10,</span>
+<span class="go">        height: 1,</span>
+<span class="go">    },</span>
+</pre></div>
+
+
+<p><code>sort_by_key</code> 之所以定义为接收 <code>FnMut</code> 闭包，是因为它会多次调用这个闭包：slice 里的每一项调用一次。闭包 <code>|r| r.width</code> 没有从环境中捕获、改变或移出任何东西，所以符合 trait bound 的要求。</p>
+<p>相比之下，示例 13-8 展示了一个只实现了 <code>FnOnce</code> 的闭包，因为它从环境中移出了一个值。编译器不会允许我们把这个闭包用在 <code>sort_by_key</code> 上。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="cp">#[derive(Debug)]</span><span class="w"></span>
+<span class="k">struct</span> <span class="nc">Rectangle</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">width</span>: <span class="kt">u32</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">height</span>: <span class="kt">u32</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="w"></span>
+<span class="w">        </span><span class="n">Rectangle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">width</span>: <span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="n">height</span>: <span class="mi">1</span><span class="w"> </span><span class="p">},</span><span class="w"></span>
+<span class="w">        </span><span class="n">Rectangle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">width</span>: <span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">height</span>: <span class="mi">5</span><span class="w"> </span><span class="p">},</span><span class="w"></span>
+<span class="w">        </span><span class="n">Rectangle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">width</span>: <span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="n">height</span>: <span class="mi">12</span><span class="w"> </span><span class="p">},</span><span class="w"></span>
+<span class="w">    </span><span class="p">];</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">sort_operations</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[];</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span>::<span class="n">from</span><span class="p">(</span><span class="s">&quot;closure called&quot;</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">list</span><span class="p">.</span><span class="n">sort_by_key</span><span class="p">(</span><span class="o">|</span><span class="n">r</span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">sort_operations</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">value</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="n">r</span><span class="p">.</span><span class="n">width</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;{list:#?}&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-8：尝试在 <code>sort_by_key</code> 中使用 <code>FnOnce</code> 闭包</span></p>
+<p>这是一个刻意编出来的、绕来绕去的尝试（而且行不通），想统计排序 <code>list</code> 时 <code>sort_by_key</code> 调用了闭包多少次。这段代码的做法是把 <code>value</code>——闭包环境里的一个 <code>String</code>——push 进 <code>sort_operations</code> vector 来计数。闭包捕获了 <code>value</code>，然后通过把 <code>value</code> 的所有权转移给 <code>sort_operations</code> vector，把 <code>value</code> 移出了闭包。这个闭包只能被调用一次；想调用第二次是行不通的，因为 <code>value</code> 已经不在环境中，没法再次 push 进 <code>sort_operations</code> 了！因此，这个闭包只实现了 <code>FnOnce</code>。当我们尝试编译这段代码时，会得到这样的错误：<code>value</code> 不能被移出闭包，因为这个闭包必须实现 <code>FnMut</code>：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling rectangles v0.1.0 (file:///projects/rectangles)</span>
+<span class="go">error[E0507]: cannot move out of `value`, a captured variable in an `FnMut` closure</span>
+<span class="go">  --&gt; src/main.rs:18:30</span>
+<span class="go">   |</span>
+<span class="go">15 |     let value = String::from(&quot;closure called&quot;);</span>
+<span class="go">   |         -----   ------------------------------ move occurs because `value` has type `String`, which does not implement the `Copy` trait</span>
+<span class="go">   |         |</span>
+<span class="go">   |         captured outer variable</span>
+<span class="go">16 |</span>
+<span class="go">17 |     list.sort_by_key(|r| {</span>
+<span class="go">   |                      --- captured by this `FnMut` closure</span>
+<span class="go">18 |         sort_operations.push(value);</span>
+<span class="go">   |                              ^^^^^ `value` is moved here</span>
+<span class="go">   |</span>
+<span class="go">help: `Fn` and `FnMut` closures require captured values to be able to be consumed multiple times, but `FnOnce` closures may consume them only once</span>
+<span class="go">  --&gt; /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/alloc/src/slice.rs:249:11</span>
+<span class="go">help: consider cloning the value if the performance cost is acceptable</span>
+<span class="go">   |</span>
+<span class="go">18 |         sort_operations.push(value.clone());</span>
+<span class="go">   |                                   ++++++++</span>
+
+<span class="go">For more information about this error, try `rustc --explain E0507`.</span>
+</pre></div>
+
+
+<p>错误指向闭包体里把 <code>value</code> 移出环境的那一行。要修复它，我们需要改闭包体，让它不要把值移出环境。在环境中放一个计数器、在闭包体里给它加一，是统计闭包被调用次数更直白的做法。示例 13-9 中的闭包可以配合 <code>sort_by_key</code> 使用，因为它只捕获了 <code>num_sort_operations</code> 计数器的可变引用，因此可以被调用多次。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="cp">#[derive(Debug)]</span><span class="w"></span>
+<span class="k">struct</span> <span class="nc">Rectangle</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">width</span>: <span class="kt">u32</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">height</span>: <span class="kt">u32</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="w"></span>
+<span class="w">        </span><span class="n">Rectangle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">width</span>: <span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="n">height</span>: <span class="mi">1</span><span class="w"> </span><span class="p">},</span><span class="w"></span>
+<span class="w">        </span><span class="n">Rectangle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">width</span>: <span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">height</span>: <span class="mi">5</span><span class="w"> </span><span class="p">},</span><span class="w"></span>
+<span class="w">        </span><span class="n">Rectangle</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">width</span>: <span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="n">height</span>: <span class="mi">12</span><span class="w"> </span><span class="p">},</span><span class="w"></span>
+<span class="w">    </span><span class="p">];</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">num_sort_operations</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">list</span><span class="p">.</span><span class="n">sort_by_key</span><span class="p">(</span><span class="o">|</span><span class="n">r</span><span class="o">|</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">num_sort_operations</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="n">r</span><span class="p">.</span><span class="n">width</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;{list:#?}, sorted in {num_sort_operations} operations&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 13-9：可以在 <code>sort_by_key</code> 中使用 <code>FnMut</code> 闭包。</span></p>
+<p>在定义或使用会用到闭包的函数或类型时，<code>Fn</code> 系列 trait 很重要。下一节我们讨论迭代器。很多迭代器方法都接收闭包作为参数，所以往下读的时候请记住这些闭包的细节！</p>
+<div class="nav"><a href="ch13-00-%E5%87%BD%E6%95%B0%E5%BC%8F%E8%AF%AD%E8%A8%80%E7%89%B9%E6%80%A7.html">← Rust 中的函数式语言特性：迭代器与闭包</a><span></span><a href="ch13-02-%E8%BF%AD%E4%BB%A3%E5%99%A8.html">ch13-02-迭代器 →</a></div>
+</div>
+<script>
+(function(){
+  var k='rustbook-theme', d=document.documentElement, b=document.getElementById('theme');
+  var t=localStorage.getItem(k);
+  if(!t){ t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  if(t==='dark'){ d.classList.add('dark'); }
+  function paint(){ b.textContent = d.classList.contains('dark') ? '☀️ 日间' : '🌙 夜间'; }
+  paint();
+  b.addEventListener('click', function(){
+    var dark = d.classList.toggle('dark');
+    localStorage.setItem(k, dark ? 'dark' : 'light');
+    paint();
+  });
+})();
+</script>
+</body></html>

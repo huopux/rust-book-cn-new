@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ch17-03-使用 Future 的更多方式</title>
+<style>
+:root { --fg:#1f2328; --muted:#6a737d; --line:#e3e6ea; --bg:#fffdf9; --code-bg:#f6f8fa;
+        --quote-bg:#fafbfc; --th-bg:#f2f4f6; --top-bg:rgba(255,253,249,.94); --link:#0b6bcb; }
+html.dark { --fg:#d6dce4; --muted:#8b949e; --line:#2b313a; --bg:#111316; --code-bg:#1a1e24;
+        --quote-bg:#171a1f; --th-bg:#1c2027; --top-bg:rgba(17,19,22,.94); --link:#6cb6ff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:17px; line-height:1.8; transition:background .2s,color .2s; }
+.wrap { max-width:820px; margin:0 auto; padding:28px 22px 90px; }
+.topbar { position:sticky; top:0; z-index:9; background:var(--top-bg); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line); padding:8px 0; margin-bottom:8px; font-size:14px;
+  color:var(--muted); display:flex; align-items:center; gap:12px; }
+.topbar a { color:var(--muted); text-decoration:none; }
+.topbar a:hover { color:var(--link); }
+.topbar .sp { flex:1; }
+#theme { cursor:pointer; border:1px solid var(--line); background:none; color:var(--muted);
+  border-radius:999px; padding:3px 12px; font-size:14px; font-family:inherit; }
+#theme:hover { color:var(--link); border-color:var(--link); }
+h1 { font-size:1.9em; line-height:1.4; margin:1.4em 0 .7em; border-bottom:2px solid var(--line); padding-bottom:.3em; }
+h2 { font-size:1.45em; margin:1.6em 0 .6em; }
+h3 { font-size:1.18em; margin:1.4em 0 .5em; }
+h4 { font-size:1.05em; margin:1.2em 0 .4em; }
+p { margin:.85em 0; }
+a { color:var(--link); }
+code { font-family:Consolas,"Cascadia Code","JetBrains Mono",monospace; font-size:.9em;
+  background:rgba(127,127,127,.16); padding:.12em .35em; border-radius:4px; }
+pre { margin:1.1em 0; }
+.codehilite { background:var(--code-bg); border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+.codehilite pre { margin:0; padding:14px 16px; background:transparent; }
+.codehilite code { background:none; padding:0; font-size:13.5px; line-height:1.65; }
+blockquote { margin:1em 0; padding:.4em 1em; border-left:4px solid var(--line);
+  background:var(--quote-bg); color:var(--muted); }
+blockquote.cb-quote { padding:0; background:none; border:none; margin:1.1em 0; color:inherit; }
+.caption { display:block; text-align:center; color:var(--muted); font-size:.86em; margin:-.4em 0 1.4em; }
+img { max-width:100%; }
+table { border-collapse:collapse; margin:1em 0; font-size:.95em; }
+th,td { border:1px solid var(--line); padding:6px 12px; }
+th { background:var(--th-bg); }
+hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
+ul,ol { padding-left:1.6em; }
+.nav { display:flex; justify-content:space-between; gap:16px; margin-top:3em;
+  padding-top:1.2em; border-top:1px solid var(--line); font-size:.92em; }
+.nav a { text-decoration:none; }
+.toc { margin-top:1.6em; }
+.toc h2 { font-size:1.15em; color:var(--muted); font-weight:600; }
+.toc ol { padding-left:1.4em; }
+.toc li { margin:.3em 0; }
+.toc a { text-decoration:none; }
+.toc a:hover { text-decoration:underline; }
+
+.codehilite .hll { background-color: #ffffcc }
+.codehilite  { background: #f0f0f0; }
+.codehilite .c { color: #60a0b0; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #FF0000 } /* Error */
+.codehilite .k { color: #007020; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666666 } /* Operator */
+.codehilite .ch { color: #60a0b0; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #60a0b0; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #007020 } /* Comment.Preproc */
+.codehilite .cpf { color: #60a0b0; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #60a0b0; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #60a0b0; background-color: #fff0f0 } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .gr { color: #FF0000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #888888 } /* Generic.Output */
+.codehilite .gp { color: #c65d09; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #0044DD } /* Generic.Traceback */
+.codehilite .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #007020 } /* Keyword.Pseudo */
+.codehilite .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #902000 } /* Keyword.Type */
+.codehilite .m { color: #40a070 } /* Literal.Number */
+.codehilite .s { color: #4070a0 } /* Literal.String */
+.codehilite .na { color: #4070a0 } /* Name.Attribute */
+.codehilite .nb { color: #007020 } /* Name.Builtin */
+.codehilite .nc { color: #0e84b5; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #60add5 } /* Name.Constant */
+.codehilite .nd { color: #555555; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #d55537; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #007020 } /* Name.Exception */
+.codehilite .nf { color: #06287e } /* Name.Function */
+.codehilite .nl { color: #002070; font-weight: bold } /* Name.Label */
+.codehilite .nn { color: #0e84b5; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #bb60d5 } /* Name.Variable */
+.codehilite .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #bbbbbb } /* Text.Whitespace */
+.codehilite .mb { color: #40a070 } /* Literal.Number.Bin */
+.codehilite .mf { color: #40a070 } /* Literal.Number.Float */
+.codehilite .mh { color: #40a070 } /* Literal.Number.Hex */
+.codehilite .mi { color: #40a070 } /* Literal.Number.Integer */
+.codehilite .mo { color: #40a070 } /* Literal.Number.Oct */
+.codehilite .sa { color: #4070a0 } /* Literal.String.Affix */
+.codehilite .sb { color: #4070a0 } /* Literal.String.Backtick */
+.codehilite .sc { color: #4070a0 } /* Literal.String.Char */
+.codehilite .dl { color: #4070a0 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #4070a0; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #4070a0 } /* Literal.String.Double */
+.codehilite .se { color: #4070a0; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #4070a0 } /* Literal.String.Heredoc */
+.codehilite .si { color: #70a0d0; font-style: italic } /* Literal.String.Interpol */
+.codehilite .sx { color: #c65d09 } /* Literal.String.Other */
+.codehilite .sr { color: #235388 } /* Literal.String.Regex */
+.codehilite .s1 { color: #4070a0 } /* Literal.String.Single */
+.codehilite .ss { color: #517918 } /* Literal.String.Symbol */
+.codehilite .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #06287e } /* Name.Function.Magic */
+.codehilite .vc { color: #bb60d5 } /* Name.Variable.Class */
+.codehilite .vg { color: #bb60d5 } /* Name.Variable.Global */
+.codehilite .vi { color: #bb60d5 } /* Name.Variable.Instance */
+.codehilite .vm { color: #bb60d5 } /* Name.Variable.Magic */
+.codehilite .il { color: #40a070 } /* Literal.Number.Integer.Long */
+html.dark .codehilite .hll { background-color: #49483e }
+html.dark .codehilite  { background: #272822; color: #f8f8f2 }
+html.dark .codehilite .c { color: #75715e } /* Comment */
+html.dark .codehilite .err { color: #960050; background-color: #1e0010 } /* Error */
+html.dark .codehilite .k { color: #66d9ef } /* Keyword */
+html.dark .codehilite .l { color: #ae81ff } /* Literal */
+html.dark .codehilite .n { color: #f8f8f2 } /* Name */
+html.dark .codehilite .o { color: #f92672 } /* Operator */
+html.dark .codehilite .p { color: #f8f8f2 } /* Punctuation */
+html.dark .codehilite .ch { color: #75715e } /* Comment.Hashbang */
+html.dark .codehilite .cm { color: #75715e } /* Comment.Multiline */
+html.dark .codehilite .cp { color: #75715e } /* Comment.Preproc */
+html.dark .codehilite .cpf { color: #75715e } /* Comment.PreprocFile */
+html.dark .codehilite .c1 { color: #75715e } /* Comment.Single */
+html.dark .codehilite .cs { color: #75715e } /* Comment.Special */
+html.dark .codehilite .gd { color: #f92672 } /* Generic.Deleted */
+html.dark .codehilite .ge { font-style: italic } /* Generic.Emph */
+html.dark .codehilite .gi { color: #a6e22e } /* Generic.Inserted */
+html.dark .codehilite .gs { font-weight: bold } /* Generic.Strong */
+html.dark .codehilite .gu { color: #75715e } /* Generic.Subheading */
+html.dark .codehilite .kc { color: #66d9ef } /* Keyword.Constant */
+html.dark .codehilite .kd { color: #66d9ef } /* Keyword.Declaration */
+html.dark .codehilite .kn { color: #f92672 } /* Keyword.Namespace */
+html.dark .codehilite .kp { color: #66d9ef } /* Keyword.Pseudo */
+html.dark .codehilite .kr { color: #66d9ef } /* Keyword.Reserved */
+html.dark .codehilite .kt { color: #66d9ef } /* Keyword.Type */
+html.dark .codehilite .ld { color: #e6db74 } /* Literal.Date */
+html.dark .codehilite .m { color: #ae81ff } /* Literal.Number */
+html.dark .codehilite .s { color: #e6db74 } /* Literal.String */
+html.dark .codehilite .na { color: #a6e22e } /* Name.Attribute */
+html.dark .codehilite .nb { color: #f8f8f2 } /* Name.Builtin */
+html.dark .codehilite .nc { color: #a6e22e } /* Name.Class */
+html.dark .codehilite .no { color: #66d9ef } /* Name.Constant */
+html.dark .codehilite .nd { color: #a6e22e } /* Name.Decorator */
+html.dark .codehilite .ni { color: #f8f8f2 } /* Name.Entity */
+html.dark .codehilite .ne { color: #a6e22e } /* Name.Exception */
+html.dark .codehilite .nf { color: #a6e22e } /* Name.Function */
+html.dark .codehilite .nl { color: #f8f8f2 } /* Name.Label */
+html.dark .codehilite .nn { color: #f8f8f2 } /* Name.Namespace */
+html.dark .codehilite .nx { color: #a6e22e } /* Name.Other */
+html.dark .codehilite .py { color: #f8f8f2 } /* Name.Property */
+html.dark .codehilite .nt { color: #f92672 } /* Name.Tag */
+html.dark .codehilite .nv { color: #f8f8f2 } /* Name.Variable */
+html.dark .codehilite .ow { color: #f92672 } /* Operator.Word */
+html.dark .codehilite .w { color: #f8f8f2 } /* Text.Whitespace */
+html.dark .codehilite .mb { color: #ae81ff } /* Literal.Number.Bin */
+html.dark .codehilite .mf { color: #ae81ff } /* Literal.Number.Float */
+html.dark .codehilite .mh { color: #ae81ff } /* Literal.Number.Hex */
+html.dark .codehilite .mi { color: #ae81ff } /* Literal.Number.Integer */
+html.dark .codehilite .mo { color: #ae81ff } /* Literal.Number.Oct */
+html.dark .codehilite .sa { color: #e6db74 } /* Literal.String.Affix */
+html.dark .codehilite .sb { color: #e6db74 } /* Literal.String.Backtick */
+html.dark .codehilite .sc { color: #e6db74 } /* Literal.String.Char */
+html.dark .codehilite .dl { color: #e6db74 } /* Literal.String.Delimiter */
+html.dark .codehilite .sd { color: #e6db74 } /* Literal.String.Doc */
+html.dark .codehilite .s2 { color: #e6db74 } /* Literal.String.Double */
+html.dark .codehilite .se { color: #ae81ff } /* Literal.String.Escape */
+html.dark .codehilite .sh { color: #e6db74 } /* Literal.String.Heredoc */
+html.dark .codehilite .si { color: #e6db74 } /* Literal.String.Interpol */
+html.dark .codehilite .sx { color: #e6db74 } /* Literal.String.Other */
+html.dark .codehilite .sr { color: #e6db74 } /* Literal.String.Regex */
+html.dark .codehilite .s1 { color: #e6db74 } /* Literal.String.Single */
+html.dark .codehilite .ss { color: #e6db74 } /* Literal.String.Symbol */
+html.dark .codehilite .bp { color: #f8f8f2 } /* Name.Builtin.Pseudo */
+html.dark .codehilite .fm { color: #a6e22e } /* Name.Function.Magic */
+html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
+html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
+html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
+html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+<body><div class="wrap">
+<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="yielding"></a></p>
+<h3 id="把控制权交还给运行时"><a id="yielding-control-to-the-runtime"></a>把控制权交还给运行时</h3>
+<p>回想一下<a href="ch17-01-Future%20%E4%B8%8E%20async-await%20%E8%AF%AD%E6%B3%95.html#our-first-async-program">“我们的第一个异步程序”</a><!-- ignore -->一节：在每个等待点，如果正在等待的 future 尚未就绪，Rust 会借此机会让运行时暂停当前任务并切换到另一个任务。反过来也成立：Rust <em>只</em> 在等待点暂停 async 块并把控制权交还给运行时。等待点之间的代码都是同步的。</p>
+<p>这意味着，如果你在一个 async 块中执行了大量工作，期间却没有等待点，那么这个 future 会阻止其他 future 取得进展。有时你会听到人们说这个 future 把其他 future <em>饿死</em>（starve）了。在某些情况下，这可能没什么大不了。然而，如果你正在做某种开销很大的准备或长时间运行的工作，或者有一个会无限期地执行某项任务的 future，就需要考虑何时、在何处把控制权交还给运行时。</p>
+<p>我们来模拟一个长时间运行的操作，以说明这种“饿死”问题，然后探讨如何解决它。示例 17-14 引入了一个 <code>slow</code> 函数。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">extern</span><span class="w"> </span><span class="k">crate</span><span class="w"> </span><span class="n">trpl</span><span class="p">;</span><span class="w"> </span><span class="c1">// mdbook 测试需要</span>
+
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="p">{</span><span class="n">thread</span><span class="p">,</span><span class="w"> </span><span class="n">time</span>::<span class="n">Duration</span><span class="p">};</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">trpl</span>::<span class="n">block_on</span><span class="p">(</span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="c1">// 稍后我们会在这里调用 `slow`</span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">slow</span><span class="p">(</span><span class="n">name</span>: <span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">ms</span>: <span class="kt">u64</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">thread</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">Duration</span>::<span class="n">from_millis</span><span class="p">(</span><span class="n">ms</span><span class="p">));</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;{name}&#39; ran for {ms}ms&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 17-14：使用 <code>thread::sleep</code> 模拟慢操作</span></p>
+<p>这段代码使用 <code>std::thread::sleep</code> 而不是 <code>trpl::sleep</code>，因此调用 <code>slow</code> 会阻塞当前线程若干毫秒。我们可以用 <code>slow</code> 代表现实中那些既耗时又阻塞的操作。</p>
+<p>在示例 17-15 中，我们用 <code>slow</code> 在一对 future 中模拟这类 CPU 密集型工作。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">extern</span><span class="w"> </span><span class="k">crate</span><span class="w"> </span><span class="n">trpl</span><span class="p">;</span><span class="w"> </span><span class="c1">// mdbook 测试需要</span>
+
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="p">{</span><span class="n">thread</span><span class="p">,</span><span class="w"> </span><span class="n">time</span>::<span class="n">Duration</span><span class="p">};</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">trpl</span>::<span class="n">block_on</span><span class="p">(</span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;a&#39; started.&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;a&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;a&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;a&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">Duration</span>::<span class="n">from_millis</span><span class="p">(</span><span class="mi">50</span><span class="p">)).</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;a&#39; finished.&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="p">};</span><span class="w"></span>
+
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;b&#39; started.&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">75</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">350</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">Duration</span>::<span class="n">from_millis</span><span class="p">(</span><span class="mi">50</span><span class="p">)).</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;b&#39; finished.&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="p">};</span><span class="w"></span>
+
+<span class="w">        </span><span class="n">trpl</span>::<span class="n">select</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">).</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">slow</span><span class="p">(</span><span class="n">name</span>: <span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">ms</span>: <span class="kt">u64</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">thread</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">Duration</span>::<span class="n">from_millis</span><span class="p">(</span><span class="n">ms</span><span class="p">));</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;{name}&#39; ran for {ms}ms&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 17-15：调用 <code>slow</code> 函数模拟慢操作</span></p>
+<p>每个 future 都是在执行完许多缓慢操作 <em>之后</em>，才把控制权交还给运行时。运行这段代码，你会看到这样的输出：</p>
+<div class="codehilite"><pre><span></span>&#39;a&#39; started.
+&#39;a&#39; ran for 30ms
+&#39;a&#39; ran for 10ms
+&#39;a&#39; ran for 20ms
+&#39;b&#39; started.
+&#39;b&#39; ran for 75ms
+&#39;b&#39; ran for 10ms
+&#39;b&#39; ran for 15ms
+&#39;b&#39; ran for 350ms
+&#39;a&#39; finished.
+</pre></div>
+
+
+<p>与示例 17-5 中用 <code>trpl::select</code> 让两个抓取 URL 的 future 竞速一样，<code>a</code> 一完成，<code>select</code> 仍会立即结束。然而，两个 future 对 <code>slow</code> 的调用之间并没有交错。<code>a</code> future 会完成自己的全部工作，直到等待 <code>trpl::sleep</code> 调用；接着 <code>b</code> future 也会完成自己的全部工作，直到等待它自己的 <code>trpl::sleep</code> 调用；最后 <code>a</code> future 完成。要让两个 future 在各自的慢任务之间都能取得进展，就需要等待点，以便把控制权交还给运行时。这意味着我们需要某种可以等待的东西！</p>
+<p>其实在示例 17-15 中已经能看到这种交接：如果去掉 <code>a</code> future 末尾的 <code>trpl::sleep</code>，它就会直接完成，<code>b</code> future 根本不会运行。下面我们先试着用 <code>trpl::sleep</code> 函数，让各个操作轮流让出取得进展的机会，如示例 17-16 所示。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">extern</span><span class="w"> </span><span class="k">crate</span><span class="w"> </span><span class="n">trpl</span><span class="p">;</span><span class="w"> </span><span class="c1">// mdbook 测试需要</span>
+
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="p">{</span><span class="n">thread</span><span class="p">,</span><span class="w"> </span><span class="n">time</span>::<span class="n">Duration</span><span class="p">};</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">trpl</span>::<span class="n">block_on</span><span class="p">(</span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">one_ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Duration</span>::<span class="n">from_millis</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;a&#39; started.&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;a&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">one_ms</span><span class="p">).</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;a&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">one_ms</span><span class="p">).</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;a&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">one_ms</span><span class="p">).</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;a&#39; finished.&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="p">};</span><span class="w"></span>
+
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;b&#39; started.&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">75</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">one_ms</span><span class="p">).</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">one_ms</span><span class="p">).</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">one_ms</span><span class="p">).</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">350</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">one_ms</span><span class="p">).</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;b&#39; finished.&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="p">};</span><span class="w"></span>
+
+<span class="w">        </span><span class="n">trpl</span>::<span class="n">select</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">).</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">slow</span><span class="p">(</span><span class="n">name</span>: <span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">ms</span>: <span class="kt">u64</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">thread</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">Duration</span>::<span class="n">from_millis</span><span class="p">(</span><span class="n">ms</span><span class="p">));</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;{name}&#39; ran for {ms}ms&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 17-16：使用 <code>trpl::sleep</code> 让各个操作轮流让出取得进展的机会</span></p>
+<p>在每次调用 <code>slow</code> 之间，我们都添加了带等待点的 <code>trpl::sleep</code> 调用。现在，两个 future 的工作交错执行了：</p>
+<div class="codehilite"><pre><span></span>&#39;a&#39; started.
+&#39;a&#39; ran for 30ms
+&#39;b&#39; started.
+&#39;b&#39; ran for 75ms
+&#39;a&#39; ran for 10ms
+&#39;b&#39; ran for 10ms
+&#39;a&#39; ran for 20ms
+&#39;b&#39; ran for 15ms
+&#39;a&#39; finished.
+</pre></div>
+
+
+<p><code>a</code> future 仍然会先运行一小段时间，再把控制权交给 <code>b</code>，因为它在调用 <code>trpl::sleep</code> 之前先调用了 <code>slow</code>。但在此之后，只要其中一个 future 到达等待点，二者就会轮流切换。这里我们在每次调用 <code>slow</code> 之后都进行了切换，不过也可以按照自己认为最合理的方式拆分工作。</p>
+<p>不过，我们在这里并不真的想 <em>休眠</em>：我们只想尽快取得进展。我们只是需要把控制权交还给运行时。可以直接使用 <code>trpl::yield_now</code> 函数做到这一点。在示例 17-17 中，我们把所有那些 <code>trpl::sleep</code> 调用都换成了 <code>trpl::yield_now</code>。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">extern</span><span class="w"> </span><span class="k">crate</span><span class="w"> </span><span class="n">trpl</span><span class="p">;</span><span class="w"> </span><span class="c1">// mdbook 测试需要</span>
+
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="p">{</span><span class="n">thread</span><span class="p">,</span><span class="w"> </span><span class="n">time</span>::<span class="n">Duration</span><span class="p">};</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">trpl</span>::<span class="n">block_on</span><span class="p">(</span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;a&#39; started.&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;a&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">yield_now</span><span class="p">().</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;a&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">yield_now</span><span class="p">().</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;a&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">yield_now</span><span class="p">().</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;a&#39; finished.&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="p">};</span><span class="w"></span>
+
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;b&#39; started.&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">75</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">yield_now</span><span class="p">().</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">yield_now</span><span class="p">().</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">15</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">yield_now</span><span class="p">().</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">slow</span><span class="p">(</span><span class="s">&quot;b&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">350</span><span class="p">);</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">yield_now</span><span class="p">().</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;b&#39; finished.&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="p">};</span><span class="w"></span>
+
+<span class="w">        </span><span class="n">trpl</span>::<span class="n">select</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">).</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">slow</span><span class="p">(</span><span class="n">name</span>: <span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span><span class="w"> </span><span class="n">ms</span>: <span class="kt">u64</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">thread</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">Duration</span>::<span class="n">from_millis</span><span class="p">(</span><span class="n">ms</span><span class="p">));</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&#39;{name}&#39; ran for {ms}ms&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 17-17：使用 <code>yield_now</code> 让各个操作轮流让出取得进展的机会</span></p>
+<p>这段代码既更清楚地表达了真实意图，也可能比使用 <code>sleep</code> 快得多——因为像 <code>sleep</code> 使用的这类定时器，通常对时间粒度有上限。例如，我们这里使用的这版 <code>sleep</code>，即使传入 <code>Duration</code> 为一纳秒，也至少会休眠一毫秒。再次强调，现代计算机很 <em>快</em>：一毫秒内能完成很多事情！</p>
+<p>这意味着，即使是计算密集型任务，async 也可能有用，具体取决于程序还在做什么，因为它提供了一种有用的工具，用来组织程序不同部分之间的关系（代价则是异步状态机的开销）。这是 <em>协作式多任务</em>（cooperative multitasking）的一种形式：每个 future 都有权决定何时通过等待点交出控制权。因此，每个 future 也有责任避免阻塞太久。在一些基于 Rust 的嵌入式操作系统中，这是 <em>唯一</em> 的多任务形式！</p>
+<p>当然，在现实代码中，你不会每写一行都在函数调用之间插入等待点。以这种方式让出控制权虽然相对便宜，但并非没有代价。在很多情况下，硬要把一个计算密集型任务拆开，反而会让它慢不少，所以有时候让某个操作短暂阻塞，对 <em>整体</em> 性能更有利。始终要实际测量，看看代码真正的性能瓶颈在哪里。不过，如果你 <em>确实</em> 看到大量原本应该并发进行的工作却变成了串行，那么这个底层机制就值得记在心里了！</p>
+<h3 id="自己构建异步抽象"><a id="building-our-own-async-abstractions"></a>自己构建异步抽象</h3>
+<p>我们也可以把 future 组合起来，创造新的模式。例如，可以用已经掌握的异步构建块构建一个 <code>timeout</code> 函数。完成之后，这个结果本身又是另一个构建块，可以用来创造更多异步抽象。</p>
+<p>示例 17-18 展示了我们希望这个 <code>timeout</code> 如何配合一个慢 future 工作。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">extern</span><span class="w"> </span><span class="k">crate</span><span class="w"> </span><span class="n">trpl</span><span class="p">;</span><span class="w"> </span><span class="c1">// mdbook 测试需要</span>
+
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">time</span>::<span class="n">Duration</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">trpl</span>::<span class="n">block_on</span><span class="p">(</span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">slow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">Duration</span>::<span class="n">from_secs</span><span class="p">(</span><span class="mi">5</span><span class="p">)).</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="s">&quot;Finally finished&quot;</span><span class="w"></span>
+<span class="w">        </span><span class="p">};</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="n">timeout</span><span class="p">(</span><span class="n">slow</span><span class="p">,</span><span class="w"> </span><span class="n">Duration</span>::<span class="n">from_secs</span><span class="p">(</span><span class="mi">2</span><span class="p">)).</span><span class="n">await</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="nb">Ok</span><span class="p">(</span><span class="n">message</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Succeeded with &#39;{message}&#39;&quot;</span><span class="p">),</span><span class="w"></span>
+<span class="w">            </span><span class="nb">Err</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Failed after {} seconds&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">duration</span><span class="p">.</span><span class="n">as_secs</span><span class="p">())</span><span class="w"></span>
+<span class="w">            </span><span class="p">}</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 17-18：使用我们设想中的 <code>timeout</code> 为慢操作设置时限</span></p>
+<p>我们来实现它！先考虑 <code>timeout</code> 的 API：</p>
+<ul>
+<li>它本身必须是一个 async 函数，这样我们才能等待它。</li>
+<li>它的第一个参数应该是要运行的 future。可以把它写成泛型，以适用于任何 future。</li>
+<li>第二个参数是最长等待时间。如果使用 <code>Duration</code>，可以很方便地传给 <code>trpl::sleep</code>。</li>
+<li>它应该返回 <code>Result</code>。如果 future 成功完成，<code>Result</code> 就是 <code>Ok</code>，其中包含 future 产出的值。如果先超时，<code>Result</code> 就是 <code>Err</code>，其中包含超时等待的时长。</li>
+</ul>
+<p>示例 17-19 展示了这个声明。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">extern</span><span class="w"> </span><span class="k">crate</span><span class="w"> </span><span class="n">trpl</span><span class="p">;</span><span class="w"> </span><span class="c1">// mdbook 测试需要</span>
+
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">time</span>::<span class="n">Duration</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">trpl</span>::<span class="n">block_on</span><span class="p">(</span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">slow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">Duration</span>::<span class="n">from_secs</span><span class="p">(</span><span class="mi">5</span><span class="p">)).</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="s">&quot;Finally finished&quot;</span><span class="w"></span>
+<span class="w">        </span><span class="p">};</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="n">timeout</span><span class="p">(</span><span class="n">slow</span><span class="p">,</span><span class="w"> </span><span class="n">Duration</span>::<span class="n">from_secs</span><span class="p">(</span><span class="mi">2</span><span class="p">)).</span><span class="n">await</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="nb">Ok</span><span class="p">(</span><span class="n">message</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Succeeded with &#39;{message}&#39;&quot;</span><span class="p">),</span><span class="w"></span>
+<span class="w">            </span><span class="nb">Err</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Failed after {} seconds&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">duration</span><span class="p">.</span><span class="n">as_secs</span><span class="p">())</span><span class="w"></span>
+<span class="w">            </span><span class="p">}</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="n">async</span><span class="w"> </span><span class="k">fn</span> <span class="nf">timeout</span><span class="o">&lt;</span><span class="n">F</span>: <span class="nc">Future</span><span class="o">&gt;</span><span class="p">(</span><span class="w"></span>
+<span class="w">    </span><span class="n">future_to_try</span>: <span class="nc">F</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">max_time</span>: <span class="nc">Duration</span><span class="p">,</span><span class="w"></span>
+<span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Result</span><span class="o">&lt;</span><span class="n">F</span>::<span class="n">Output</span><span class="p">,</span><span class="w"> </span><span class="n">Duration</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="c1">// 实现代码会放在这里！</span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 17-19：定义 <code>timeout</code> 的签名</span></p>
+<p>这样就满足了类型方面的目标。现在考虑需要实现的 <em>行为</em>：我们希望让传入的 future 与时长竞速。可以用 <code>trpl::sleep</code> 根据该时长创建一个定时器 future，再用 <code>trpl::select</code> 让这个定时器与调用方传入的 future 一起运行。</p>
+<p>在示例 17-20 中，我们通过对等待 <code>trpl::select</code> 的结果进行匹配，来实现 <code>timeout</code>。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">extern</span><span class="w"> </span><span class="k">crate</span><span class="w"> </span><span class="n">trpl</span><span class="p">;</span><span class="w"> </span><span class="c1">// mdbook 测试需要</span>
+
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">time</span>::<span class="n">Duration</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">use</span><span class="w"> </span><span class="n">trpl</span>::<span class="n">Either</span><span class="p">;</span><span class="w"></span>
+
+<span class="c1">// --省略--</span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">trpl</span>::<span class="n">block_on</span><span class="p">(</span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">slow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">async</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">trpl</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">Duration</span>::<span class="n">from_secs</span><span class="p">(</span><span class="mi">5</span><span class="p">)).</span><span class="n">await</span><span class="p">;</span><span class="w"></span>
+<span class="w">            </span><span class="s">&quot;Finally finished&quot;</span><span class="w"></span>
+<span class="w">        </span><span class="p">};</span><span class="w"></span>
+
+<span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="n">timeout</span><span class="p">(</span><span class="n">slow</span><span class="p">,</span><span class="w"> </span><span class="n">Duration</span>::<span class="n">from_secs</span><span class="p">(</span><span class="mi">2</span><span class="p">)).</span><span class="n">await</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="nb">Ok</span><span class="p">(</span><span class="n">message</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Succeeded with &#39;{message}&#39;&quot;</span><span class="p">),</span><span class="w"></span>
+<span class="w">            </span><span class="nb">Err</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">                </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Failed after {} seconds&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">duration</span><span class="p">.</span><span class="n">as_secs</span><span class="p">())</span><span class="w"></span>
+<span class="w">            </span><span class="p">}</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="n">async</span><span class="w"> </span><span class="k">fn</span> <span class="nf">timeout</span><span class="o">&lt;</span><span class="n">F</span>: <span class="nc">Future</span><span class="o">&gt;</span><span class="p">(</span><span class="w"></span>
+<span class="w">    </span><span class="n">future_to_try</span>: <span class="nc">F</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">max_time</span>: <span class="nc">Duration</span><span class="p">,</span><span class="w"></span>
+<span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Result</span><span class="o">&lt;</span><span class="n">F</span>::<span class="n">Output</span><span class="p">,</span><span class="w"> </span><span class="n">Duration</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">match</span><span class="w"> </span><span class="n">trpl</span>::<span class="n">select</span><span class="p">(</span><span class="n">future_to_try</span><span class="p">,</span><span class="w"> </span><span class="n">trpl</span>::<span class="n">sleep</span><span class="p">(</span><span class="n">max_time</span><span class="p">)).</span><span class="n">await</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">Either</span>::<span class="n">Left</span><span class="p">(</span><span class="n">output</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">output</span><span class="p">),</span><span class="w"></span>
+<span class="w">        </span><span class="n">Either</span>::<span class="n">Right</span><span class="p">(</span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Err</span><span class="p">(</span><span class="n">max_time</span><span class="p">),</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 17-20：用 <code>select</code> 和 <code>sleep</code> 定义 <code>timeout</code></span></p>
+<p><code>trpl::select</code> 的实现并不公平：它总是按参数传入的顺序进行轮询（其他 <code>select</code> 实现会随机选择先轮询哪个参数）。因此，我们把 <code>future_to_try</code> 作为第一个参数传给 <code>select</code>，这样即使 <code>max_time</code> 很短，它也有机会完成。如果 <code>future_to_try</code> 先完成，<code>select</code> 会返回 <code>Left</code>，其中包含 <code>future_to_try</code> 的输出。如果定时器先完成，<code>select</code> 会返回 <code>Right</code>，其中包含定时器的输出 <code>()</code>。</p>
+<p>如果 <code>future_to_try</code> 成功完成，我们得到 <code>Left(output)</code>，就返回 <code>Ok(output)</code>。如果睡眠定时器先到期，我们得到 <code>Right(())</code>，就用 <code>_</code> 忽略那个 <code>()</code>，并改为返回 <code>Err(max_time)</code>。</p>
+<p>这样，我们就用另外两个异步辅助工具构建出了一个可用的 <code>timeout</code>。如果运行代码，它会在超时后打印失败的情形：</p>
+<div class="codehilite"><pre><span></span>Failed after 2 seconds
+</pre></div>
+
+
+<p>由于 future 可以与其他 future 组合，你可以用更小的异步构建块构建出非常强大的工具。例如，可以用同样的思路把超时与重试结合起来，再用到网络调用之类的操作上（如示例 17-5 中的操作）。</p>
+<p>在实践中，你通常直接使用 <code>async</code> 和 <code>await</code>，其次才会使用 <code>select</code> 这样的函数和 <code>join!</code> 这样的宏，来控制最外层 future 如何执行。</p>
+<p>到这里，我们已经看到了几种同时处理多个 future 的方法。接下来，我们看看如何用 <em>流</em>（stream）按时间顺序处理一连串 future。</p>
+<div class="nav"><a href="ch17-02-%E4%BD%BF%E7%94%A8%20async%20%E5%A4%84%E7%90%86%E5%B9%B6%E5%8F%91.html">← ch17-02-使用 async 处理并发</a><span></span><a href="ch17-04-%E6%B5%81.html">ch17-04-流 →</a></div>
+</div>
+<script>
+(function(){
+  var k='rustbook-theme', d=document.documentElement, b=document.getElementById('theme');
+  var t=localStorage.getItem(k);
+  if(!t){ t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  if(t==='dark'){ d.classList.add('dark'); }
+  function paint(){ b.textContent = d.classList.contains('dark') ? '☀️ 日间' : '🌙 夜间'; }
+  paint();
+  b.addEventListener('click', function(){
+    var dark = d.classList.toggle('dark');
+    localStorage.setItem(k, dark ? 'dark' : 'light');
+    paint();
+  });
+})();
+</script>
+</body></html>

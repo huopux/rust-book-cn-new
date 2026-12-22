@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ch15-06-引用循环与内存泄漏</title>
+<style>
+:root { --fg:#1f2328; --muted:#6a737d; --line:#e3e6ea; --bg:#fffdf9; --code-bg:#f6f8fa;
+        --quote-bg:#fafbfc; --th-bg:#f2f4f6; --top-bg:rgba(255,253,249,.94); --link:#0b6bcb; }
+html.dark { --fg:#d6dce4; --muted:#8b949e; --line:#2b313a; --bg:#111316; --code-bg:#1a1e24;
+        --quote-bg:#171a1f; --th-bg:#1c2027; --top-bg:rgba(17,19,22,.94); --link:#6cb6ff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:17px; line-height:1.8; transition:background .2s,color .2s; }
+.wrap { max-width:820px; margin:0 auto; padding:28px 22px 90px; }
+.topbar { position:sticky; top:0; z-index:9; background:var(--top-bg); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line); padding:8px 0; margin-bottom:8px; font-size:14px;
+  color:var(--muted); display:flex; align-items:center; gap:12px; }
+.topbar a { color:var(--muted); text-decoration:none; }
+.topbar a:hover { color:var(--link); }
+.topbar .sp { flex:1; }
+#theme { cursor:pointer; border:1px solid var(--line); background:none; color:var(--muted);
+  border-radius:999px; padding:3px 12px; font-size:14px; font-family:inherit; }
+#theme:hover { color:var(--link); border-color:var(--link); }
+h1 { font-size:1.9em; line-height:1.4; margin:1.4em 0 .7em; border-bottom:2px solid var(--line); padding-bottom:.3em; }
+h2 { font-size:1.45em; margin:1.6em 0 .6em; }
+h3 { font-size:1.18em; margin:1.4em 0 .5em; }
+h4 { font-size:1.05em; margin:1.2em 0 .4em; }
+p { margin:.85em 0; }
+a { color:var(--link); }
+code { font-family:Consolas,"Cascadia Code","JetBrains Mono",monospace; font-size:.9em;
+  background:rgba(127,127,127,.16); padding:.12em .35em; border-radius:4px; }
+pre { margin:1.1em 0; }
+.codehilite { background:var(--code-bg); border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+.codehilite pre { margin:0; padding:14px 16px; background:transparent; }
+.codehilite code { background:none; padding:0; font-size:13.5px; line-height:1.65; }
+blockquote { margin:1em 0; padding:.4em 1em; border-left:4px solid var(--line);
+  background:var(--quote-bg); color:var(--muted); }
+blockquote.cb-quote { padding:0; background:none; border:none; margin:1.1em 0; color:inherit; }
+.caption { display:block; text-align:center; color:var(--muted); font-size:.86em; margin:-.4em 0 1.4em; }
+img { max-width:100%; }
+table { border-collapse:collapse; margin:1em 0; font-size:.95em; }
+th,td { border:1px solid var(--line); padding:6px 12px; }
+th { background:var(--th-bg); }
+hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
+ul,ol { padding-left:1.6em; }
+.nav { display:flex; justify-content:space-between; gap:16px; margin-top:3em;
+  padding-top:1.2em; border-top:1px solid var(--line); font-size:.92em; }
+.nav a { text-decoration:none; }
+.toc { margin-top:1.6em; }
+.toc h2 { font-size:1.15em; color:var(--muted); font-weight:600; }
+.toc ol { padding-left:1.4em; }
+.toc li { margin:.3em 0; }
+.toc a { text-decoration:none; }
+.toc a:hover { text-decoration:underline; }
+
+.codehilite .hll { background-color: #ffffcc }
+.codehilite  { background: #f0f0f0; }
+.codehilite .c { color: #60a0b0; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #FF0000 } /* Error */
+.codehilite .k { color: #007020; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666666 } /* Operator */
+.codehilite .ch { color: #60a0b0; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #60a0b0; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #007020 } /* Comment.Preproc */
+.codehilite .cpf { color: #60a0b0; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #60a0b0; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #60a0b0; background-color: #fff0f0 } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .gr { color: #FF0000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #888888 } /* Generic.Output */
+.codehilite .gp { color: #c65d09; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #0044DD } /* Generic.Traceback */
+.codehilite .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #007020 } /* Keyword.Pseudo */
+.codehilite .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #902000 } /* Keyword.Type */
+.codehilite .m { color: #40a070 } /* Literal.Number */
+.codehilite .s { color: #4070a0 } /* Literal.String */
+.codehilite .na { color: #4070a0 } /* Name.Attribute */
+.codehilite .nb { color: #007020 } /* Name.Builtin */
+.codehilite .nc { color: #0e84b5; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #60add5 } /* Name.Constant */
+.codehilite .nd { color: #555555; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #d55537; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #007020 } /* Name.Exception */
+.codehilite .nf { color: #06287e } /* Name.Function */
+.codehilite .nl { color: #002070; font-weight: bold } /* Name.Label */
+.codehilite .nn { color: #0e84b5; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #bb60d5 } /* Name.Variable */
+.codehilite .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #bbbbbb } /* Text.Whitespace */
+.codehilite .mb { color: #40a070 } /* Literal.Number.Bin */
+.codehilite .mf { color: #40a070 } /* Literal.Number.Float */
+.codehilite .mh { color: #40a070 } /* Literal.Number.Hex */
+.codehilite .mi { color: #40a070 } /* Literal.Number.Integer */
+.codehilite .mo { color: #40a070 } /* Literal.Number.Oct */
+.codehilite .sa { color: #4070a0 } /* Literal.String.Affix */
+.codehilite .sb { color: #4070a0 } /* Literal.String.Backtick */
+.codehilite .sc { color: #4070a0 } /* Literal.String.Char */
+.codehilite .dl { color: #4070a0 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #4070a0; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #4070a0 } /* Literal.String.Double */
+.codehilite .se { color: #4070a0; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #4070a0 } /* Literal.String.Heredoc */
+.codehilite .si { color: #70a0d0; font-style: italic } /* Literal.String.Interpol */
+.codehilite .sx { color: #c65d09 } /* Literal.String.Other */
+.codehilite .sr { color: #235388 } /* Literal.String.Regex */
+.codehilite .s1 { color: #4070a0 } /* Literal.String.Single */
+.codehilite .ss { color: #517918 } /* Literal.String.Symbol */
+.codehilite .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #06287e } /* Name.Function.Magic */
+.codehilite .vc { color: #bb60d5 } /* Name.Variable.Class */
+.codehilite .vg { color: #bb60d5 } /* Name.Variable.Global */
+.codehilite .vi { color: #bb60d5 } /* Name.Variable.Instance */
+.codehilite .vm { color: #bb60d5 } /* Name.Variable.Magic */
+.codehilite .il { color: #40a070 } /* Literal.Number.Integer.Long */
+html.dark .codehilite .hll { background-color: #49483e }
+html.dark .codehilite  { background: #272822; color: #f8f8f2 }
+html.dark .codehilite .c { color: #75715e } /* Comment */
+html.dark .codehilite .err { color: #960050; background-color: #1e0010 } /* Error */
+html.dark .codehilite .k { color: #66d9ef } /* Keyword */
+html.dark .codehilite .l { color: #ae81ff } /* Literal */
+html.dark .codehilite .n { color: #f8f8f2 } /* Name */
+html.dark .codehilite .o { color: #f92672 } /* Operator */
+html.dark .codehilite .p { color: #f8f8f2 } /* Punctuation */
+html.dark .codehilite .ch { color: #75715e } /* Comment.Hashbang */
+html.dark .codehilite .cm { color: #75715e } /* Comment.Multiline */
+html.dark .codehilite .cp { color: #75715e } /* Comment.Preproc */
+html.dark .codehilite .cpf { color: #75715e } /* Comment.PreprocFile */
+html.dark .codehilite .c1 { color: #75715e } /* Comment.Single */
+html.dark .codehilite .cs { color: #75715e } /* Comment.Special */
+html.dark .codehilite .gd { color: #f92672 } /* Generic.Deleted */
+html.dark .codehilite .ge { font-style: italic } /* Generic.Emph */
+html.dark .codehilite .gi { color: #a6e22e } /* Generic.Inserted */
+html.dark .codehilite .gs { font-weight: bold } /* Generic.Strong */
+html.dark .codehilite .gu { color: #75715e } /* Generic.Subheading */
+html.dark .codehilite .kc { color: #66d9ef } /* Keyword.Constant */
+html.dark .codehilite .kd { color: #66d9ef } /* Keyword.Declaration */
+html.dark .codehilite .kn { color: #f92672 } /* Keyword.Namespace */
+html.dark .codehilite .kp { color: #66d9ef } /* Keyword.Pseudo */
+html.dark .codehilite .kr { color: #66d9ef } /* Keyword.Reserved */
+html.dark .codehilite .kt { color: #66d9ef } /* Keyword.Type */
+html.dark .codehilite .ld { color: #e6db74 } /* Literal.Date */
+html.dark .codehilite .m { color: #ae81ff } /* Literal.Number */
+html.dark .codehilite .s { color: #e6db74 } /* Literal.String */
+html.dark .codehilite .na { color: #a6e22e } /* Name.Attribute */
+html.dark .codehilite .nb { color: #f8f8f2 } /* Name.Builtin */
+html.dark .codehilite .nc { color: #a6e22e } /* Name.Class */
+html.dark .codehilite .no { color: #66d9ef } /* Name.Constant */
+html.dark .codehilite .nd { color: #a6e22e } /* Name.Decorator */
+html.dark .codehilite .ni { color: #f8f8f2 } /* Name.Entity */
+html.dark .codehilite .ne { color: #a6e22e } /* Name.Exception */
+html.dark .codehilite .nf { color: #a6e22e } /* Name.Function */
+html.dark .codehilite .nl { color: #f8f8f2 } /* Name.Label */
+html.dark .codehilite .nn { color: #f8f8f2 } /* Name.Namespace */
+html.dark .codehilite .nx { color: #a6e22e } /* Name.Other */
+html.dark .codehilite .py { color: #f8f8f2 } /* Name.Property */
+html.dark .codehilite .nt { color: #f92672 } /* Name.Tag */
+html.dark .codehilite .nv { color: #f8f8f2 } /* Name.Variable */
+html.dark .codehilite .ow { color: #f92672 } /* Operator.Word */
+html.dark .codehilite .w { color: #f8f8f2 } /* Text.Whitespace */
+html.dark .codehilite .mb { color: #ae81ff } /* Literal.Number.Bin */
+html.dark .codehilite .mf { color: #ae81ff } /* Literal.Number.Float */
+html.dark .codehilite .mh { color: #ae81ff } /* Literal.Number.Hex */
+html.dark .codehilite .mi { color: #ae81ff } /* Literal.Number.Integer */
+html.dark .codehilite .mo { color: #ae81ff } /* Literal.Number.Oct */
+html.dark .codehilite .sa { color: #e6db74 } /* Literal.String.Affix */
+html.dark .codehilite .sb { color: #e6db74 } /* Literal.String.Backtick */
+html.dark .codehilite .sc { color: #e6db74 } /* Literal.String.Char */
+html.dark .codehilite .dl { color: #e6db74 } /* Literal.String.Delimiter */
+html.dark .codehilite .sd { color: #e6db74 } /* Literal.String.Doc */
+html.dark .codehilite .s2 { color: #e6db74 } /* Literal.String.Double */
+html.dark .codehilite .se { color: #ae81ff } /* Literal.String.Escape */
+html.dark .codehilite .sh { color: #e6db74 } /* Literal.String.Heredoc */
+html.dark .codehilite .si { color: #e6db74 } /* Literal.String.Interpol */
+html.dark .codehilite .sx { color: #e6db74 } /* Literal.String.Other */
+html.dark .codehilite .sr { color: #e6db74 } /* Literal.String.Regex */
+html.dark .codehilite .s1 { color: #e6db74 } /* Literal.String.Single */
+html.dark .codehilite .ss { color: #e6db74 } /* Literal.String.Symbol */
+html.dark .codehilite .bp { color: #f8f8f2 } /* Name.Builtin.Pseudo */
+html.dark .codehilite .fm { color: #a6e22e } /* Name.Function.Magic */
+html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
+html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
+html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
+html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+<body><div class="wrap">
+<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<h2 id="引用循环可能造成内存泄漏"><a id="reference-cycles-can-leak-memory"></a>引用循环可能造成内存泄漏</h2>
+<p>Rust 的内存安全保证使得意外创建永远不会被清理的内存（称为<strong>内存泄漏</strong>（<em>memory leak</em>））变得困难，但并非不可能。完全避免内存泄漏并不是 Rust 的保证之一，这意味着在 Rust 中内存泄漏是内存安全的。通过使用 <code>Rc&lt;T&gt;</code> 和 <code>RefCell&lt;T&gt;</code>，我们可以看到 Rust 允许内存泄漏：可以构造出这样的引用，让其中的各项以循环的方式彼此指向对方。这会造成内存泄漏，因为循环中每一项的引用计数永远不会降到 0，相应的值也就永远不会被丢弃。</p>
+<h3 id="制造引用循环"><a id="creating-a-reference-cycle"></a>制造引用循环</h3>
+<p>让我们看看引用循环是如何发生的，以及如何避免它。先从示例 15-25 中 <code>List</code> 枚举和 <code>tail</code> 方法的定义开始。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="k">crate</span>::<span class="n">List</span>::<span class="p">{</span><span class="n">Cons</span><span class="p">,</span><span class="w"> </span><span class="n">Nil</span><span class="p">};</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">cell</span>::<span class="n">RefCell</span><span class="p">;</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">rc</span>::<span class="n">Rc</span><span class="p">;</span><span class="w"></span>
+
+<span class="cp">#[derive(Debug)]</span><span class="w"></span>
+<span class="k">enum</span> <span class="nc">List</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">Cons</span><span class="p">(</span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="n">RefCell</span><span class="o">&lt;</span><span class="n">Rc</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&gt;&gt;</span><span class="p">),</span><span class="w"></span>
+<span class="w">    </span><span class="n">Nil</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">List</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">tail</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Option</span><span class="o">&lt;&amp;</span><span class="n">RefCell</span><span class="o">&lt;</span><span class="n">Rc</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&gt;&gt;&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="bp">self</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">Cons</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">item</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">item</span><span class="p">),</span><span class="w"></span>
+<span class="w">            </span><span class="n">Nil</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">None</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 15-25：一个存放 <code>RefCell&lt;T&gt;</code> 的 cons list 定义，这样就能修改 <code>Cons</code> 成员指向的内容</span></p>
+<p>我们使用的是示例 15-5 中 <code>List</code> 定义的另一种变体。现在 <code>Cons</code> 成员中的第二个元素是 <code>RefCell&lt;Rc&lt;List&gt;&gt;</code>，这意味着与示例 15-24 中可以修改 <code>i32</code> 值不同，这次我们想修改 <code>Cons</code> 成员所指向的 <code>List</code> 值。我们还增加了一个 <code>tail</code> 方法，这样当我们有一个 <code>Cons</code> 成员时，可以方便地访问它的第二项。</p>
+<p>在示例 15-26 中，我们添加了一个使用示例 15-25 中定义的 <code>main</code> 函数。这段代码在 <code>a</code> 中创建一个列表，在 <code>b</code> 中创建一个指向 <code>a</code> 中列表的列表。然后，它修改 <code>a</code> 中的列表，使其指向 <code>b</code>，从而制造出一个引用循环。沿途有一些 <code>println!</code> 语句，用来显示这个过程中各个时间点的引用计数。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="k">crate</span>::<span class="n">List</span>::<span class="p">{</span><span class="n">Cons</span><span class="p">,</span><span class="w"> </span><span class="n">Nil</span><span class="p">};</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">cell</span>::<span class="n">RefCell</span><span class="p">;</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">rc</span>::<span class="n">Rc</span><span class="p">;</span><span class="w"></span>
+
+<span class="cp">#[derive(Debug)]</span><span class="w"></span>
+<span class="k">enum</span> <span class="nc">List</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">Cons</span><span class="p">(</span><span class="kt">i32</span><span class="p">,</span><span class="w"> </span><span class="n">RefCell</span><span class="o">&lt;</span><span class="n">Rc</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&gt;&gt;</span><span class="p">),</span><span class="w"></span>
+<span class="w">    </span><span class="n">Nil</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">List</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">tail</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Option</span><span class="o">&lt;&amp;</span><span class="n">RefCell</span><span class="o">&lt;</span><span class="n">Rc</span><span class="o">&lt;</span><span class="n">List</span><span class="o">&gt;&gt;&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">match</span><span class="w"> </span><span class="bp">self</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">Cons</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">item</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">item</span><span class="p">),</span><span class="w"></span>
+<span class="w">            </span><span class="n">Nil</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">None</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">new</span><span class="p">(</span><span class="n">Cons</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="n">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">Rc</span>::<span class="n">new</span><span class="p">(</span><span class="n">Nil</span><span class="p">))));</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;a initial rc count = {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">strong_count</span><span class="p">(</span><span class="o">&amp;</span><span class="n">a</span><span class="p">));</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;a next item = {:?}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">tail</span><span class="p">());</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">new</span><span class="p">(</span><span class="n">Cons</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="n">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">Rc</span>::<span class="n">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">a</span><span class="p">))));</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;a rc count after b creation = {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">strong_count</span><span class="p">(</span><span class="o">&amp;</span><span class="n">a</span><span class="p">));</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;b initial rc count = {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">strong_count</span><span class="p">(</span><span class="o">&amp;</span><span class="n">b</span><span class="p">));</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;b next item = {:?}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">tail</span><span class="p">());</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">link</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">tail</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="o">*</span><span class="n">link</span><span class="p">.</span><span class="n">borrow_mut</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">b</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;b rc count after changing a = {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">strong_count</span><span class="p">(</span><span class="o">&amp;</span><span class="n">b</span><span class="p">));</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;a rc count after changing a = {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">strong_count</span><span class="p">(</span><span class="o">&amp;</span><span class="n">a</span><span class="p">));</span><span class="w"></span>
+
+<span class="w">    </span><span class="c1">// 取消下一行的注释，就能看到一个循环；</span>
+<span class="w">    </span><span class="c1">// 它会导致栈溢出。</span>
+<span class="w">    </span><span class="c1">// println!(&quot;a next item = {:?}&quot;, a.tail());</span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 15-26：创建一个由两个互相指向的 <code>List</code> 值构成的引用循环</span></p>
+<p>我们在变量 <code>a</code> 中创建了一个 <code>Rc&lt;List&gt;</code> 实例，它持有一个初始列表为 <code>5, Nil</code> 的 <code>List</code> 值。然后我们在变量 <code>b</code> 中创建了另一个 <code>Rc&lt;List&gt;</code> 实例，它持有另一个 <code>List</code> 值，其中包含值 <code>10</code>，并指向 <code>a</code> 中的列表。</p>
+<p>我们修改 <code>a</code>，让它指向 <code>b</code> 而不是 <code>Nil</code>，从而制造出一个循环。具体做法是用 <code>tail</code> 方法获取 <code>a</code> 中 <code>RefCell&lt;Rc&lt;List&gt;&gt;</code> 的引用，把它放进变量 <code>link</code>。接着，我们对 <code>RefCell&lt;Rc&lt;List&gt;&gt;</code> 使用 <code>borrow_mut</code> 方法，把里面的值从一个持有 <code>Nil</code> 的 <code>Rc&lt;List&gt;</code> 改为 <code>b</code> 中的 <code>Rc&lt;List&gt;</code>。</p>
+<p>运行这段代码时，暂时把最后一条 <code>println!</code> 注释掉，我们会得到如下输出：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling cons-list v0.1.0 (file:///projects/cons-list)</span>
+<span class="go">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s</span>
+<span class="go">     Running `target/debug/cons-list`</span>
+<span class="go">a initial rc count = 1</span>
+<span class="go">a next item = Some(RefCell { value: Nil })</span>
+<span class="go">a rc count after b creation = 2</span>
+<span class="go">b initial rc count = 1</span>
+<span class="go">b next item = Some(RefCell { value: Cons(5, RefCell { value: Nil }) })</span>
+<span class="go">b rc count after changing a = 2</span>
+</pre></div>
+
+
+<p>把 <code>a</code> 中的列表改为指向 <code>b</code> 之后，<code>a</code> 和 <code>b</code> 中的 <code>Rc&lt;List&gt;</code> 实例的引用计数都是 2。在 <code>main</code> 结束时，Rust 丢弃变量 <code>b</code>，这会把 <code>b</code> 中 <code>Rc&lt;List&gt;</code> 实例的引用计数从 2 减为 1。此时 <code>Rc&lt;List&gt;</code> 在堆上的内存不会被丢弃，因为它的引用计数是 1 而不是 0。接着，Rust 丢弃 <code>a</code>，这会把 <code>a</code> 中 <code>Rc&lt;List&gt;</code> 实例的引用计数也从 2 减为 1。这个实例的内存同样无法被丢弃，因为另一个 <code>Rc&lt;List&gt;</code> 实例仍然引用着它。分配给列表的内存将永远不会被回收。为了直观地展示这个引用循环，我们在图 15-4 中画了一张示意图。</p>
+<p><img alt="一个标着 'a' 的矩形指向一个装着整数 5 的矩形。一个标着 'b' 的矩形指向一个装着整数 10 的矩形。装着 5 的矩形指向装着 10 的矩形，装着 10 的矩形又指回装着 5 的矩形，形成一个循环。" src="img/trpl15-04.svg" class="center" /></p>
+<p><span class="caption">图 15-4：列表 <code>a</code> 和 <code>b</code> 互相指向对方形成的引用循环</span></p>
+<p>如果你取消最后一条 <code>println!</code> 的注释并运行程序，Rust 会尝试打印这个循环：<code>a</code> 指向 <code>b</code>，<code>b</code> 指向 <code>a</code>，如此反复，直到栈溢出。</p>
+<p>与真实世界的程序相比，在这个示例中制造引用循环的后果并不算严重：刚创建完引用循环，程序就结束了。不过，如果一个更复杂的程序在循环中分配了大量内存并且长时间持有它，这个程序就会使用比实际需要更多的内存，还可能拖垮系统，导致可用内存耗尽。</p>
+<p>制造引用循环并不容易，但也不是不可能。如果你有包含 <code>Rc&lt;T&gt;</code> 值的 <code>RefCell&lt;T&gt;</code> 值，或者类似的内部可变性类型与引用计数类型的嵌套组合，你就必须确保不要制造出循环；你不能指望 Rust 替你捕获它们。制造引用循环会是程序中的一个逻辑 bug，你应该使用自动化测试、代码评审和其他软件开发实践来把它降到最低。</p>
+<p>避免引用循环的另一个办法是重新组织数据结构，让一部分引用表达所有权，另一部分不表达所有权。这样，一个循环可以由一些所有权关系和另一些非所有权关系组成，而只有所有权关系会影响一个值能否被丢弃。在示例 15-25 中，我们总是希望 <code>Cons</code> 成员拥有它们的列表，所以无法重新组织数据结构。让我们看一个由父节点和子节点组成的图的例子，看看在什么情况下用非所有权关系来避免引用循环是合适的。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="preventing-reference-cycles-turning-an-rct-into-a-weakt"></a></p>
+<h3 id="使用-weakt-避免引用循环"><a id="preventing-reference-cycles-using-weakt"></a>使用 <code>Weak&lt;T&gt;</code> 避免引用循环</h3>
+<p>到目前为止，我们已经展示了调用 <code>Rc::clone</code> 会增加 <code>Rc&lt;T&gt;</code> 实例的 <code>strong_count</code>，并且只有当 <code>strong_count</code> 为 0 时，<code>Rc&lt;T&gt;</code> 实例才会被清理。你也可以通过调用 <code>Rc::downgrade</code> 并传入一个指向 <code>Rc&lt;T&gt;</code> 的引用来创建指向 <code>Rc&lt;T&gt;</code> 实例中值的弱引用。<strong>强引用</strong>（<em>Strong references</em>）用来共享 <code>Rc&lt;T&gt;</code> 实例的所有权。<strong>弱引用</strong>（<em>Weak references</em>）不表达所有权关系，它们的计数不会影响 <code>Rc&lt;T&gt;</code> 实例何时被清理。它们不会造成引用循环，因为任何涉及弱引用的循环，只要其中各个值的强引用计数变为 0，循环就会被打破。</p>
+<p>调用 <code>Rc::downgrade</code> 时，你会得到一个 <code>Weak&lt;T&gt;</code> 类型的智能指针。调用 <code>Rc::downgrade</code> 不会把 <code>Rc&lt;T&gt;</code> 实例中的 <code>strong_count</code> 加 1，而是把 <code>weak_count</code> 加 1。<code>Rc&lt;T&gt;</code> 类型使用 <code>weak_count</code> 来追踪存在多少个 <code>Weak&lt;T&gt;</code> 引用，这点与 <code>strong_count</code> 类似。区别在于，<code>weak_count</code> 不需要为 0，<code>Rc&lt;T&gt;</code> 实例就能被清理。</p>
+<p>因为 <code>Weak&lt;T&gt;</code> 引用的值可能已经被丢弃了，所以要想对 <code>Weak&lt;T&gt;</code> 指向的值做任何操作，你必须确保这个值仍然存在。具体做法是对 <code>Weak&lt;T&gt;</code> 实例调用 <code>upgrade</code> 方法，它会返回一个 <code>Option&lt;Rc&lt;T&gt;&gt;</code>。如果该 <code>Rc&lt;T&gt;</code> 值还没有被丢弃，你会得到 <code>Some</code>；如果该 <code>Rc&lt;T&gt;</code> 值已经被丢弃，你会得到 <code>None</code>。由于 <code>upgrade</code> 返回的是 <code>Option&lt;Rc&lt;T&gt;&gt;</code>，Rust 会确保 <code>Some</code> 和 <code>None</code> 两种情况都被处理，因此不会出现无效指针。</p>
+<p>举个例子，我们不再使用每个项只知道下一项的列表，而是创建一棵树，树中的项既知道自己的子项，<strong>也</strong>知道自己的父项。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="creating-a-tree-data-structure-a-node-with-child-nodes"></a></p>
+<h4 id="创建树形数据结构"><a id="creating-a-tree-data-structure"></a>创建树形数据结构</h4>
+<p>首先，我们来构建一棵节点知道自己的子节点的树。我们会创建一个名为 <code>Node</code> 的结构体，它保存自己的 <code>i32</code> 值以及对子 <code>Node</code> 值的引用：</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">cell</span>::<span class="n">RefCell</span><span class="p">;</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">rc</span>::<span class="n">Rc</span><span class="p">;</span><span class="w"></span>
+
+<span class="cp">#[derive(Debug)]</span><span class="w"></span>
+<span class="k">struct</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">value</span>: <span class="kt">i32</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">children</span>: <span class="nc">RefCell</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Rc</span><span class="o">&lt;</span><span class="n">Node</span><span class="o">&gt;&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">leaf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">new</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">value</span>: <span class="mi">3</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="n">children</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">vec</span><span class="o">!</span><span class="p">[]),</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">branch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">new</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">value</span>: <span class="mi">5</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="n">children</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="n">Rc</span>::<span class="n">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">leaf</span><span class="p">)]),</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>我们希望 <code>Node</code> 拥有它的子节点，同时也希望与变量共享这份所有权，以便可以直接访问树中的每个 <code>Node</code>。为此，我们让 <code>Vec&lt;T&gt;</code> 中的元素类型为 <code>Rc&lt;Node&gt;</code>。我们还希望能够修改某个节点有哪些子节点，所以在 <code>children</code> 中用一个 <code>RefCell&lt;T&gt;</code> 包裹 <code>Vec&lt;Rc&lt;Node&gt;&gt;</code>。</p>
+<p>接下来，我们使用这个结构体定义，创建一个名为 <code>leaf</code> 的 <code>Node</code> 实例，值为 <code>3</code>，没有子节点；再创建一个名为 <code>branch</code> 的实例，值为 <code>5</code>，并把 <code>leaf</code> 作为它的一个子节点，如示例 15-27 所示。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">cell</span>::<span class="n">RefCell</span><span class="p">;</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">rc</span>::<span class="n">Rc</span><span class="p">;</span><span class="w"></span>
+
+<span class="cp">#[derive(Debug)]</span><span class="w"></span>
+<span class="k">struct</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">value</span>: <span class="kt">i32</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">children</span>: <span class="nc">RefCell</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Rc</span><span class="o">&lt;</span><span class="n">Node</span><span class="o">&gt;&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">leaf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">new</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">value</span>: <span class="mi">3</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="n">children</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">vec</span><span class="o">!</span><span class="p">[]),</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">branch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">new</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">value</span>: <span class="mi">5</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="n">children</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="n">Rc</span>::<span class="n">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">leaf</span><span class="p">)]),</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 15-27：创建一个没有子节点的 <code>leaf</code> 节点，以及一个以 <code>leaf</code> 为子节点的 <code>branch</code> 节点</span></p>
+<p>我们克隆 <code>leaf</code> 中的 <code>Rc&lt;Node&gt;</code>，并把它存到 <code>branch</code> 里，这意味着 <code>leaf</code> 中的 <code>Node</code> 现在有两个所有者：<code>leaf</code> 和 <code>branch</code>。我们可以通过 <code>branch.children</code> 从 <code>branch</code> 到达 <code>leaf</code>，但没办法从 <code>leaf</code> 到达 <code>branch</code>。原因是 <code>leaf</code> 没有指向 <code>branch</code> 的引用，也不知道它们之间有关系。我们希望 <code>leaf</code> 知道 <code>branch</code> 是它的父节点。接下来我们就来实现这一点。</p>
+<h4 id="添加从子节点到父节点的引用"><a id="adding-a-reference-from-a-child-to-its-parent"></a>添加从子节点到父节点的引用</h4>
+<p>为了让子节点知道自己的父节点，我们需要在 <code>Node</code> 结构体定义中添加一个 <code>parent</code> 字段。麻烦在于决定 <code>parent</code> 应该是什么类型。我们知道它不能是 <code>Rc&lt;T&gt;</code>，因为那会制造引用循环：<code>leaf.parent</code> 指向 <code>branch</code>，而 <code>branch.children</code> 指向 <code>leaf</code>，这会导致它们的 <code>strong_count</code> 永远不为 0。</p>
+<p>换一种方式思考这些关系：父节点应该拥有它的子节点——如果父节点被丢弃，它的子节点也应该被丢弃。然而，子节点不应该拥有它的父节点——如果我们丢弃一个子节点，父节点仍然应该存在。这正是弱引用的用武之地！</p>
+<p>所以，我们不让 <code>parent</code> 使用 <code>Rc&lt;T&gt;</code>，而是让它使用 <code>Weak&lt;T&gt;</code>，具体来说是 <code>RefCell&lt;Weak&lt;Node&gt;&gt;</code>。现在我们的 <code>Node</code> 结构体定义如下：</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">cell</span>::<span class="n">RefCell</span><span class="p">;</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">rc</span>::<span class="p">{</span><span class="n">Rc</span><span class="p">,</span><span class="w"> </span><span class="n">Weak</span><span class="p">};</span><span class="w"></span>
+
+<span class="cp">#[derive(Debug)]</span><span class="w"></span>
+<span class="k">struct</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">value</span>: <span class="kt">i32</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">parent</span>: <span class="nc">RefCell</span><span class="o">&lt;</span><span class="n">Weak</span><span class="o">&lt;</span><span class="n">Node</span><span class="o">&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">children</span>: <span class="nc">RefCell</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Rc</span><span class="o">&lt;</span><span class="n">Node</span><span class="o">&gt;&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">leaf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">new</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">value</span>: <span class="mi">3</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="n">parent</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">Weak</span>::<span class="n">new</span><span class="p">()),</span><span class="w"></span>
+<span class="w">        </span><span class="n">children</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">vec</span><span class="o">!</span><span class="p">[]),</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;leaf parent = {:?}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">leaf</span><span class="p">.</span><span class="n">parent</span><span class="p">.</span><span class="n">borrow</span><span class="p">().</span><span class="n">upgrade</span><span class="p">());</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">branch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">new</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">value</span>: <span class="mi">5</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="n">parent</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">Weak</span>::<span class="n">new</span><span class="p">()),</span><span class="w"></span>
+<span class="w">        </span><span class="n">children</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="n">Rc</span>::<span class="n">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">leaf</span><span class="p">)]),</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+
+<span class="w">    </span><span class="o">*</span><span class="n">leaf</span><span class="p">.</span><span class="n">parent</span><span class="p">.</span><span class="n">borrow_mut</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">downgrade</span><span class="p">(</span><span class="o">&amp;</span><span class="n">branch</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;leaf parent = {:?}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">leaf</span><span class="p">.</span><span class="n">parent</span><span class="p">.</span><span class="n">borrow</span><span class="p">().</span><span class="n">upgrade</span><span class="p">());</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>节点可以引用它的父节点，但不拥有它。在示例 15-28 中，我们更新 <code>main</code> 来使用这个新定义，这样 <code>leaf</code> 节点就有办法引用它的父节点 <code>branch</code> 了。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">cell</span>::<span class="n">RefCell</span><span class="p">;</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">rc</span>::<span class="p">{</span><span class="n">Rc</span><span class="p">,</span><span class="w"> </span><span class="n">Weak</span><span class="p">};</span><span class="w"></span>
+
+<span class="cp">#[derive(Debug)]</span><span class="w"></span>
+<span class="k">struct</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">value</span>: <span class="kt">i32</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">parent</span>: <span class="nc">RefCell</span><span class="o">&lt;</span><span class="n">Weak</span><span class="o">&lt;</span><span class="n">Node</span><span class="o">&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">children</span>: <span class="nc">RefCell</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Rc</span><span class="o">&lt;</span><span class="n">Node</span><span class="o">&gt;&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">leaf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">new</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">value</span>: <span class="mi">3</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="n">parent</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">Weak</span>::<span class="n">new</span><span class="p">()),</span><span class="w"></span>
+<span class="w">        </span><span class="n">children</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">vec</span><span class="o">!</span><span class="p">[]),</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;leaf parent = {:?}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">leaf</span><span class="p">.</span><span class="n">parent</span><span class="p">.</span><span class="n">borrow</span><span class="p">().</span><span class="n">upgrade</span><span class="p">());</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">branch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">new</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">value</span>: <span class="mi">5</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="n">parent</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">Weak</span>::<span class="n">new</span><span class="p">()),</span><span class="w"></span>
+<span class="w">        </span><span class="n">children</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="n">Rc</span>::<span class="n">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">leaf</span><span class="p">)]),</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+
+<span class="w">    </span><span class="o">*</span><span class="n">leaf</span><span class="p">.</span><span class="n">parent</span><span class="p">.</span><span class="n">borrow_mut</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">downgrade</span><span class="p">(</span><span class="o">&amp;</span><span class="n">branch</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;leaf parent = {:?}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">leaf</span><span class="p">.</span><span class="n">parent</span><span class="p">.</span><span class="n">borrow</span><span class="p">().</span><span class="n">upgrade</span><span class="p">());</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 15-28：<code>leaf</code> 节点，带有一个指向父节点 <code>branch</code> 的弱引用</span></p>
+<p>创建 <code>leaf</code> 节点的代码与示例 15-27 类似，只是多了 <code>parent</code> 字段：<code>leaf</code> 一开始没有父节点，所以我们创建一个新的、空的 <code>Weak&lt;Node&gt;</code> 引用实例。</p>
+<p>此时，如果我们尝试通过 <code>upgrade</code> 方法获取 <code>leaf</code> 的父节点引用，会得到 <code>None</code> 值。从第一条 <code>println!</code> 语句的输出中可以看到这一点：</p>
+<div class="codehilite"><pre><span></span>leaf parent = None
+</pre></div>
+
+
+<p>创建 <code>branch</code> 节点时，它的 <code>parent</code> 字段中也会有一个新的 <code>Weak&lt;Node&gt;</code> 引用，因为 <code>branch</code> 没有父节点。我们仍然把 <code>leaf</code> 作为 <code>branch</code> 的子节点之一。一旦 <code>branch</code> 中有了这个 <code>Node</code> 实例，我们就可以修改 <code>leaf</code>，给它一个指向父节点的 <code>Weak&lt;Node&gt;</code> 引用。我们对 <code>leaf</code> 的 <code>parent</code> 字段里的 <code>RefCell&lt;Weak&lt;Node&gt;&gt;</code> 使用 <code>borrow_mut</code> 方法，然后用 <code>Rc::downgrade</code> 函数从 <code>branch</code> 中的 <code>Rc&lt;Node&gt;</code> 创建一个指向 <code>branch</code> 的 <code>Weak&lt;Node&gt;</code> 引用。</p>
+<p>当我们再次打印 <code>leaf</code> 的父节点时，这次会得到一个包含 <code>branch</code> 的 <code>Some</code> 变体：现在 <code>leaf</code> 可以访问它的父节点了！打印 <code>leaf</code> 时，我们也避免了示例 15-26 中那种最终导致栈溢出的循环；<code>Weak&lt;Node&gt;</code> 引用会被打印成 <code>(Weak)</code>：</p>
+<div class="codehilite"><pre><span></span>leaf parent = Some(Node { value: 5, parent: RefCell { value: (Weak) },
+children: RefCell { value: [Node { value: 3, parent: RefCell { value: (Weak) },
+children: RefCell { value: [] } }] } })
+</pre></div>
+
+
+<p>没有出现无限输出，说明这段代码没有制造引用循环。我们也可以通过查看调用 <code>Rc::strong_count</code> 和 <code>Rc::weak_count</code> 得到的值来确认这一点。</p>
+<h4 id="可视化-strong_count-和-weak_count-的变化"><a id="visualizing-changes-to-strong_count-and-weak_count"></a>可视化 <code>strong_count</code> 和 <code>weak_count</code> 的变化</h4>
+<p>让我们创建一个新的内部作用域，把 <code>branch</code> 的创建移到这个作用域中，看看 <code>Rc&lt;Node&gt;</code> 实例的 <code>strong_count</code> 和 <code>weak_count</code> 值会如何变化。这样做可以看到 <code>branch</code> 被创建、然后在离开作用域时被丢弃的过程中发生了什么。修改如示例 15-29 所示。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">cell</span>::<span class="n">RefCell</span><span class="p">;</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">rc</span>::<span class="p">{</span><span class="n">Rc</span><span class="p">,</span><span class="w"> </span><span class="n">Weak</span><span class="p">};</span><span class="w"></span>
+
+<span class="cp">#[derive(Debug)]</span><span class="w"></span>
+<span class="k">struct</span> <span class="nc">Node</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">value</span>: <span class="kt">i32</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">parent</span>: <span class="nc">RefCell</span><span class="o">&lt;</span><span class="n">Weak</span><span class="o">&lt;</span><span class="n">Node</span><span class="o">&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">children</span>: <span class="nc">RefCell</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Rc</span><span class="o">&lt;</span><span class="n">Node</span><span class="o">&gt;&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">leaf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">new</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">value</span>: <span class="mi">3</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="n">parent</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">Weak</span>::<span class="n">new</span><span class="p">()),</span><span class="w"></span>
+<span class="w">        </span><span class="n">children</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">vec</span><span class="o">!</span><span class="p">[]),</span><span class="w"></span>
+<span class="w">    </span><span class="p">});</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="w"></span>
+<span class="w">        </span><span class="s">&quot;leaf strong = {}, weak = {}&quot;</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="n">Rc</span>::<span class="n">strong_count</span><span class="p">(</span><span class="o">&amp;</span><span class="n">leaf</span><span class="p">),</span><span class="w"></span>
+<span class="w">        </span><span class="n">Rc</span>::<span class="n">weak_count</span><span class="p">(</span><span class="o">&amp;</span><span class="n">leaf</span><span class="p">),</span><span class="w"></span>
+<span class="w">    </span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">branch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">new</span><span class="p">(</span><span class="n">Node</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">value</span>: <span class="mi">5</span><span class="p">,</span><span class="w"></span>
+<span class="w">            </span><span class="n">parent</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">Weak</span>::<span class="n">new</span><span class="p">()),</span><span class="w"></span>
+<span class="w">            </span><span class="n">children</span>: <span class="nc">RefCell</span>::<span class="n">new</span><span class="p">(</span><span class="n">vec</span><span class="o">!</span><span class="p">[</span><span class="n">Rc</span>::<span class="n">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">leaf</span><span class="p">)]),</span><span class="w"></span>
+<span class="w">        </span><span class="p">});</span><span class="w"></span>
+
+<span class="w">        </span><span class="o">*</span><span class="n">leaf</span><span class="p">.</span><span class="n">parent</span><span class="p">.</span><span class="n">borrow_mut</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">downgrade</span><span class="p">(</span><span class="o">&amp;</span><span class="n">branch</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">        </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="w"></span>
+<span class="w">            </span><span class="s">&quot;branch strong = {}, weak = {}&quot;</span><span class="p">,</span><span class="w"></span>
+<span class="w">            </span><span class="n">Rc</span>::<span class="n">strong_count</span><span class="p">(</span><span class="o">&amp;</span><span class="n">branch</span><span class="p">),</span><span class="w"></span>
+<span class="w">            </span><span class="n">Rc</span>::<span class="n">weak_count</span><span class="p">(</span><span class="o">&amp;</span><span class="n">branch</span><span class="p">),</span><span class="w"></span>
+<span class="w">        </span><span class="p">);</span><span class="w"></span>
+
+<span class="w">        </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="w"></span>
+<span class="w">            </span><span class="s">&quot;leaf strong = {}, weak = {}&quot;</span><span class="p">,</span><span class="w"></span>
+<span class="w">            </span><span class="n">Rc</span>::<span class="n">strong_count</span><span class="p">(</span><span class="o">&amp;</span><span class="n">leaf</span><span class="p">),</span><span class="w"></span>
+<span class="w">            </span><span class="n">Rc</span>::<span class="n">weak_count</span><span class="p">(</span><span class="o">&amp;</span><span class="n">leaf</span><span class="p">),</span><span class="w"></span>
+<span class="w">        </span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;leaf parent = {:?}&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">leaf</span><span class="p">.</span><span class="n">parent</span><span class="p">.</span><span class="n">borrow</span><span class="p">().</span><span class="n">upgrade</span><span class="p">());</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="w"></span>
+<span class="w">        </span><span class="s">&quot;leaf strong = {}, weak = {}&quot;</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="n">Rc</span>::<span class="n">strong_count</span><span class="p">(</span><span class="o">&amp;</span><span class="n">leaf</span><span class="p">),</span><span class="w"></span>
+<span class="w">        </span><span class="n">Rc</span>::<span class="n">weak_count</span><span class="p">(</span><span class="o">&amp;</span><span class="n">leaf</span><span class="p">),</span><span class="w"></span>
+<span class="w">    </span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 15-29：在内部作用域中创建 <code>branch</code>，并检查强引用计数和弱引用计数</span></p>
+<p>创建 <code>leaf</code> 之后，它的 <code>Rc&lt;Node&gt;</code> 的强引用计数为 1，弱引用计数为 0。在内部作用域中，我们创建 <code>branch</code> 并把它与 <code>leaf</code> 关联起来；此时打印计数，<code>branch</code> 中的 <code>Rc&lt;Node&gt;</code> 的强引用计数为 1，弱引用计数为 1（因为 <code>leaf.parent</code> 用 <code>Weak&lt;Node&gt;</code> 指向 <code>branch</code>）。当我们打印 <code>leaf</code> 的计数时，会看到它的强引用计数为 2，因为 <code>branch</code> 现在在 <code>branch.children</code> 中保存了一份 <code>leaf</code> 的 <code>Rc&lt;Node&gt;</code> 的克隆，但弱引用计数仍然是 0。</p>
+<p>内部作用域结束时，<code>branch</code> 离开作用域，其 <code>Rc&lt;Node&gt;</code> 的强引用计数减为 0，因此它的 <code>Node</code> 被丢弃。来自 <code>leaf.parent</code> 的那个弱引用计数 1 并不影响 <code>Node</code> 是否被丢弃，所以我们不会出现任何内存泄漏！</p>
+<p>如果在作用域结束后尝试访问 <code>leaf</code> 的父节点，我们又会得到 <code>None</code>。程序结束时，<code>leaf</code> 中的 <code>Rc&lt;Node&gt;</code> 的强引用计数为 1，弱引用计数为 0，因为此时变量 <code>leaf</code> 又是 <code>Rc&lt;Node&gt;</code> 唯一的引用了。</p>
+<p>所有管理引用计数和值丢弃的逻辑都内建于 <code>Rc&lt;T&gt;</code> 和 <code>Weak&lt;T&gt;</code> 以及它们的 <code>Drop</code> trait 实现中。通过在 <code>Node</code> 的定义中把子节点到父节点的关系指定为 <code>Weak&lt;T&gt;</code> 引用，你就能让父节点指向子节点、子节点也指回父节点，同时不会制造引用循环和内存泄漏。</p>
+<h2 id="总结"><a id="summary"></a>总结</h2>
+<p>本章介绍了如何使用智能指针，来做出与 Rust 默认使用常规引用时不同的保证和取舍。<code>Box&lt;T&gt;</code> 类型有已知的大小，并指向分配在堆上的数据。<code>Rc&lt;T&gt;</code> 类型追踪堆上数据的引用数量，以便数据可以有多个所有者。带内部可变性的 <code>RefCell&lt;T&gt;</code> 类型则提供了一个类型，当我们需要不可变类型但又需要修改它的内部值时可以使用；它还在运行时而不是编译时强制执行借用规则。</p>
+<p>我们还讨论了 <code>Deref</code> 和 <code>Drop</code> trait，它们实现了智能指针的许多功能。我们探索了可能导致内存泄漏的引用循环，以及如何使用 <code>Weak&lt;T&gt;</code> 来避免它们。</p>
+<p>如果本章激起了你的兴趣，你想实现自己的智能指针，可以看看<a href="https://doc.rust-lang.org/nomicon/index">“The Rustonomicon”</a>了解更多有用的信息。</p>
+<p>接下来，我们将讨论 Rust 中的并发。你还会学到一些新的智能指针。</p>
+<div class="nav"><a href="ch15-05-RefCell%20%E4%B8%8E%E5%86%85%E9%83%A8%E5%8F%AF%E5%8F%98%E6%80%A7.html">← ch15-05-RefCell 与内部可变性</a><span></span><a href="ch16-00-%E6%97%A0%E7%95%8F%E5%B9%B6%E5%8F%91.html">无畏并发 →</a></div>
+</div>
+<script>
+(function(){
+  var k='rustbook-theme', d=document.documentElement, b=document.getElementById('theme');
+  var t=localStorage.getItem(k);
+  if(!t){ t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  if(t==='dark'){ d.classList.add('dark'); }
+  function paint(){ b.textContent = d.classList.contains('dark') ? '☀️ 日间' : '🌙 夜间'; }
+  paint();
+  b.addEventListener('click', function(){
+    var dark = d.classList.toggle('dark');
+    localStorage.setItem(k, dark ? 'dark' : 'light');
+    paint();
+  });
+})();
+</script>
+</body></html>

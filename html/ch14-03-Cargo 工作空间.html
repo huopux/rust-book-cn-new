@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ch14-03-Cargo 工作空间</title>
+<style>
+:root { --fg:#1f2328; --muted:#6a737d; --line:#e3e6ea; --bg:#fffdf9; --code-bg:#f6f8fa;
+        --quote-bg:#fafbfc; --th-bg:#f2f4f6; --top-bg:rgba(255,253,249,.94); --link:#0b6bcb; }
+html.dark { --fg:#d6dce4; --muted:#8b949e; --line:#2b313a; --bg:#111316; --code-bg:#1a1e24;
+        --quote-bg:#171a1f; --th-bg:#1c2027; --top-bg:rgba(17,19,22,.94); --link:#6cb6ff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:17px; line-height:1.8; transition:background .2s,color .2s; }
+.wrap { max-width:820px; margin:0 auto; padding:28px 22px 90px; }
+.topbar { position:sticky; top:0; z-index:9; background:var(--top-bg); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line); padding:8px 0; margin-bottom:8px; font-size:14px;
+  color:var(--muted); display:flex; align-items:center; gap:12px; }
+.topbar a { color:var(--muted); text-decoration:none; }
+.topbar a:hover { color:var(--link); }
+.topbar .sp { flex:1; }
+#theme { cursor:pointer; border:1px solid var(--line); background:none; color:var(--muted);
+  border-radius:999px; padding:3px 12px; font-size:14px; font-family:inherit; }
+#theme:hover { color:var(--link); border-color:var(--link); }
+h1 { font-size:1.9em; line-height:1.4; margin:1.4em 0 .7em; border-bottom:2px solid var(--line); padding-bottom:.3em; }
+h2 { font-size:1.45em; margin:1.6em 0 .6em; }
+h3 { font-size:1.18em; margin:1.4em 0 .5em; }
+h4 { font-size:1.05em; margin:1.2em 0 .4em; }
+p { margin:.85em 0; }
+a { color:var(--link); }
+code { font-family:Consolas,"Cascadia Code","JetBrains Mono",monospace; font-size:.9em;
+  background:rgba(127,127,127,.16); padding:.12em .35em; border-radius:4px; }
+pre { margin:1.1em 0; }
+.codehilite { background:var(--code-bg); border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+.codehilite pre { margin:0; padding:14px 16px; background:transparent; }
+.codehilite code { background:none; padding:0; font-size:13.5px; line-height:1.65; }
+blockquote { margin:1em 0; padding:.4em 1em; border-left:4px solid var(--line);
+  background:var(--quote-bg); color:var(--muted); }
+blockquote.cb-quote { padding:0; background:none; border:none; margin:1.1em 0; color:inherit; }
+.caption { display:block; text-align:center; color:var(--muted); font-size:.86em; margin:-.4em 0 1.4em; }
+img { max-width:100%; }
+table { border-collapse:collapse; margin:1em 0; font-size:.95em; }
+th,td { border:1px solid var(--line); padding:6px 12px; }
+th { background:var(--th-bg); }
+hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
+ul,ol { padding-left:1.6em; }
+.nav { display:flex; justify-content:space-between; gap:16px; margin-top:3em;
+  padding-top:1.2em; border-top:1px solid var(--line); font-size:.92em; }
+.nav a { text-decoration:none; }
+.toc { margin-top:1.6em; }
+.toc h2 { font-size:1.15em; color:var(--muted); font-weight:600; }
+.toc ol { padding-left:1.4em; }
+.toc li { margin:.3em 0; }
+.toc a { text-decoration:none; }
+.toc a:hover { text-decoration:underline; }
+
+.codehilite .hll { background-color: #ffffcc }
+.codehilite  { background: #f0f0f0; }
+.codehilite .c { color: #60a0b0; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #FF0000 } /* Error */
+.codehilite .k { color: #007020; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666666 } /* Operator */
+.codehilite .ch { color: #60a0b0; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #60a0b0; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #007020 } /* Comment.Preproc */
+.codehilite .cpf { color: #60a0b0; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #60a0b0; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #60a0b0; background-color: #fff0f0 } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .gr { color: #FF0000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #888888 } /* Generic.Output */
+.codehilite .gp { color: #c65d09; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #0044DD } /* Generic.Traceback */
+.codehilite .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #007020 } /* Keyword.Pseudo */
+.codehilite .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #902000 } /* Keyword.Type */
+.codehilite .m { color: #40a070 } /* Literal.Number */
+.codehilite .s { color: #4070a0 } /* Literal.String */
+.codehilite .na { color: #4070a0 } /* Name.Attribute */
+.codehilite .nb { color: #007020 } /* Name.Builtin */
+.codehilite .nc { color: #0e84b5; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #60add5 } /* Name.Constant */
+.codehilite .nd { color: #555555; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #d55537; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #007020 } /* Name.Exception */
+.codehilite .nf { color: #06287e } /* Name.Function */
+.codehilite .nl { color: #002070; font-weight: bold } /* Name.Label */
+.codehilite .nn { color: #0e84b5; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #bb60d5 } /* Name.Variable */
+.codehilite .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #bbbbbb } /* Text.Whitespace */
+.codehilite .mb { color: #40a070 } /* Literal.Number.Bin */
+.codehilite .mf { color: #40a070 } /* Literal.Number.Float */
+.codehilite .mh { color: #40a070 } /* Literal.Number.Hex */
+.codehilite .mi { color: #40a070 } /* Literal.Number.Integer */
+.codehilite .mo { color: #40a070 } /* Literal.Number.Oct */
+.codehilite .sa { color: #4070a0 } /* Literal.String.Affix */
+.codehilite .sb { color: #4070a0 } /* Literal.String.Backtick */
+.codehilite .sc { color: #4070a0 } /* Literal.String.Char */
+.codehilite .dl { color: #4070a0 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #4070a0; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #4070a0 } /* Literal.String.Double */
+.codehilite .se { color: #4070a0; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #4070a0 } /* Literal.String.Heredoc */
+.codehilite .si { color: #70a0d0; font-style: italic } /* Literal.String.Interpol */
+.codehilite .sx { color: #c65d09 } /* Literal.String.Other */
+.codehilite .sr { color: #235388 } /* Literal.String.Regex */
+.codehilite .s1 { color: #4070a0 } /* Literal.String.Single */
+.codehilite .ss { color: #517918 } /* Literal.String.Symbol */
+.codehilite .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #06287e } /* Name.Function.Magic */
+.codehilite .vc { color: #bb60d5 } /* Name.Variable.Class */
+.codehilite .vg { color: #bb60d5 } /* Name.Variable.Global */
+.codehilite .vi { color: #bb60d5 } /* Name.Variable.Instance */
+.codehilite .vm { color: #bb60d5 } /* Name.Variable.Magic */
+.codehilite .il { color: #40a070 } /* Literal.Number.Integer.Long */
+html.dark .codehilite .hll { background-color: #49483e }
+html.dark .codehilite  { background: #272822; color: #f8f8f2 }
+html.dark .codehilite .c { color: #75715e } /* Comment */
+html.dark .codehilite .err { color: #960050; background-color: #1e0010 } /* Error */
+html.dark .codehilite .k { color: #66d9ef } /* Keyword */
+html.dark .codehilite .l { color: #ae81ff } /* Literal */
+html.dark .codehilite .n { color: #f8f8f2 } /* Name */
+html.dark .codehilite .o { color: #f92672 } /* Operator */
+html.dark .codehilite .p { color: #f8f8f2 } /* Punctuation */
+html.dark .codehilite .ch { color: #75715e } /* Comment.Hashbang */
+html.dark .codehilite .cm { color: #75715e } /* Comment.Multiline */
+html.dark .codehilite .cp { color: #75715e } /* Comment.Preproc */
+html.dark .codehilite .cpf { color: #75715e } /* Comment.PreprocFile */
+html.dark .codehilite .c1 { color: #75715e } /* Comment.Single */
+html.dark .codehilite .cs { color: #75715e } /* Comment.Special */
+html.dark .codehilite .gd { color: #f92672 } /* Generic.Deleted */
+html.dark .codehilite .ge { font-style: italic } /* Generic.Emph */
+html.dark .codehilite .gi { color: #a6e22e } /* Generic.Inserted */
+html.dark .codehilite .gs { font-weight: bold } /* Generic.Strong */
+html.dark .codehilite .gu { color: #75715e } /* Generic.Subheading */
+html.dark .codehilite .kc { color: #66d9ef } /* Keyword.Constant */
+html.dark .codehilite .kd { color: #66d9ef } /* Keyword.Declaration */
+html.dark .codehilite .kn { color: #f92672 } /* Keyword.Namespace */
+html.dark .codehilite .kp { color: #66d9ef } /* Keyword.Pseudo */
+html.dark .codehilite .kr { color: #66d9ef } /* Keyword.Reserved */
+html.dark .codehilite .kt { color: #66d9ef } /* Keyword.Type */
+html.dark .codehilite .ld { color: #e6db74 } /* Literal.Date */
+html.dark .codehilite .m { color: #ae81ff } /* Literal.Number */
+html.dark .codehilite .s { color: #e6db74 } /* Literal.String */
+html.dark .codehilite .na { color: #a6e22e } /* Name.Attribute */
+html.dark .codehilite .nb { color: #f8f8f2 } /* Name.Builtin */
+html.dark .codehilite .nc { color: #a6e22e } /* Name.Class */
+html.dark .codehilite .no { color: #66d9ef } /* Name.Constant */
+html.dark .codehilite .nd { color: #a6e22e } /* Name.Decorator */
+html.dark .codehilite .ni { color: #f8f8f2 } /* Name.Entity */
+html.dark .codehilite .ne { color: #a6e22e } /* Name.Exception */
+html.dark .codehilite .nf { color: #a6e22e } /* Name.Function */
+html.dark .codehilite .nl { color: #f8f8f2 } /* Name.Label */
+html.dark .codehilite .nn { color: #f8f8f2 } /* Name.Namespace */
+html.dark .codehilite .nx { color: #a6e22e } /* Name.Other */
+html.dark .codehilite .py { color: #f8f8f2 } /* Name.Property */
+html.dark .codehilite .nt { color: #f92672 } /* Name.Tag */
+html.dark .codehilite .nv { color: #f8f8f2 } /* Name.Variable */
+html.dark .codehilite .ow { color: #f92672 } /* Operator.Word */
+html.dark .codehilite .w { color: #f8f8f2 } /* Text.Whitespace */
+html.dark .codehilite .mb { color: #ae81ff } /* Literal.Number.Bin */
+html.dark .codehilite .mf { color: #ae81ff } /* Literal.Number.Float */
+html.dark .codehilite .mh { color: #ae81ff } /* Literal.Number.Hex */
+html.dark .codehilite .mi { color: #ae81ff } /* Literal.Number.Integer */
+html.dark .codehilite .mo { color: #ae81ff } /* Literal.Number.Oct */
+html.dark .codehilite .sa { color: #e6db74 } /* Literal.String.Affix */
+html.dark .codehilite .sb { color: #e6db74 } /* Literal.String.Backtick */
+html.dark .codehilite .sc { color: #e6db74 } /* Literal.String.Char */
+html.dark .codehilite .dl { color: #e6db74 } /* Literal.String.Delimiter */
+html.dark .codehilite .sd { color: #e6db74 } /* Literal.String.Doc */
+html.dark .codehilite .s2 { color: #e6db74 } /* Literal.String.Double */
+html.dark .codehilite .se { color: #ae81ff } /* Literal.String.Escape */
+html.dark .codehilite .sh { color: #e6db74 } /* Literal.String.Heredoc */
+html.dark .codehilite .si { color: #e6db74 } /* Literal.String.Interpol */
+html.dark .codehilite .sx { color: #e6db74 } /* Literal.String.Other */
+html.dark .codehilite .sr { color: #e6db74 } /* Literal.String.Regex */
+html.dark .codehilite .s1 { color: #e6db74 } /* Literal.String.Single */
+html.dark .codehilite .ss { color: #e6db74 } /* Literal.String.Symbol */
+html.dark .codehilite .bp { color: #f8f8f2 } /* Name.Builtin.Pseudo */
+html.dark .codehilite .fm { color: #a6e22e } /* Name.Function.Magic */
+html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
+html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
+html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
+html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+<body><div class="wrap">
+<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<h2 id="cargo-工作空间"><a id="cargo-workspaces"></a>Cargo 工作空间</h2>
+<p>第 12 章中，我们构建了一个同时包含二进制 crate 和库 crate 的包。随着项目不断开发，你可能会发现库 crate 越来越大，想进一步把包拆分成多个库 crate。Cargo 有一个叫做<strong>工作空间</strong>（<em>workspaces</em>）的功能，可以帮你管理多个同时开发的相互关联的包。</p>
+<h3 id="创建工作空间"><a id="creating-a-workspace"></a>创建工作空间</h3>
+<p><strong>工作空间</strong>（<em>workspace</em>）是一组共享同一个 <em>Cargo.lock</em> 和输出目录的包。让我们用工作空间来创建一个项目——这里会用很简单的代码，好让我们专注于工作空间的结构。组织工作空间的方式有很多种，我们只展示其中一种常见的方式。这个工作空间里有一个二进制 crate 和两个库 crate。二进制 crate 提供主要功能，并且依赖这两个库。一个库提供 <code>add_one</code> 函数，另一个库提供 <code>add_two</code> 函数。这三个 crate 将是同一个工作空间的成员。我们先为工作空间新建一个目录：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> mkdir add
+</pre></div>
+
+
+<p>接下来，在 <em>add</em> 目录中创建 <em>Cargo.toml</em> 文件，用来配置整个工作空间。这个文件不会有 <code>[package]</code> 部分，而是以 <code>[workspace]</code> 部分开头，这样我们就能向工作空间添加成员。我们还会把 <code>resolver</code> 的值设为 <code>"3"</code>，让工作空间使用 Cargo 解析器算法的最新版本：</p>
+<p><span class="filename">文件名: Cargo.toml</span></p>
+<div class="codehilite"><pre><span></span>[workspace]
+resolver = &quot;3&quot;
+</pre></div>
+
+
+<p>接着，在 <em>add</em> 目录中运行 <code>cargo new</code>，创建 <code>adder</code> 二进制 crate：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo new adder
+<span class="go">     Created binary (application) `adder` package</span>
+</pre></div>
+
+
+<p>在工作空间里运行 <code>cargo new</code>，还会自动把新建的包添加到工作空间 <em>Cargo.toml</em> 中 <code>[workspace]</code> 定义的 <code>members</code> 键里，像这样：</p>
+<div class="codehilite"><pre><span></span>[workspace]
+resolver = &quot;3&quot;
+members = [&quot;adder&quot;]
+</pre></div>
+
+
+<p>到这一步，就可以运行 <code>cargo build</code> 构建工作空间了。你的 <em>add</em> 目录中的文件应该长这样：</p>
+<div class="codehilite"><pre><span></span>├── Cargo.lock
+├── Cargo.toml
+├── adder
+│   ├── Cargo.toml
+│   └── src
+│       └── main.rs
+└── target
+</pre></div>
+
+
+<p>工作空间在顶层只有一个 <em>target</em> 目录，编译产物都放在那里；<code>adder</code> 包并没有自己的 <em>target</em> 目录。即使我们在 <em>adder</em> 目录里运行 <code>cargo build</code>，编译产物仍然会放在 <em>add/target</em>，而不是 <em>add/adder/target</em>。Cargo 之所以在工作空间里这样组织 <em>target</em> 目录，是因为工作空间中的 crate 本来就该相互依赖。如果每个 crate 都有各自的 <em>target</em> 目录，那么每个 crate 都得把工作空间里的其他 crate 重新编译一遍，才能把产物放进自己的 <em>target</em> 目录。共享一个 <em>target</em> 目录，crate 之间就能避免不必要的重新编译。</p>
+<h3 id="在工作空间中创建第二个包"><a id="creating-the-second-package-in-the-workspace"></a>在工作空间中创建第二个包</h3>
+<p>接下来，我们在工作空间中再创建一个成员包，名字叫 <code>add_one</code>。生成一个新的库 crate：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo new add_one --lib
+<span class="go">     Created library `add_one` package</span>
+</pre></div>
+
+
+<p>顶层的 <em>Cargo.toml</em> 现在会在 <code>members</code> 列表里包含 <em>add_one</em> 路径了：</p>
+<p><span class="filename">文件名: Cargo.toml</span></p>
+<div class="codehilite"><pre><span></span>[workspace]
+resolver = &quot;3&quot;
+members = [&quot;adder&quot;, &quot;add_one&quot;]
+</pre></div>
+
+
+<p>你的 <em>add</em> 目录现在应该有这些目录和文件：</p>
+<div class="codehilite"><pre><span></span>├── Cargo.lock
+├── Cargo.toml
+├── add_one
+│   ├── Cargo.toml
+│   └── src
+│       └── lib.rs
+├── adder
+│   ├── Cargo.toml
+│   └── src
+│       └── main.rs
+└── target
+</pre></div>
+
+
+<p>在 <em>add_one/src/lib.rs</em> 文件中，我们来添加一个 <code>add_one</code> 函数：</p>
+<p><span class="filename">文件名: add_one/src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">add_one</span><span class="p">(</span><span class="n">x</span>: <span class="kt">i32</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kt">i32</span> <span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>现在我们可以让包含二进制 crate 的 <code>adder</code> 包，依赖包含库的 <code>add_one</code> 包了。首先，需要在 <em>adder/Cargo.toml</em> 中为 <code>add_one</code> 添加路径依赖。</p>
+<p><span class="filename">文件名: adder/Cargo.toml</span></p>
+<div class="codehilite"><pre><span></span>[dependencies]
+add_one = { path = &quot;../add_one&quot; }
+</pre></div>
+
+
+<p>Cargo 并不假定工作空间中的 crate 会相互依赖，所以我们需要明确写出依赖关系。</p>
+<p>接下来，在 <code>adder</code> crate 中使用 <code>add_one</code> 函数（来自 <code>add_one</code> crate）。打开 <em>adder/src/main.rs</em> 文件，把 <code>main</code> 函数改成调用 <code>add_one</code> 函数，如示例 14-7 所示。</p>
+<p><span class="filename">文件名: adder/src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">num</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Hello, world! {num} plus one is {}!&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">add_one</span>::<span class="n">add_one</span><span class="p">(</span><span class="n">num</span><span class="p">));</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 14-7：在 <code>adder</code> crate 中使用 <code>add_one</code> 库 crate</span></p>
+<p>让我们在顶层的 <em>add</em> 目录中运行 <code>cargo build</code> 来构建工作空间吧！</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo build
+<span class="go">   Compiling add_one v0.1.0 (file:///projects/add/add_one)</span>
+<span class="go">   Compiling adder v0.1.0 (file:///projects/add/adder)</span>
+</pre></div>
+
+
+<p>要从 <em>add</em> 目录运行二进制 crate，我们可以在 <code>cargo run</code> 中使用 <code>-p</code> 参数并指定包名，说明想运行工作空间中的哪个包：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run -p adder
+<span class="go">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s</span>
+<span class="go">     Running `target/debug/adder`</span>
+</pre></div>
+
+
+<p>这会运行 <em>adder/src/main.rs</em> 中的代码，它依赖 <code>add_one</code> crate。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="depending-on-an-external-package-in-a-workspace"></a></p>
+<h3 id="依赖外部的包"><a id="depending-on-an-external-package"></a>依赖外部的包</h3>
+<p>注意，整个工作空间在顶层只有一个 <em>Cargo.lock</em> 文件，而不是每个 crate 目录里各有一个 <em>Cargo.lock</em>。这能确保所有 crate 使用的都是同一版本的依赖。如果我们在 <em>adder/Cargo.toml</em> 和 <em>add_one/Cargo.toml</em> 文件中都加上 <code>rand</code> 包，Cargo 会把它们都解析为同一个版本的 <code>rand</code>，并记录在唯一的 <em>Cargo.lock</em> 中。让工作空间中的所有 crate 使用相同的依赖，意味着这些 crate 之间总是相互兼容的。我们在 <em>add_one/Cargo.toml</em> 文件的 <code>[dependencies]</code> 部分加上 <code>rand</code> crate，这样就能在 <code>add_one</code> crate 中使用 <code>rand</code> crate 了：</p>
+<p><span class="filename">文件名: add_one/Cargo.toml</span></p>
+<div class="codehilite"><pre><span></span>[dependencies]
+rand = &quot;0.10.1&quot;
+</pre></div>
+
+
+<p>现在可以在 <em>add_one/src/lib.rs</em> 文件中加上 <code>use rand;</code>，然后在 <em>add</em> 目录中运行 <code>cargo build</code> 构建整个工作空间，这样就会引入并编译 <code>rand</code> crate。我们会得到一个警告，因为我们引入作用域的 <code>rand</code> 并没有被使用：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo build
+<span class="go">    Updating crates.io index</span>
+<span class="go">  Downloaded rand v0.10.1</span>
+<span class="go">   --snip--</span>
+<span class="go">   Compiling rand v0.10.1</span>
+<span class="go">   Compiling add_one v0.1.0 (file:///projects/add/add_one)</span>
+<span class="go">warning: unused import: `rand`</span>
+<span class="go"> --&gt; add_one/src/lib.rs:1:5</span>
+<span class="go">  |</span>
+<span class="go">1 | use rand;</span>
+<span class="go">  |     ^^^^</span>
+<span class="go">  |</span>
+<span class="go">  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default</span>
+
+<span class="go">warning: `add_one` (lib) generated 1 warning (run `cargo fix --lib -p add_one` to apply 1 suggestion)</span>
+<span class="go">   Compiling adder v0.1.0 (file:///projects/add/adder)</span>
+</pre></div>
+
+
+<p>顶层的 <em>Cargo.lock</em> 现在包含了 <code>add_one</code> 依赖 <code>rand</code> 的信息。不过，尽管 <code>rand</code> 在工作空间的某处被用到了，除非我们也把 <code>rand</code> 加到其他 crate 的 <em>Cargo.toml</em> 文件中，否则不能在那些 crate 里使用它。例如，我们在 <code>adder</code> 包的 <em>adder/src/main.rs</em> 文件中加上 <code>use rand;</code>，就会得到一个错误：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo build
+<span class="go">  --snip--</span>
+<span class="go">   Compiling adder v0.1.0 (file:///projects/add/adder)</span>
+<span class="go">error[E0432]: unresolved import `rand`</span>
+<span class="go"> --&gt; adder/src/main.rs:2:5</span>
+<span class="go">  |</span>
+<span class="go">2 | use rand;</span>
+</pre></div>
+
+
+<p>要修复这个问题，编辑 <code>adder</code> 包的 <em>Cargo.toml</em> 文件，指明 <code>rand</code> 也是它的依赖。构建 <code>adder</code> 包会把 <code>rand</code> 加到 <em>Cargo.lock</em> 中 <code>adder</code> 的依赖列表里，但不会再多下载一份 <code>rand</code>。只要各个 crate 指定的 <code>rand</code> 版本相互兼容，Cargo 就会确保工作空间中每个包里的每个 crate 使用的是同一个版本的 <code>rand</code>，这既节省了空间，也保证了工作空间中的 crate 相互兼容。</p>
+<p>如果工作空间中的 crate 指定了同一个依赖的互不兼容的版本，Cargo 会分别为它们解析，但仍然会尽量解析出尽可能少的版本。</p>
+<h3 id="为工作空间添加测试"><a id="adding-a-test-to-a-workspace"></a>为工作空间添加测试</h3>
+<p>再做一个改进：我们在 <code>add_one</code> crate 中为 <code>add_one::add_one</code> 函数添加一个测试：</p>
+<p><span class="filename">文件名: add_one/src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">add_one</span><span class="p">(</span><span class="n">x</span>: <span class="kt">i32</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kt">i32</span> <span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="cp">#[cfg(test)]</span><span class="w"></span>
+<span class="k">mod</span> <span class="nn">tests</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">use</span><span class="w"> </span><span class="k">super</span>::<span class="o">*</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="cp">#[test]</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">it_works</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">assert_eq</span><span class="o">!</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="n">add_one</span><span class="p">(</span><span class="mi">2</span><span class="p">));</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>现在在顶层的 <em>add</em> 目录中运行 <code>cargo test</code>。在这样结构的工作空间中运行 <code>cargo test</code>，会运行工作空间中所有 crate 的测试：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo <span class="nb">test</span>
+<span class="go">   Compiling add_one v0.1.0 (file:///projects/add/add_one)</span>
+<span class="go">   Compiling adder v0.1.0 (file:///projects/add/adder)</span>
+<span class="go">    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s</span>
+<span class="go">     Running unittests src/lib.rs (target/debug/deps/add_one-93c49ee75dc46543)</span>
+
+<span class="go">running 1 test</span>
+<span class="go">test tests::it_works ... ok</span>
+
+<span class="go">test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+
+<span class="go">     Running unittests src/main.rs (target/debug/deps/adder-3a47283c568d2b6a)</span>
+
+<span class="go">running 0 tests</span>
+
+<span class="go">test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+
+<span class="go">   Doc-tests add_one</span>
+
+<span class="go">running 0 tests</span>
+
+</pre></div>
+
+
+<p>输出的第一部分显示 <code>add_one</code> crate 中的 <code>it_works</code> 测试通过了。接下来的部分显示 <code>adder</code> crate 中没有找到任何测试，最后一部分显示 <code>add_one</code> crate 中没有找到任何文档测试。</p>
+<p>我们也可以在顶层目录中使用 <code>-p</code> 标志并指定想测试的 crate 名称，只运行工作空间中某个 crate 的测试：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo <span class="nb">test</span> -p add_one
+<span class="go">    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s</span>
+<span class="go">     Running unittests src/lib.rs (target/debug/deps/add_one-93c49ee75dc46543)</span>
+
+<span class="go">running 1 test</span>
+<span class="go">test tests::it_works ... ok</span>
+
+<span class="go">test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s</span>
+
+<span class="go">   Doc-tests add_one</span>
+
+<span class="go">running 0 tests</span>
+
+</pre></div>
+
+
+<p>这段输出说明 <code>cargo test</code> 只运行了 <code>add_one</code> crate 的测试，没有运行 <code>adder</code> crate 的测试。</p>
+<p>如果你把工作空间中的 crate 发布到 <a href="https://crates.io/">crates.io</a><!-- ignore -->，工作空间中的每个 crate 都需要单独发布。和 <code>cargo test</code> 一样，我们可以在工作空间中使用 <code>-p</code> 标志并指定想发布的 crate 名称，来发布某个特定的 crate。</p>
+<p>作为额外的练习，用类似添加 <code>add_one</code> crate 的方式，往这个工作空间中再加一个 <code>add_two</code> crate 吧！</p>
+<p>随着项目不断变大，不妨考虑使用工作空间：它让你可以处理更小的、更容易理解的组件，而不是一大坨代码。而且，如果工作空间中的 crate 经常需要同时修改，把它们放在同一个工作空间里能让彼此之间的协调更容易。</p>
+<div class="nav"><a href="ch14-02-%E5%8F%91%E5%B8%83%E5%88%B0%20Crates.io.html">← ch14-02-发布到 Crates.io</a><span></span><a href="ch14-04-%E5%AE%89%E8%A3%85%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%96%87%E4%BB%B6.html">ch14-04-安装二进制文件 →</a></div>
+</div>
+<script>
+(function(){
+  var k='rustbook-theme', d=document.documentElement, b=document.getElementById('theme');
+  var t=localStorage.getItem(k);
+  if(!t){ t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  if(t==='dark'){ d.classList.add('dark'); }
+  function paint(){ b.textContent = d.classList.contains('dark') ? '☀️ 日间' : '🌙 夜间'; }
+  paint();
+  b.addEventListener('click', function(){
+    var dark = d.classList.toggle('dark');
+    localStorage.setItem(k, dark ? 'dark' : 'light');
+    paint();
+  });
+})();
+</script>
+</body></html>

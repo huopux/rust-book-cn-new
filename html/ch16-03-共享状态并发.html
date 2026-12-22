@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ch16-03-共享状态并发</title>
+<style>
+:root { --fg:#1f2328; --muted:#6a737d; --line:#e3e6ea; --bg:#fffdf9; --code-bg:#f6f8fa;
+        --quote-bg:#fafbfc; --th-bg:#f2f4f6; --top-bg:rgba(255,253,249,.94); --link:#0b6bcb; }
+html.dark { --fg:#d6dce4; --muted:#8b949e; --line:#2b313a; --bg:#111316; --code-bg:#1a1e24;
+        --quote-bg:#171a1f; --th-bg:#1c2027; --top-bg:rgba(17,19,22,.94); --link:#6cb6ff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:17px; line-height:1.8; transition:background .2s,color .2s; }
+.wrap { max-width:820px; margin:0 auto; padding:28px 22px 90px; }
+.topbar { position:sticky; top:0; z-index:9; background:var(--top-bg); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line); padding:8px 0; margin-bottom:8px; font-size:14px;
+  color:var(--muted); display:flex; align-items:center; gap:12px; }
+.topbar a { color:var(--muted); text-decoration:none; }
+.topbar a:hover { color:var(--link); }
+.topbar .sp { flex:1; }
+#theme { cursor:pointer; border:1px solid var(--line); background:none; color:var(--muted);
+  border-radius:999px; padding:3px 12px; font-size:14px; font-family:inherit; }
+#theme:hover { color:var(--link); border-color:var(--link); }
+h1 { font-size:1.9em; line-height:1.4; margin:1.4em 0 .7em; border-bottom:2px solid var(--line); padding-bottom:.3em; }
+h2 { font-size:1.45em; margin:1.6em 0 .6em; }
+h3 { font-size:1.18em; margin:1.4em 0 .5em; }
+h4 { font-size:1.05em; margin:1.2em 0 .4em; }
+p { margin:.85em 0; }
+a { color:var(--link); }
+code { font-family:Consolas,"Cascadia Code","JetBrains Mono",monospace; font-size:.9em;
+  background:rgba(127,127,127,.16); padding:.12em .35em; border-radius:4px; }
+pre { margin:1.1em 0; }
+.codehilite { background:var(--code-bg); border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+.codehilite pre { margin:0; padding:14px 16px; background:transparent; }
+.codehilite code { background:none; padding:0; font-size:13.5px; line-height:1.65; }
+blockquote { margin:1em 0; padding:.4em 1em; border-left:4px solid var(--line);
+  background:var(--quote-bg); color:var(--muted); }
+blockquote.cb-quote { padding:0; background:none; border:none; margin:1.1em 0; color:inherit; }
+.caption { display:block; text-align:center; color:var(--muted); font-size:.86em; margin:-.4em 0 1.4em; }
+img { max-width:100%; }
+table { border-collapse:collapse; margin:1em 0; font-size:.95em; }
+th,td { border:1px solid var(--line); padding:6px 12px; }
+th { background:var(--th-bg); }
+hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
+ul,ol { padding-left:1.6em; }
+.nav { display:flex; justify-content:space-between; gap:16px; margin-top:3em;
+  padding-top:1.2em; border-top:1px solid var(--line); font-size:.92em; }
+.nav a { text-decoration:none; }
+.toc { margin-top:1.6em; }
+.toc h2 { font-size:1.15em; color:var(--muted); font-weight:600; }
+.toc ol { padding-left:1.4em; }
+.toc li { margin:.3em 0; }
+.toc a { text-decoration:none; }
+.toc a:hover { text-decoration:underline; }
+
+.codehilite .hll { background-color: #ffffcc }
+.codehilite  { background: #f0f0f0; }
+.codehilite .c { color: #60a0b0; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #FF0000 } /* Error */
+.codehilite .k { color: #007020; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666666 } /* Operator */
+.codehilite .ch { color: #60a0b0; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #60a0b0; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #007020 } /* Comment.Preproc */
+.codehilite .cpf { color: #60a0b0; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #60a0b0; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #60a0b0; background-color: #fff0f0 } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .gr { color: #FF0000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #888888 } /* Generic.Output */
+.codehilite .gp { color: #c65d09; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #0044DD } /* Generic.Traceback */
+.codehilite .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #007020 } /* Keyword.Pseudo */
+.codehilite .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #902000 } /* Keyword.Type */
+.codehilite .m { color: #40a070 } /* Literal.Number */
+.codehilite .s { color: #4070a0 } /* Literal.String */
+.codehilite .na { color: #4070a0 } /* Name.Attribute */
+.codehilite .nb { color: #007020 } /* Name.Builtin */
+.codehilite .nc { color: #0e84b5; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #60add5 } /* Name.Constant */
+.codehilite .nd { color: #555555; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #d55537; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #007020 } /* Name.Exception */
+.codehilite .nf { color: #06287e } /* Name.Function */
+.codehilite .nl { color: #002070; font-weight: bold } /* Name.Label */
+.codehilite .nn { color: #0e84b5; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #bb60d5 } /* Name.Variable */
+.codehilite .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #bbbbbb } /* Text.Whitespace */
+.codehilite .mb { color: #40a070 } /* Literal.Number.Bin */
+.codehilite .mf { color: #40a070 } /* Literal.Number.Float */
+.codehilite .mh { color: #40a070 } /* Literal.Number.Hex */
+.codehilite .mi { color: #40a070 } /* Literal.Number.Integer */
+.codehilite .mo { color: #40a070 } /* Literal.Number.Oct */
+.codehilite .sa { color: #4070a0 } /* Literal.String.Affix */
+.codehilite .sb { color: #4070a0 } /* Literal.String.Backtick */
+.codehilite .sc { color: #4070a0 } /* Literal.String.Char */
+.codehilite .dl { color: #4070a0 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #4070a0; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #4070a0 } /* Literal.String.Double */
+.codehilite .se { color: #4070a0; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #4070a0 } /* Literal.String.Heredoc */
+.codehilite .si { color: #70a0d0; font-style: italic } /* Literal.String.Interpol */
+.codehilite .sx { color: #c65d09 } /* Literal.String.Other */
+.codehilite .sr { color: #235388 } /* Literal.String.Regex */
+.codehilite .s1 { color: #4070a0 } /* Literal.String.Single */
+.codehilite .ss { color: #517918 } /* Literal.String.Symbol */
+.codehilite .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #06287e } /* Name.Function.Magic */
+.codehilite .vc { color: #bb60d5 } /* Name.Variable.Class */
+.codehilite .vg { color: #bb60d5 } /* Name.Variable.Global */
+.codehilite .vi { color: #bb60d5 } /* Name.Variable.Instance */
+.codehilite .vm { color: #bb60d5 } /* Name.Variable.Magic */
+.codehilite .il { color: #40a070 } /* Literal.Number.Integer.Long */
+html.dark .codehilite .hll { background-color: #49483e }
+html.dark .codehilite  { background: #272822; color: #f8f8f2 }
+html.dark .codehilite .c { color: #75715e } /* Comment */
+html.dark .codehilite .err { color: #960050; background-color: #1e0010 } /* Error */
+html.dark .codehilite .k { color: #66d9ef } /* Keyword */
+html.dark .codehilite .l { color: #ae81ff } /* Literal */
+html.dark .codehilite .n { color: #f8f8f2 } /* Name */
+html.dark .codehilite .o { color: #f92672 } /* Operator */
+html.dark .codehilite .p { color: #f8f8f2 } /* Punctuation */
+html.dark .codehilite .ch { color: #75715e } /* Comment.Hashbang */
+html.dark .codehilite .cm { color: #75715e } /* Comment.Multiline */
+html.dark .codehilite .cp { color: #75715e } /* Comment.Preproc */
+html.dark .codehilite .cpf { color: #75715e } /* Comment.PreprocFile */
+html.dark .codehilite .c1 { color: #75715e } /* Comment.Single */
+html.dark .codehilite .cs { color: #75715e } /* Comment.Special */
+html.dark .codehilite .gd { color: #f92672 } /* Generic.Deleted */
+html.dark .codehilite .ge { font-style: italic } /* Generic.Emph */
+html.dark .codehilite .gi { color: #a6e22e } /* Generic.Inserted */
+html.dark .codehilite .gs { font-weight: bold } /* Generic.Strong */
+html.dark .codehilite .gu { color: #75715e } /* Generic.Subheading */
+html.dark .codehilite .kc { color: #66d9ef } /* Keyword.Constant */
+html.dark .codehilite .kd { color: #66d9ef } /* Keyword.Declaration */
+html.dark .codehilite .kn { color: #f92672 } /* Keyword.Namespace */
+html.dark .codehilite .kp { color: #66d9ef } /* Keyword.Pseudo */
+html.dark .codehilite .kr { color: #66d9ef } /* Keyword.Reserved */
+html.dark .codehilite .kt { color: #66d9ef } /* Keyword.Type */
+html.dark .codehilite .ld { color: #e6db74 } /* Literal.Date */
+html.dark .codehilite .m { color: #ae81ff } /* Literal.Number */
+html.dark .codehilite .s { color: #e6db74 } /* Literal.String */
+html.dark .codehilite .na { color: #a6e22e } /* Name.Attribute */
+html.dark .codehilite .nb { color: #f8f8f2 } /* Name.Builtin */
+html.dark .codehilite .nc { color: #a6e22e } /* Name.Class */
+html.dark .codehilite .no { color: #66d9ef } /* Name.Constant */
+html.dark .codehilite .nd { color: #a6e22e } /* Name.Decorator */
+html.dark .codehilite .ni { color: #f8f8f2 } /* Name.Entity */
+html.dark .codehilite .ne { color: #a6e22e } /* Name.Exception */
+html.dark .codehilite .nf { color: #a6e22e } /* Name.Function */
+html.dark .codehilite .nl { color: #f8f8f2 } /* Name.Label */
+html.dark .codehilite .nn { color: #f8f8f2 } /* Name.Namespace */
+html.dark .codehilite .nx { color: #a6e22e } /* Name.Other */
+html.dark .codehilite .py { color: #f8f8f2 } /* Name.Property */
+html.dark .codehilite .nt { color: #f92672 } /* Name.Tag */
+html.dark .codehilite .nv { color: #f8f8f2 } /* Name.Variable */
+html.dark .codehilite .ow { color: #f92672 } /* Operator.Word */
+html.dark .codehilite .w { color: #f8f8f2 } /* Text.Whitespace */
+html.dark .codehilite .mb { color: #ae81ff } /* Literal.Number.Bin */
+html.dark .codehilite .mf { color: #ae81ff } /* Literal.Number.Float */
+html.dark .codehilite .mh { color: #ae81ff } /* Literal.Number.Hex */
+html.dark .codehilite .mi { color: #ae81ff } /* Literal.Number.Integer */
+html.dark .codehilite .mo { color: #ae81ff } /* Literal.Number.Oct */
+html.dark .codehilite .sa { color: #e6db74 } /* Literal.String.Affix */
+html.dark .codehilite .sb { color: #e6db74 } /* Literal.String.Backtick */
+html.dark .codehilite .sc { color: #e6db74 } /* Literal.String.Char */
+html.dark .codehilite .dl { color: #e6db74 } /* Literal.String.Delimiter */
+html.dark .codehilite .sd { color: #e6db74 } /* Literal.String.Doc */
+html.dark .codehilite .s2 { color: #e6db74 } /* Literal.String.Double */
+html.dark .codehilite .se { color: #ae81ff } /* Literal.String.Escape */
+html.dark .codehilite .sh { color: #e6db74 } /* Literal.String.Heredoc */
+html.dark .codehilite .si { color: #e6db74 } /* Literal.String.Interpol */
+html.dark .codehilite .sx { color: #e6db74 } /* Literal.String.Other */
+html.dark .codehilite .sr { color: #e6db74 } /* Literal.String.Regex */
+html.dark .codehilite .s1 { color: #e6db74 } /* Literal.String.Single */
+html.dark .codehilite .ss { color: #e6db74 } /* Literal.String.Symbol */
+html.dark .codehilite .bp { color: #f8f8f2 } /* Name.Builtin.Pseudo */
+html.dark .codehilite .fm { color: #a6e22e } /* Name.Function.Magic */
+html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
+html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
+html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
+html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+<body><div class="wrap">
+<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<h2 id="共享状态并发"><a id="shared-state-concurrency"></a>共享状态并发</h2>
+<p>消息传递是处理并发的一种好方法，但它不是唯一的方法。另一种方法是由多个线程访问同一份共享数据。再想想 Go 语言文档中那句口号的这一部分：“不要通过共享内存来通信。”</p>
+<p>通过共享内存来通信会是什么样子？另外，为什么热衷消息传递的人会告诫大家不要使用内存共享呢？</p>
+<p>在某种意义上，任何编程语言中的通道都类似于单一所有权，因为一旦你通过通道转移了一个值，就不应该再使用那个值了。共享内存式并发则类似于多重所有权：多个线程可以同时访问同一块内存位置。正如你在第 15 章看到的，智能指针让多重所有权成为可能，而多重所有权也会增加复杂性，因为这些不同的所有者需要管理。Rust 的类型系统和所有权规则在正确地进行这种管理方面提供了很大的帮助。举个例子，让我们来看看互斥器（mutex），它是共享内存并发中比较常见的一种原语。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="using-mutexes-to-allow-access-to-data-from-one-thread-at-a-time"></a></p>
+<h3 id="用互斥器控制对数据的访问"><a id="controlling-access-with-mutexes"></a>用互斥器控制对数据的访问</h3>
+<p><strong>互斥器</strong>（<em>mutex</em>）是<em>互斥</em>（<em>mutual exclusion</em>）的缩写，也就是说，互斥器在任意时刻只允许一个线程访问某些数据。要访问互斥器中的数据，线程首先必须通过请求获取互斥器的锁来表明它想要访问。<strong>锁</strong>（<em>lock</em>）是互斥器的一部分，是一个记录当前谁拥有数据独占访问权的数据结构。因此，互斥器被描述为通过加锁系统<strong>守卫</strong>（<em>guarding</em>）它持有的数据。</p>
+<p>互斥器以难用著称，因为你必须记住两条规则：</p>
+<ol>
+<li>在使用数据之前，必须先尝试获取锁。</li>
+<li>用完互斥器守卫的数据后，必须解锁数据，这样其他线程才能获取锁。</li>
+</ol>
+<p>关于互斥器的一个现实类比：想象一个会议上的小组讨论，现场只有一个麦克风。成员在发言之前必须先请求或者示意想要使用麦克风。拿到麦克风后，他们想说多久就说多久，然后把麦克风交给下一位要求发言的成员。如果某位成员用完麦克风后忘记交出去，其他人就都没法发言了。如果共享麦克风的管理出了岔子，讨论会就无法照常进行！</p>
+<p>管理互斥器要做到正确，可能非常棘手，这也是为什么那么多人热衷于通道。不过，多亏了 Rust 的类型系统和所有权规则，你不可能在加锁和解锁上出错。</p>
+<h4 id="mutext-的-api"><a id="the-api-of-mutext"></a><code>Mutex&lt;T&gt;</code> 的 API</h4>
+<p>作为使用互斥器的一个例子，我们先从单线程上下文中使用互斥器开始，如示例 16-12 所示。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">sync</span>::<span class="n">Mutex</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Mutex</span>::<span class="n">new</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">num</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">lock</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span><span class="w"></span>
+<span class="w">        </span><span class="o">*</span><span class="n">num</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">6</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;m = {m:?}&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 16-12：为了简单起见，在单线程上下文中探索 <code>Mutex&lt;T&gt;</code> 的 API</span></p>
+<p>和许多类型一样，我们使用关联函数 <code>new</code> 创建 <code>Mutex&lt;T&gt;</code>。要访问互斥器中的数据，我们用 <code>lock</code> 方法获取锁。这个调用会阻塞当前线程，直到轮到我们拿到锁，在此之前它什么也做不了。</p>
+<p>如果持有锁的另一个线程 panic 了，对 <code>lock</code> 的调用就会失败。那种情况下，再也没有人能拿到这个锁，所以我们选择调用 <code>unwrap</code>，在遇到这种情况时让当前线程 panic。</p>
+<p>拿到锁之后，我们可以把返回值（在这个例子里命名为 <code>num</code>）当作指向内部数据的可变引用来使用。类型系统确保我们在使用 <code>m</code> 中的值之前已经获取了锁。<code>m</code> 的类型是 <code>Mutex&lt;i32&gt;</code>，而不是 <code>i32</code>，所以我们<strong>必须</strong>调用 <code>lock</code> 才能使用里面的 <code>i32</code> 值。我们不可能忘记；否则类型系统根本不会让我们访问内部的 <code>i32</code>。</p>
+<p>对 <code>lock</code> 的调用返回一个叫作 <code>MutexGuard</code> 的类型，它包装在 <code>LockResult</code> 中，我们用 <code>unwrap</code> 处理了后者。<code>MutexGuard</code> 类型实现了 <code>Deref</code>，指向内部的数据；这个类型还实现了 <code>Drop</code>，当 <code>MutexGuard</code> 离开作用域时自动释放锁，这发生在内部作用域结束的时候。因此，我们不必担心忘记释放锁、导致互斥器无法被其他线程使用，因为锁的释放是自动发生的。</p>
+<p>丢弃锁之后，我们可以打印互斥器的值，看到我们已经成功把内部的 <code>i32</code> 改成了 <code>6</code>。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="sharing-a-mutext-between-multiple-threads"></a></p>
+<h4 id="在线程间共享-mutext"><a id="shared-access-to-mutext"></a>在线程间共享 <code>Mutex&lt;T&gt;</code></h4>
+<p>现在让我们试着用 <code>Mutex&lt;T&gt;</code> 在多个线程之间共享一个值。我们会启动 10 个线程，让每个线程把计数器的值加 1，这样计数器会从 0 加到 10。示例 16-13 中的例子会有编译错误，我们会利用这个错误来进一步了解 <code>Mutex&lt;T&gt;</code> 的用法，以及 Rust 如何帮助我们正确地使用它。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">sync</span>::<span class="n">Mutex</span><span class="p">;</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">thread</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Mutex</span>::<span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">handles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[];</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="p">..</span><span class="mi">10</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">handle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span>::<span class="n">spawn</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">num</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">counter</span><span class="p">.</span><span class="n">lock</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">            </span><span class="o">*</span><span class="n">num</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="p">});</span><span class="w"></span>
+<span class="w">        </span><span class="n">handles</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">handle</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">handle</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">handles</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">handle</span><span class="p">.</span><span class="n">join</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Result: {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">counter</span><span class="p">.</span><span class="n">lock</span><span class="p">().</span><span class="n">unwrap</span><span class="p">());</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 16-13：十个线程，每个线程都对由 <code>Mutex&lt;T&gt;</code> 保护的计数器加 1</span></p>
+<p>我们创建了一个 <code>counter</code> 变量，在 <code>Mutex&lt;T&gt;</code> 中存放一个 <code>i32</code>，和示例 16-12 中一样。接着，我们通过遍历一个数字范围创建 10 个线程。我们使用 <code>thread::spawn</code>，给所有线程相同的闭包：它把计数器移动到线程中，调用 <code>lock</code> 方法获取 <code>Mutex&lt;T&gt;</code> 上的锁，然后给互斥器中的值加 1。当线程运行完闭包时，<code>num</code> 离开作用域并释放锁，这样另一个线程就能获取它了。</p>
+<p>在主线程中，我们收集了所有的 join 句柄。然后，像示例 16-2 中那样，我们在每个句柄上调用 <code>join</code>，确保所有线程都结束。到那时，主线程会获取锁并打印这个程序的结果。</p>
+<p>我们之前暗示过这个例子编译不过。现在来看看为什么！</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling shared-state v0.1.0 (file:///projects/shared-state)</span>
+<span class="go">error[E0382]: borrow of moved value: `counter`</span>
+<span class="go">  --&gt; src/main.rs:21:29</span>
+<span class="go">   |</span>
+<span class="go"> 5 |     let counter = Mutex::new(0);</span>
+<span class="go">   |         ------- move occurs because `counter` has type `std::sync::Mutex&lt;i32&gt;`, which does not implement the `Copy` trait</span>
+<span class="go">...</span>
+<span class="go"> 8 |     for _ in 0..10 {</span>
+<span class="go">   |     -------------- inside of this loop</span>
+<span class="go"> 9 |         let handle = thread::spawn(move || {</span>
+<span class="go">   |                                    ------- value moved into closure here, in previous iteration of loop</span>
+<span class="go">...</span>
+<span class="go">21 |     println!(&quot;Result: {}&quot;, *counter.lock().unwrap());</span>
+<span class="go">   |                             ^^^^^^^ value borrowed here after move</span>
+
+<span class="go">For more information about this error, try `rustc --explain E0382`.</span>
+</pre></div>
+
+
+<p>错误信息指出，<code>counter</code> 的值在循环的上一次迭代中被移动了。Rust 在告诉我们，不能把 <code>counter</code> 锁的所有权移动到多个线程中。让我们用在第 15 章讨论过的多重所有权方法来修复这个编译错误。</p>
+<h4 id="多线程中的多重所有权"><a id="multiple-ownership-with-multiple-threads"></a>多线程中的多重所有权</h4>
+<p>在第 15 章中，我们使用智能指针 <code>Rc&lt;T&gt;</code> 创建引用计数的值，从而让一个值拥有多个所有者。这里我们也这样做，看看会发生什么。在示例 16-14 中，我们把 <code>Mutex&lt;T&gt;</code> 包装进 <code>Rc&lt;T&gt;</code>，并把 <code>Rc&lt;T&gt;</code> 克隆后移动所有权到线程中。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">rc</span>::<span class="n">Rc</span><span class="p">;</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">sync</span>::<span class="n">Mutex</span><span class="p">;</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">thread</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">new</span><span class="p">(</span><span class="n">Mutex</span>::<span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">handles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[];</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="p">..</span><span class="mi">10</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Rc</span>::<span class="n">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">counter</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">handle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span>::<span class="n">spawn</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">num</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">counter</span><span class="p">.</span><span class="n">lock</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">            </span><span class="o">*</span><span class="n">num</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="p">});</span><span class="w"></span>
+<span class="w">        </span><span class="n">handles</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">handle</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">handle</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">handles</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">handle</span><span class="p">.</span><span class="n">join</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Result: {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">counter</span><span class="p">.</span><span class="n">lock</span><span class="p">().</span><span class="n">unwrap</span><span class="p">());</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 16-14：尝试使用 <code>Rc&lt;T&gt;</code> 让多个线程拥有 <code>Mutex&lt;T&gt;</code></span></p>
+<p>再一次编译，我们得到了……不同的错误！编译器教会了我们很多：</p>
+<div class="codehilite"><pre><span></span><span class="gp">$</span> cargo run
+<span class="go">   Compiling shared-state v0.1.0 (file:///projects/shared-state)</span>
+<span class="go">error[E0277]: `Rc&lt;std::sync::Mutex&lt;i32&gt;&gt;` cannot be sent between threads safely</span>
+<span class="go">  --&gt; src/main.rs:11:36</span>
+<span class="go">   |</span>
+<span class="go">11 |           let handle = thread::spawn(move || {</span>
+<span class="go">   |                        ------------- ^------</span>
+<span class="go">   |                        |             |</span>
+<span class="go">   |  ______________________|_____________within this `{closure@src/main.rs:11:36: 11:43}`</span>
+<span class="go">   | |                      |</span>
+<span class="go">   | |                      required by a bound introduced by this call</span>
+<span class="go">12 | |             let mut num = counter.lock().unwrap();</span>
+<span class="go">13 | |</span>
+<span class="go">14 | |             *num += 1;</span>
+<span class="go">15 | |         });</span>
+<span class="go">   | |_________^ `Rc&lt;std::sync::Mutex&lt;i32&gt;&gt;` cannot be sent between threads safely</span>
+<span class="go">   |</span>
+<span class="go">   = help: within `{closure@src/main.rs:11:36: 11:43}`, the trait `Send` is not implemented for `Rc&lt;std::sync::Mutex&lt;i32&gt;&gt;`</span>
+<span class="go">note: required because it&#39;s used within this closure</span>
+<span class="go">  --&gt; src/main.rs:11:36</span>
+<span class="go">   |</span>
+<span class="go">11 |         let handle = thread::spawn(move || {</span>
+<span class="go">   |                                    ^^^^^^^</span>
+<span class="go">note: required by a bound in `spawn`</span>
+<span class="go">  --&gt; /rustc/88d9e12ae178fab0fb5cc050a94da85685d449ea/library/std/src/thread/functions.rs:125:0</span>
+
+<span class="go">For more information about this error, try `rustc --explain E0277`.</span>
+</pre></div>
+
+
+<p>哇，这条错误信息可真啰嗦！重点在这里：<code>`Rc&lt;Mutex&lt;i32&gt;&gt;` cannot be sent between threads safely</code>。编译器还告诉我们原因：<code>the trait `Send` is not implemented for `Rc&lt;Mutex&lt;i32&gt;&gt;`</code>。下一节我们会讨论 <code>Send</code>：它是确保我们在线程中使用的类型适合并发场景的 trait 之一。</p>
+<p>不幸的是，<code>Rc&lt;T&gt;</code> 不能安全地跨线程共享。当 <code>Rc&lt;T&gt;</code> 管理引用计数时，每次调用 <code>clone</code> 都会增加计数，每个克隆被丢弃时都会减少计数。但它没有使用任何并发原语来保证对计数的修改不会被其他线程打断。这可能导致计数错误——这些难以察觉的 bug 又可能引起内存泄漏，或者在我们还用得着某个值时就把它丢弃了。我们需要的是这样一种类型：它和 <code>Rc&lt;T&gt;</code> 完全一样，但能以线程安全的方式修改引用计数。</p>
+<h4 id="使用-arct-进行原子引用计数"><a id="atomic-reference-counting-with-arct"></a>使用 <code>Arc&lt;T&gt;</code> 进行原子引用计数</h4>
+<p>幸运的是，<code>Arc&lt;T&gt;</code> 就是这样一个类似 <code>Rc&lt;T&gt;</code> 的类型，并且可以在并发场景中安全使用。字母 <em>a</em> 代表<em>原子</em>（<em>atomic</em>），意思是它是一个<em>原子引用计数</em>（<em>atomically reference-counted</em>）类型。原子类型是另一类并发原语，这里不会详细讨论：更多细节请查阅标准库中 <a href="https://doc.rust-lang.org/std/sync/atomic/index"><code>std::sync::atomic</code></a><!-- ignore --> 的文档。目前你只需要知道，原子类型的工作方式像基本类型，但可以安全地跨线程共享。</p>
+<p>你可能会疑惑，为什么不是所有基本类型都是原子的，为什么标准库中的类型不默认用 <code>Arc&lt;T&gt;</code> 实现。原因在于线程安全会带来性能损失，你只希望在真正需要时才付出这个代价。如果你只是在单个线程中对值进行操作，不必强制执行原子类型提供的保证，代码就能运行得更快。</p>
+<p>让我们回到刚才的例子：<code>Arc&lt;T&gt;</code> 和 <code>Rc&lt;T&gt;</code> 的 API 相同，所以我们通过修改 <code>use</code> 行、对 <code>new</code> 的调用以及对 <code>clone</code> 的调用，来修复这个程序。示例 16-15 中的代码最终可以编译并运行。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">sync</span>::<span class="p">{</span><span class="n">Arc</span><span class="p">,</span><span class="w"> </span><span class="n">Mutex</span><span class="p">};</span><span class="w"></span>
+<span class="k">use</span><span class="w"> </span><span class="n">std</span>::<span class="n">thread</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arc</span>::<span class="n">new</span><span class="p">(</span><span class="n">Mutex</span>::<span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">));</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">handles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">vec</span><span class="o">!</span><span class="p">[];</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="p">..</span><span class="mi">10</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">counter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Arc</span>::<span class="n">clone</span><span class="p">(</span><span class="o">&amp;</span><span class="n">counter</span><span class="p">);</span><span class="w"></span>
+<span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">handle</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">thread</span>::<span class="n">spawn</span><span class="p">(</span><span class="k">move</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">num</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">counter</span><span class="p">.</span><span class="n">lock</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">            </span><span class="o">*</span><span class="n">num</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w"></span>
+<span class="w">        </span><span class="p">});</span><span class="w"></span>
+<span class="w">        </span><span class="n">handles</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="n">handle</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">handle</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">handles</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">handle</span><span class="p">.</span><span class="n">join</span><span class="p">().</span><span class="n">unwrap</span><span class="p">();</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">println</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Result: {}&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">counter</span><span class="p">.</span><span class="n">lock</span><span class="p">().</span><span class="n">unwrap</span><span class="p">());</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 16-15：使用 <code>Arc&lt;T&gt;</code> 包装 <code>Mutex&lt;T&gt;</code>，实现跨多个线程共享所有权</span></p>
+<p>这段代码会打印出：</p>
+<div class="codehilite"><pre><span></span>Result: 10
+</pre></div>
+
+
+<p>我们做到了！我们从 0 数到了 10，这看起来也许不算什么了不起的事，但它确实教给我们很多关于 <code>Mutex&lt;T&gt;</code> 和线程安全的知识。你也可以利用这个程序的结构来做比递增计数器更复杂的操作。用这种策略，你可以把计算拆成相互独立的部分，把这些部分分给多个线程，然后用 <code>Mutex&lt;T&gt;</code> 让每个线程用自己的部分来更新最终结果。</p>
+<p>注意，如果你做的只是简单的数值运算，标准库的 <a href="https://doc.rust-lang.org/std/sync/atomic/index"><code>std::sync::atomic</code> 模块</a><!-- ignore --> 提供的类型比 <code>Mutex&lt;T&gt;</code> 更简单。这些类型为基本类型提供安全、并发、原子的访问。在这个例子中，我们选择对基本类型使用 <code>Mutex&lt;T&gt;</code>，是为了能专注于讲解 <code>Mutex&lt;T&gt;</code> 的工作方式。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="similarities-between-refcelltrct-and-mutextarct"></a></p>
+<h3 id="比较-refcelltrct-与-mutextarct"><a id="comparing-refcelltrct-and-mutextarct"></a>比较 <code>RefCell&lt;T&gt;</code>/<code>Rc&lt;T&gt;</code> 与 <code>Mutex&lt;T&gt;</code>/<code>Arc&lt;T&gt;</code></h3>
+<p>你可能已经注意到，<code>counter</code> 是不可变的，但我们却能获取其内部值的可变引用；这意味着 <code>Mutex&lt;T&gt;</code> 提供了内部可变性，就像 <code>Cell</code> 系列一样。正如我们在第 15 章中用 <code>RefCell&lt;T&gt;</code> 来修改 <code>Rc&lt;T&gt;</code> 中的内容一样，这里我们用 <code>Mutex&lt;T&gt;</code> 来修改 <code>Arc&lt;T&gt;</code> 中的内容。</p>
+<p>另一个需要注意的细节是，使用 <code>Mutex&lt;T&gt;</code> 时，Rust 无法保护你免于所有种类的逻辑错误。回忆一下第 15 章，使用 <code>Rc&lt;T&gt;</code> 有产生引用循环的风险：两个 <code>Rc&lt;T&gt;</code> 值相互指向，造成内存泄漏。同样，<code>Mutex&lt;T&gt;</code> 也有产生<strong>死锁</strong>（<em>deadlocks</em>）的风险。当一次操作需要锁定两个资源，而两个线程各自已经获得其中一个锁时，就会发生死锁，它们会永远等待对方。如果你对死锁感兴趣，可以试着写一个会发生死锁的 Rust 程序；然后研究任何语言中针对互斥器的死锁缓解策略，并试着在 Rust 中实现它们。<code>Mutex&lt;T&gt;</code> 和 <code>MutexGuard</code> 的标准库 API 文档提供了有用的信息。</p>
+<p>我们将在本章最后介绍 <code>Send</code> 和 <code>Sync</code> trait，以及如何将它们用于自定义类型。</p>
+<div class="nav"><a href="ch16-02-%E4%BD%BF%E7%94%A8%E6%B6%88%E6%81%AF%E4%BC%A0%E9%80%92%E5%9C%A8%E7%BA%BF%E7%A8%8B%E9%97%B4%E4%BC%A0%E9%80%81%E6%95%B0%E6%8D%AE.html">← ch16-02-使用消息传递在线程间传送数据</a><span></span><a href="ch16-04-%E5%8F%AF%E6%89%A9%E5%B1%95%E7%9A%84%E5%B9%B6%E5%8F%91.html">ch16-04-可扩展的并发 →</a></div>
+</div>
+<script>
+(function(){
+  var k='rustbook-theme', d=document.documentElement, b=document.getElementById('theme');
+  var t=localStorage.getItem(k);
+  if(!t){ t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  if(t==='dark'){ d.classList.add('dark'); }
+  function paint(){ b.textContent = d.classList.contains('dark') ? '☀️ 日间' : '🌙 夜间'; }
+  paint();
+  b.addEventListener('click', function(){
+    var dark = d.classList.toggle('dark');
+    localStorage.setItem(k, dark ? 'dark' : 'light');
+    paint();
+  });
+})();
+</script>
+</body></html>

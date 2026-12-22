@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ch18-03-面向对象设计模式</title>
+<style>
+:root { --fg:#1f2328; --muted:#6a737d; --line:#e3e6ea; --bg:#fffdf9; --code-bg:#f6f8fa;
+        --quote-bg:#fafbfc; --th-bg:#f2f4f6; --top-bg:rgba(255,253,249,.94); --link:#0b6bcb; }
+html.dark { --fg:#d6dce4; --muted:#8b949e; --line:#2b313a; --bg:#111316; --code-bg:#1a1e24;
+        --quote-bg:#171a1f; --th-bg:#1c2027; --top-bg:rgba(17,19,22,.94); --link:#6cb6ff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:17px; line-height:1.8; transition:background .2s,color .2s; }
+.wrap { max-width:820px; margin:0 auto; padding:28px 22px 90px; }
+.topbar { position:sticky; top:0; z-index:9; background:var(--top-bg); backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line); padding:8px 0; margin-bottom:8px; font-size:14px;
+  color:var(--muted); display:flex; align-items:center; gap:12px; }
+.topbar a { color:var(--muted); text-decoration:none; }
+.topbar a:hover { color:var(--link); }
+.topbar .sp { flex:1; }
+#theme { cursor:pointer; border:1px solid var(--line); background:none; color:var(--muted);
+  border-radius:999px; padding:3px 12px; font-size:14px; font-family:inherit; }
+#theme:hover { color:var(--link); border-color:var(--link); }
+h1 { font-size:1.9em; line-height:1.4; margin:1.4em 0 .7em; border-bottom:2px solid var(--line); padding-bottom:.3em; }
+h2 { font-size:1.45em; margin:1.6em 0 .6em; }
+h3 { font-size:1.18em; margin:1.4em 0 .5em; }
+h4 { font-size:1.05em; margin:1.2em 0 .4em; }
+p { margin:.85em 0; }
+a { color:var(--link); }
+code { font-family:Consolas,"Cascadia Code","JetBrains Mono",monospace; font-size:.9em;
+  background:rgba(127,127,127,.16); padding:.12em .35em; border-radius:4px; }
+pre { margin:1.1em 0; }
+.codehilite { background:var(--code-bg); border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+.codehilite pre { margin:0; padding:14px 16px; background:transparent; }
+.codehilite code { background:none; padding:0; font-size:13.5px; line-height:1.65; }
+blockquote { margin:1em 0; padding:.4em 1em; border-left:4px solid var(--line);
+  background:var(--quote-bg); color:var(--muted); }
+blockquote.cb-quote { padding:0; background:none; border:none; margin:1.1em 0; color:inherit; }
+.caption { display:block; text-align:center; color:var(--muted); font-size:.86em; margin:-.4em 0 1.4em; }
+img { max-width:100%; }
+table { border-collapse:collapse; margin:1em 0; font-size:.95em; }
+th,td { border:1px solid var(--line); padding:6px 12px; }
+th { background:var(--th-bg); }
+hr { border:0; border-top:1px solid var(--line); margin:2em 0; }
+ul,ol { padding-left:1.6em; }
+.nav { display:flex; justify-content:space-between; gap:16px; margin-top:3em;
+  padding-top:1.2em; border-top:1px solid var(--line); font-size:.92em; }
+.nav a { text-decoration:none; }
+.toc { margin-top:1.6em; }
+.toc h2 { font-size:1.15em; color:var(--muted); font-weight:600; }
+.toc ol { padding-left:1.4em; }
+.toc li { margin:.3em 0; }
+.toc a { text-decoration:none; }
+.toc a:hover { text-decoration:underline; }
+
+.codehilite .hll { background-color: #ffffcc }
+.codehilite  { background: #f0f0f0; }
+.codehilite .c { color: #60a0b0; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #FF0000 } /* Error */
+.codehilite .k { color: #007020; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666666 } /* Operator */
+.codehilite .ch { color: #60a0b0; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #60a0b0; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #007020 } /* Comment.Preproc */
+.codehilite .cpf { color: #60a0b0; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #60a0b0; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #60a0b0; background-color: #fff0f0 } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .gr { color: #FF0000 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #888888 } /* Generic.Output */
+.codehilite .gp { color: #c65d09; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #0044DD } /* Generic.Traceback */
+.codehilite .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #007020 } /* Keyword.Pseudo */
+.codehilite .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #902000 } /* Keyword.Type */
+.codehilite .m { color: #40a070 } /* Literal.Number */
+.codehilite .s { color: #4070a0 } /* Literal.String */
+.codehilite .na { color: #4070a0 } /* Name.Attribute */
+.codehilite .nb { color: #007020 } /* Name.Builtin */
+.codehilite .nc { color: #0e84b5; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #60add5 } /* Name.Constant */
+.codehilite .nd { color: #555555; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #d55537; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #007020 } /* Name.Exception */
+.codehilite .nf { color: #06287e } /* Name.Function */
+.codehilite .nl { color: #002070; font-weight: bold } /* Name.Label */
+.codehilite .nn { color: #0e84b5; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #bb60d5 } /* Name.Variable */
+.codehilite .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #bbbbbb } /* Text.Whitespace */
+.codehilite .mb { color: #40a070 } /* Literal.Number.Bin */
+.codehilite .mf { color: #40a070 } /* Literal.Number.Float */
+.codehilite .mh { color: #40a070 } /* Literal.Number.Hex */
+.codehilite .mi { color: #40a070 } /* Literal.Number.Integer */
+.codehilite .mo { color: #40a070 } /* Literal.Number.Oct */
+.codehilite .sa { color: #4070a0 } /* Literal.String.Affix */
+.codehilite .sb { color: #4070a0 } /* Literal.String.Backtick */
+.codehilite .sc { color: #4070a0 } /* Literal.String.Char */
+.codehilite .dl { color: #4070a0 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #4070a0; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #4070a0 } /* Literal.String.Double */
+.codehilite .se { color: #4070a0; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #4070a0 } /* Literal.String.Heredoc */
+.codehilite .si { color: #70a0d0; font-style: italic } /* Literal.String.Interpol */
+.codehilite .sx { color: #c65d09 } /* Literal.String.Other */
+.codehilite .sr { color: #235388 } /* Literal.String.Regex */
+.codehilite .s1 { color: #4070a0 } /* Literal.String.Single */
+.codehilite .ss { color: #517918 } /* Literal.String.Symbol */
+.codehilite .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #06287e } /* Name.Function.Magic */
+.codehilite .vc { color: #bb60d5 } /* Name.Variable.Class */
+.codehilite .vg { color: #bb60d5 } /* Name.Variable.Global */
+.codehilite .vi { color: #bb60d5 } /* Name.Variable.Instance */
+.codehilite .vm { color: #bb60d5 } /* Name.Variable.Magic */
+.codehilite .il { color: #40a070 } /* Literal.Number.Integer.Long */
+html.dark .codehilite .hll { background-color: #49483e }
+html.dark .codehilite  { background: #272822; color: #f8f8f2 }
+html.dark .codehilite .c { color: #75715e } /* Comment */
+html.dark .codehilite .err { color: #960050; background-color: #1e0010 } /* Error */
+html.dark .codehilite .k { color: #66d9ef } /* Keyword */
+html.dark .codehilite .l { color: #ae81ff } /* Literal */
+html.dark .codehilite .n { color: #f8f8f2 } /* Name */
+html.dark .codehilite .o { color: #f92672 } /* Operator */
+html.dark .codehilite .p { color: #f8f8f2 } /* Punctuation */
+html.dark .codehilite .ch { color: #75715e } /* Comment.Hashbang */
+html.dark .codehilite .cm { color: #75715e } /* Comment.Multiline */
+html.dark .codehilite .cp { color: #75715e } /* Comment.Preproc */
+html.dark .codehilite .cpf { color: #75715e } /* Comment.PreprocFile */
+html.dark .codehilite .c1 { color: #75715e } /* Comment.Single */
+html.dark .codehilite .cs { color: #75715e } /* Comment.Special */
+html.dark .codehilite .gd { color: #f92672 } /* Generic.Deleted */
+html.dark .codehilite .ge { font-style: italic } /* Generic.Emph */
+html.dark .codehilite .gi { color: #a6e22e } /* Generic.Inserted */
+html.dark .codehilite .gs { font-weight: bold } /* Generic.Strong */
+html.dark .codehilite .gu { color: #75715e } /* Generic.Subheading */
+html.dark .codehilite .kc { color: #66d9ef } /* Keyword.Constant */
+html.dark .codehilite .kd { color: #66d9ef } /* Keyword.Declaration */
+html.dark .codehilite .kn { color: #f92672 } /* Keyword.Namespace */
+html.dark .codehilite .kp { color: #66d9ef } /* Keyword.Pseudo */
+html.dark .codehilite .kr { color: #66d9ef } /* Keyword.Reserved */
+html.dark .codehilite .kt { color: #66d9ef } /* Keyword.Type */
+html.dark .codehilite .ld { color: #e6db74 } /* Literal.Date */
+html.dark .codehilite .m { color: #ae81ff } /* Literal.Number */
+html.dark .codehilite .s { color: #e6db74 } /* Literal.String */
+html.dark .codehilite .na { color: #a6e22e } /* Name.Attribute */
+html.dark .codehilite .nb { color: #f8f8f2 } /* Name.Builtin */
+html.dark .codehilite .nc { color: #a6e22e } /* Name.Class */
+html.dark .codehilite .no { color: #66d9ef } /* Name.Constant */
+html.dark .codehilite .nd { color: #a6e22e } /* Name.Decorator */
+html.dark .codehilite .ni { color: #f8f8f2 } /* Name.Entity */
+html.dark .codehilite .ne { color: #a6e22e } /* Name.Exception */
+html.dark .codehilite .nf { color: #a6e22e } /* Name.Function */
+html.dark .codehilite .nl { color: #f8f8f2 } /* Name.Label */
+html.dark .codehilite .nn { color: #f8f8f2 } /* Name.Namespace */
+html.dark .codehilite .nx { color: #a6e22e } /* Name.Other */
+html.dark .codehilite .py { color: #f8f8f2 } /* Name.Property */
+html.dark .codehilite .nt { color: #f92672 } /* Name.Tag */
+html.dark .codehilite .nv { color: #f8f8f2 } /* Name.Variable */
+html.dark .codehilite .ow { color: #f92672 } /* Operator.Word */
+html.dark .codehilite .w { color: #f8f8f2 } /* Text.Whitespace */
+html.dark .codehilite .mb { color: #ae81ff } /* Literal.Number.Bin */
+html.dark .codehilite .mf { color: #ae81ff } /* Literal.Number.Float */
+html.dark .codehilite .mh { color: #ae81ff } /* Literal.Number.Hex */
+html.dark .codehilite .mi { color: #ae81ff } /* Literal.Number.Integer */
+html.dark .codehilite .mo { color: #ae81ff } /* Literal.Number.Oct */
+html.dark .codehilite .sa { color: #e6db74 } /* Literal.String.Affix */
+html.dark .codehilite .sb { color: #e6db74 } /* Literal.String.Backtick */
+html.dark .codehilite .sc { color: #e6db74 } /* Literal.String.Char */
+html.dark .codehilite .dl { color: #e6db74 } /* Literal.String.Delimiter */
+html.dark .codehilite .sd { color: #e6db74 } /* Literal.String.Doc */
+html.dark .codehilite .s2 { color: #e6db74 } /* Literal.String.Double */
+html.dark .codehilite .se { color: #ae81ff } /* Literal.String.Escape */
+html.dark .codehilite .sh { color: #e6db74 } /* Literal.String.Heredoc */
+html.dark .codehilite .si { color: #e6db74 } /* Literal.String.Interpol */
+html.dark .codehilite .sx { color: #e6db74 } /* Literal.String.Other */
+html.dark .codehilite .sr { color: #e6db74 } /* Literal.String.Regex */
+html.dark .codehilite .s1 { color: #e6db74 } /* Literal.String.Single */
+html.dark .codehilite .ss { color: #e6db74 } /* Literal.String.Symbol */
+html.dark .codehilite .bp { color: #f8f8f2 } /* Name.Builtin.Pseudo */
+html.dark .codehilite .fm { color: #a6e22e } /* Name.Function.Magic */
+html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
+html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
+html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
+html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+<body><div class="wrap">
+<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<h2 id="实现面向对象的设计模式"><a id="implementing-an-object-oriented-design-pattern"></a>实现面向对象的设计模式</h2>
+<p><em>状态模式</em>（state pattern）是一种面向对象的设计模式。这种模式的要点在于，我们定义一组值在内部可能处于的状态。这些状态由一组 <em>状态对象</em>（state object）来表示，值的行为会随它当前的状态而变化。我们将通过一个博文结构体的例子逐步走一遍：它有一个字段用来保存自己的状态，这个状态会是“草稿”“待审核”或“已发布”这组状态对象当中的一个。</p>
+<p>状态对象共享功能：当然，在 Rust 中我们使用结构体和 trait，而不是对象和继承。每个状态对象负责自己的行为，并负责决定自己何时应该转变成另一个状态。持有状态对象的值，对于各个状态的不同行为以及何时在状态之间转换一无所知。</p>
+<p>使用状态模式的好处在于，当程序的业务需求发生变化时，我们无须修改持有状态的值的代码，也无须修改使用这个值的代码。我们只需要更新某个状态对象内部的代码来改变规则，或者再添加一些状态对象。</p>
+<p>首先，我们会用一种更传统的面向对象方式来实现状态模式。然后，我们会采用一种在 Rust 里更自然一些的做法。让我们一步一步地，用状态模式来实现一个博文的工作流程。</p>
+<p>最终的功能会是这样的：</p>
+<ol>
+<li>一篇博文一开始是空白的草稿。</li>
+<li>草稿写完之后，请求对博文进行审核。</li>
+<li>博文通过审核后，就会被发布。</li>
+<li>只有已发布的博文才返回可供打印的内容，这样尚未通过审核的博文就不会被意外发布。</li>
+</ol>
+<p>对博文尝试进行任何其他修改，都应该没有效果。例如，如果我们还没有请求审核，就试图批准一篇草稿状态的博文，这篇博文应该仍然是一篇未发布的草稿。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="a-traditional-object-oriented-attempt"></a></p>
+<h3 id="尝试传统的面向对象写法"><a id="attempting-traditional-object-oriented-style"></a>尝试传统的面向对象写法</h3>
+<p>解决同一个问题，组织代码的方式有无数种，各有各的取舍。本节的实现更偏向传统的面向对象风格。这种写法在 Rust 里固然写得出来，但没有发挥出 Rust 的某些优势。后面我们会展示另一种方案：它仍然使用这种面向对象的设计模式，但组织方式对于有面向对象经验的程序员来说可能没那么眼熟。我们会对比这两种方案，体会用与别种语言不同的方式设计 Rust 代码时会遇到哪些取舍。</p>
+<p>示例 18-11 用代码展示了这个工作流程：这是对我们将要在名为 <code>blog</code> 的库 crate 中实现的 API 的用法示例。由于我们还没有实现 <code>blog</code> crate，这段代码现在还不能编译。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">blog</span>::<span class="n">Post</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">post</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Post</span>::<span class="n">new</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">post</span><span class="p">.</span><span class="n">add_text</span><span class="p">(</span><span class="s">&quot;I ate a salad for lunch today&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">assert_eq</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">post</span><span class="p">.</span><span class="n">content</span><span class="p">());</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">post</span><span class="p">.</span><span class="n">request_review</span><span class="p">();</span><span class="w"></span>
+<span class="w">    </span><span class="n">assert_eq</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">post</span><span class="p">.</span><span class="n">content</span><span class="p">());</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">post</span><span class="p">.</span><span class="n">approve</span><span class="p">();</span><span class="w"></span>
+<span class="w">    </span><span class="n">assert_eq</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;I ate a salad for lunch today&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">post</span><span class="p">.</span><span class="n">content</span><span class="p">());</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-11：展示我们希望 <code>blog</code> crate 具备的行为的代码</span></p>
+<p>我们想让使用者能用 <code>Post::new</code> 创建一篇新的草稿博文。我们还想允许向博文添加文本。如果我们在批准之前就试图获取博文的内容，不应该得到任何文本，因为博文还是草稿。我们在代码里加了 <code>assert_eq!</code> 是为了演示。这里很好的单元测试应当是断言草稿状态的博文调用 <code>content</code> 方法返回空字符串，不过这个例子我们不打算写测试。</p>
+<p>接着，我们希望允许请求审核博文，同时在等待审核期间，<code>content</code> 仍返回空字符串。当博文获得批准后，它就应该被发布，也就是说，调用 <code>content</code> 时会返回博文的文本。</p>
+<p>注意，我们从 crate 中与之交互的类型只有 <code>Post</code> 一种。这个类型会使用状态模式，并持有一个值，它是代表博文可能处于的几种状态（草稿、审核中或已发布）的三个状态对象之一。从一个状态变成另一个状态，会在 <code>Post</code> 类型内部进行管理。状态会响应库的使用者在 <code>Post</code> 实例上调用的方法而改变，但使用者不必直接管理状态的切换。此外，使用者在状态上也没法犯错，比如在审核之前发布博文。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="defining-post-and-creating-a-new-instance-in-the-draft-state"></a></p>
+<h4 id="定义-post-并创建一个新实例"><a id="defining-post-and-creating-a-new-instance"></a>定义 <code>Post</code> 并创建一个新实例</h4>
+<p>我们开始实现这个库吧！我们知道需要一个公有的 <code>Post</code> 结构体来保存一些内容，所以先从结构体的定义，以及一个用来创建 <code>Post</code> 实例的公有关联函数 <code>new</code> 开始，如示例 18-12 所示。我们还会创建一个私有的 <code>State</code> trait，用来定义 <code>Post</code> 的所有状态对象都必须具备的行为。</p>
+<p>然后，<code>Post</code> 会在一个名为 <code>state</code> 的私有字段中，用 <code>Option&lt;T&gt;</code> 包着一个 <code>Box&lt;dyn State&gt;</code> trait 对象，用来保存状态对象。稍后你就会明白为什么需要 <code>Option&lt;T&gt;</code>。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">state</span>: <span class="nb">Option</span><span class="o">&lt;</span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">content</span>: <span class="nb">String</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">new</span><span class="p">()</span><span class="w"> </span>-&gt; <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">state</span>: <span class="nb">Some</span><span class="p">(</span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">Draft</span><span class="w"> </span><span class="p">{})),</span><span class="w"></span>
+<span class="w">            </span><span class="n">content</span>: <span class="nb">String</span>::<span class="n">new</span><span class="p">(),</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">trait</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">Draft</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Draft</span><span class="w"> </span><span class="p">{}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-12：<code>Post</code> 结构体和一个创建 <code>Post</code> 新实例的 <code>new</code> 函数，以及 <code>State</code> trait 和 <code>Draft</code> 结构体的定义</span></p>
+<p><code>State</code> trait 定义了不同博文状态所共有的行为。状态对象有 <code>Draft</code>、<code>PendingReview</code> 和 <code>Published</code>，它们都会实现 <code>State</code> trait。眼下这个 trait 还没有任何方法，我们先只定义 <code>Draft</code> 状态，因为我们希望博文一开始就处于这个状态。</p>
+<p>创建新的 <code>Post</code> 时，我们把它的 <code>state</code> 字段设为一个保存着 <code>Box</code> 的 <code>Some</code> 值。这个 <code>Box</code> 指向 <code>Draft</code> 结构体的一个新实例。这样就能确保，每次创建 <code>Post</code> 的新实例时，它一开始都是草稿。由于 <code>Post</code> 的 <code>state</code> 字段是私有的，我们没法用其他任何状态创建 <code>Post</code>！在 <code>Post::new</code> 函数里，我们把 <code>content</code> 字段设为新的空 <code>String</code>。</p>
+<h4 id="存放博文正文的文本"><a id="storing-the-text-of-the-post-content"></a>存放博文正文的文本</h4>
+<p>从示例 18-11 可以看出，我们希望能调用一个名为 <code>add_text</code> 的方法，向它传入一个 <code>&amp;str</code>，然后把它添加为这篇博文的正文。我们把它实现为一个方法，而不是把 <code>content</code> 字段暴露为 <code>pub</code>，这样以后就可以实现一个方法，控制 <code>content</code> 字段的数据如何被读取。<code>add_text</code> 方法很直白，所以我们在示例 18-13 中把它的实现加到 <code>impl Post</code> 块里。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">state</span>: <span class="nb">Option</span><span class="o">&lt;</span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">content</span>: <span class="nb">String</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="c1">// --snip--</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">new</span><span class="p">()</span><span class="w"> </span>-&gt; <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">state</span>: <span class="nb">Some</span><span class="p">(</span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">Draft</span><span class="w"> </span><span class="p">{})),</span><span class="w"></span>
+<span class="w">            </span><span class="n">content</span>: <span class="nb">String</span>::<span class="n">new</span><span class="p">(),</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">add_text</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">text</span>: <span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">content</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="n">text</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">trait</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">Draft</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Draft</span><span class="w"> </span><span class="p">{}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-13：实现 <code>add_text</code> 方法，向博文的 <code>content</code> 添加文本</span></p>
+<p><code>add_text</code> 方法接收 <code>self</code> 的可变引用，因为我们会修改调用 <code>add_text</code> 的那个 <code>Post</code> 实例。接着对 <code>content</code> 里的 <code>String</code> 调用 <code>push_str</code>，把 <code>text</code> 参数传进去，追加到已保存的 <code>content</code> 后面。这种行为不依赖博文当前处于什么状态，所以它不属于状态模式的一部分。<code>add_text</code> 方法完全不会碰 <code>state</code> 字段，但它是我们希望支持的行为的一部分。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="ensuring-the-content-of-a-draft-post-is-empty"></a></p>
+<h4 id="确保草稿博文的内容为空"><a id="ensuring-that-the-content-of-a-draft-post-is-empty"></a>确保草稿博文的内容为空</h4>
+<p>即使我们调用了 <code>add_text</code>，给博文添加了一些内容，我们仍然希望 <code>content</code> 方法返回空字符串切片，因为博文还处于草稿状态，正如示例 18-11 中第一个 <code>assert_eq!</code> 所展示的。眼下，我们用能满足这一要求的最简单的办法来实现 <code>content</code> 方法：始终返回空字符串切片。等我们实现了改变博文状态、使其能够发布的功能之后，再回头修改它。到目前为止，博文只能处于草稿状态，因此其内容应当始终为空。示例 18-14 展示了这个占位实现。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">state</span>: <span class="nb">Option</span><span class="o">&lt;</span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">content</span>: <span class="nb">String</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="c1">// --snip--</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">new</span><span class="p">()</span><span class="w"> </span>-&gt; <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">state</span>: <span class="nb">Some</span><span class="p">(</span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">Draft</span><span class="w"> </span><span class="p">{})),</span><span class="w"></span>
+<span class="w">            </span><span class="n">content</span>: <span class="nb">String</span>::<span class="n">new</span><span class="p">(),</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">add_text</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">text</span>: <span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">content</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="n">text</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">content</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kp">&amp;</span><span class="kt">str</span> <span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="s">&quot;&quot;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">trait</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">Draft</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Draft</span><span class="w"> </span><span class="p">{}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-14：为 <code>Post</code> 的 <code>content</code> 方法添加一个总是返回空字符串切片的占位实现</span></p>
+<p>添加了这个 <code>content</code> 方法之后，示例 18-11 中一直到第一个 <code>assert_eq!</code> 的代码就能按预期工作了。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="requesting-a-review-of-the-post-changes-its-state"></a>
+<a id="requesting-a-review-changes-the-posts-state"></a></p>
+<h4 id="请求审核改变博文的状态"><a id="requesting-a-review-which-changes-the-posts-state"></a>请求审核，改变博文的状态</h4>
+<p>接下来，我们需要添加请求审核博文的功能，这应该把它的状态从 <code>Draft</code> 变成 <code>PendingReview</code>。示例 18-15 展示了这段代码。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">state</span>: <span class="nb">Option</span><span class="o">&lt;</span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">content</span>: <span class="nb">String</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="c1">// --snip--</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">new</span><span class="p">()</span><span class="w"> </span>-&gt; <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">state</span>: <span class="nb">Some</span><span class="p">(</span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">Draft</span><span class="w"> </span><span class="p">{})),</span><span class="w"></span>
+<span class="w">            </span><span class="n">content</span>: <span class="nb">String</span>::<span class="n">new</span><span class="p">(),</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">add_text</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">text</span>: <span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">content</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="n">text</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">content</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kp">&amp;</span><span class="kt">str</span> <span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="s">&quot;&quot;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="p">.</span><span class="n">take</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">request_review</span><span class="p">())</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">trait</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">Draft</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Draft</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">PendingReview</span><span class="w"> </span><span class="p">{})</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">PendingReview</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">PendingReview</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-15：在 <code>Post</code> 和 <code>State</code> trait 上实现 <code>request_review</code> 方法</span></p>
+<p>我们为 <code>Post</code> 添加了一个名为 <code>request_review</code> 的公有方法，它接收 <code>self</code> 的可变引用。然后，我们在 <code>Post</code> 当前的状态上调用一个内部的 <code>request_review</code> 方法，这第二个 <code>request_review</code> 方法会消费当前状态并返回一个新状态。</p>
+<p>我们把 <code>request_review</code> 方法加到 <code>State</code> trait 中；现在所有实现了这个 trait 的类型都需要实现 <code>request_review</code> 方法。注意，方法的第一个参数不是 <code>self</code>、<code>&amp;self</code> 或 <code>&amp;mut self</code>，而是 <code>self: Box&lt;Self&gt;</code>。这个语法意味着该方法只有在持有所述类型的 <code>Box</code> 上调用才有效。它会取得 <code>Box&lt;Self&gt;</code> 的所有权，使旧状态失效，从而让 <code>Post</code> 的状态值能够转变成新状态。</p>
+<p>为了消费旧状态，<code>request_review</code> 方法需要取得状态值的所有权。<code>Post</code> 的 <code>state</code> 字段里的 <code>Option</code> 正是为此准备的：我们调用 <code>take</code> 方法把 <code>Some</code> 值从 <code>state</code> 字段中取出，在原处留下一个 <code>None</code>，因为 Rust 不允许结构体中有未填值的字段。这样我们就能把 <code>state</code> 值移出 <code>Post</code>，而不是借用它。然后，我们把博文的 <code>state</code> 值设为这次操作的结果。</p>
+<p>我们需要先把 <code>state</code> 临时设为 <code>None</code>，而不是用 <code>self.state = self.state.request_review();</code> 这样的代码直接设置它，才能取得 <code>state</code> 值的所有权。这确保了在把旧 <code>state</code> 值转变成新状态之后，<code>Post</code> 无法再使用它。</p>
+<p><code>Draft</code> 上的 <code>request_review</code> 方法返回一个新的、装箱的 <code>PendingReview</code> 结构体实例，它表示博文正在等待审核时的状态。<code>PendingReview</code> 结构体同样实现了 <code>request_review</code> 方法，但不做任何状态转换。它返回自身，因为当我们对一篇已经处于 <code>PendingReview</code> 状态的博文请求审核时，它应该继续停留在 <code>PendingReview</code> 状态。</p>
+<p>现在开始能看出状态模式的好处了：无论 <code>state</code> 的值是什么，<code>Post</code> 上的 <code>request_review</code> 方法都一样。每个状态负责自己的规则。</p>
+<p><code>Post</code> 上的 <code>content</code> 方法我们先保持原样，仍然返回空字符串切片。现在我们可以让 <code>Post</code> 处于 <code>PendingReview</code> 状态，也可以让它处于 <code>Draft</code> 状态，但在 <code>PendingReview</code> 状态下我们想要同样的行为。现在，示例 18-11 一直到第二个 <code>assert_eq!</code> 调用为止都能工作了！</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="adding-the-approve-method-that-changes-the-behavior-of-content"></a>
+<a id="adding-approve-to-change-the-behavior-of-content"></a></p>
+<h4 id="添加-approve-来改变-content-的行为"><a id="adding-approve-to-change-contents-behavior"></a>添加 <code>approve</code> 来改变 <code>content</code> 的行为</h4>
+<p><code>approve</code> 方法会与 <code>request_review</code> 方法类似：它会把 <code>state</code> 设为当前状态在获得批准时所应处于的那个值，如示例 18-16 所示。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">state</span>: <span class="nb">Option</span><span class="o">&lt;</span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">content</span>: <span class="nb">String</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="c1">// --snip--</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">new</span><span class="p">()</span><span class="w"> </span>-&gt; <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">state</span>: <span class="nb">Some</span><span class="p">(</span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">Draft</span><span class="w"> </span><span class="p">{})),</span><span class="w"></span>
+<span class="w">            </span><span class="n">content</span>: <span class="nb">String</span>::<span class="n">new</span><span class="p">(),</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">add_text</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">text</span>: <span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">content</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="n">text</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">content</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kp">&amp;</span><span class="kt">str</span> <span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="s">&quot;&quot;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="p">.</span><span class="n">take</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">request_review</span><span class="p">())</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="p">.</span><span class="n">take</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">approve</span><span class="p">())</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">trait</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">Draft</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Draft</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="c1">// --snip--</span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">PendingReview</span><span class="w"> </span><span class="p">{})</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">PendingReview</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">PendingReview</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="c1">// --snip--</span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">Published</span><span class="w"> </span><span class="p">{})</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">Published</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Published</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-16：在 <code>Post</code> 和 <code>State</code> trait 上实现 <code>approve</code> 方法</span></p>
+<p>我们把 <code>approve</code> 方法加到 <code>State</code> trait 中，并新增一个实现了 <code>State</code> 的结构体，也就是 <code>Published</code> 状态。</p>
+<p>与 <code>PendingReview</code> 上的 <code>request_review</code> 类似，如果我们对 <code>Draft</code> 调用 <code>approve</code> 方法，它不会有任何效果，因为 <code>approve</code> 会返回 <code>self</code>。当我们对 <code>PendingReview</code> 调用 <code>approve</code> 时，它返回一个新的、装箱的 <code>Published</code> 结构体实例。<code>Published</code> 结构体实现了 <code>State</code> trait，而且无论是调用 <code>request_review</code> 还是 <code>approve</code> 方法，它都会返回自身，因为在这两种情况下博文都应该保持在 <code>Published</code> 状态。</p>
+<p>现在我们需要更新 <code>Post</code> 上的 <code>content</code> 方法。我们希望 <code>content</code> 返回的值取决于 <code>Post</code> 当前的状态，所以会让 <code>Post</code> 把工作委托给定义在它的 <code>state</code> 上的 <code>content</code> 方法，如示例 18-17 所示。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">state</span>: <span class="nb">Option</span><span class="o">&lt;</span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">content</span>: <span class="nb">String</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="c1">// --snip--</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">new</span><span class="p">()</span><span class="w"> </span>-&gt; <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">state</span>: <span class="nb">Some</span><span class="p">(</span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">Draft</span><span class="w"> </span><span class="p">{})),</span><span class="w"></span>
+<span class="w">            </span><span class="n">content</span>: <span class="nb">String</span>::<span class="n">new</span><span class="p">(),</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">add_text</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">text</span>: <span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">content</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="n">text</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">content</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kp">&amp;</span><span class="kt">str</span> <span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="p">.</span><span class="n">as_ref</span><span class="p">().</span><span class="n">unwrap</span><span class="p">().</span><span class="n">content</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="c1">// --snip--</span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="p">.</span><span class="n">take</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">request_review</span><span class="p">())</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="p">.</span><span class="n">take</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">approve</span><span class="p">())</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">trait</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="p">;</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">Draft</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Draft</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">PendingReview</span><span class="w"> </span><span class="p">{})</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">PendingReview</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">PendingReview</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">Published</span><span class="w"> </span><span class="p">{})</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">Published</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Published</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-17：更新 <code>Post</code> 上的 <code>content</code> 方法，让它委托给 <code>State</code> 上的 <code>content</code> 方法</span></p>
+<p>由于目标是把所有这些规则都保留在实现了 <code>State</code> 的结构体内部，我们会对 <code>state</code> 中的值调用 <code>content</code> 方法，并把博文实例（也就是 <code>self</code>）作为参数传进去。然后，返回在 <code>state</code> 值上调用 <code>content</code> 方法所得的结果。</p>
+<p>我们在 <code>Option</code> 上调用 <code>as_ref</code> 方法，是因为我们想要 <code>Option</code> 内部值的引用，而不是这个值的所有权。因为 <code>state</code> 的类型是 <code>Option&lt;Box&lt;dyn State&gt;&gt;</code>，调用 <code>as_ref</code> 会返回 <code>Option&lt;&amp;Box&lt;dyn State&gt;&gt;</code>。如果不调用 <code>as_ref</code>，就会报错，因为我们无法把 <code>state</code> 从函数参数借用的 <code>&amp;self</code> 中移出去。</p>
+<p>接着我们调用 <code>unwrap</code> 方法。我们知道它永远不会 panic，因为我们知道 <code>Post</code> 上的这些方法在结束时总会确保 <code>state</code> 里有一个 <code>Some</code> 值。这正是我们在第 9 章<a href="ch09-03-%E4%BD%BF%E7%94%A8%20panic%20%E8%BF%98%E6%98%AF%E4%B8%8D%E7%94%A8%20panic.html#cases-in-which-you-have-more-information-than-the-compiler">“当你比编译器掌握更多信息时”</a><!-- ignore -->一节中谈过的情况之一：我们知道 <code>None</code> 值绝不可能出现，尽管编译器无法理解这一点。</p>
+<p>此时，当我们对 <code>&amp;Box&lt;dyn State&gt;</code> 调用 <code>content</code> 时，解引用强制转换会作用于 <code>&amp;</code> 和 <code>Box</code>，这样 <code>content</code> 方法最终会在实现了 <code>State</code> trait 的类型上被调用。这意味着我们需要把 <code>content</code> 加到 <code>State</code> trait 的定义中，并在这里放置根据当前状态返回什么内容的逻辑，如示例 18-18 所示。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">state</span>: <span class="nb">Option</span><span class="o">&lt;</span><span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;&gt;</span><span class="p">,</span><span class="w"></span>
+<span class="w">    </span><span class="n">content</span>: <span class="nb">String</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">new</span><span class="p">()</span><span class="w"> </span>-&gt; <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">state</span>: <span class="nb">Some</span><span class="p">(</span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">Draft</span><span class="w"> </span><span class="p">{})),</span><span class="w"></span>
+<span class="w">            </span><span class="n">content</span>: <span class="nb">String</span>::<span class="n">new</span><span class="p">(),</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">add_text</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">text</span>: <span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">content</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="n">text</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">content</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kp">&amp;</span><span class="kt">str</span> <span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="p">.</span><span class="n">as_ref</span><span class="p">().</span><span class="n">unwrap</span><span class="p">().</span><span class="n">content</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="p">.</span><span class="n">take</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">request_review</span><span class="p">())</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="p">.</span><span class="n">take</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="bp">self</span><span class="p">.</span><span class="n">state</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">approve</span><span class="p">())</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">trait</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="c1">// --snip--</span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="p">;</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="p">;</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">fn</span> <span class="nf">content</span><span class="o">&lt;</span><span class="na">&#39;a</span><span class="o">&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">post</span>: <span class="kp">&amp;</span><span class="na">&#39;a</span><span class="w"> </span><span class="n">Post</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kp">&amp;</span><span class="na">&#39;a</span><span class="w"> </span><span class="kt">str</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="s">&quot;&quot;</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="c1">// --snip--</span>
+
+<span class="k">struct</span> <span class="nc">Draft</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Draft</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">PendingReview</span><span class="w"> </span><span class="p">{})</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">PendingReview</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">PendingReview</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="nb">Box</span>::<span class="n">new</span><span class="p">(</span><span class="n">Published</span><span class="w"> </span><span class="p">{})</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">struct</span> <span class="nc">Published</span><span class="w"> </span><span class="p">{}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">State</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Published</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="c1">// --snip--</span>
+<span class="w">    </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="bp">self</span>: <span class="nb">Box</span><span class="o">&lt;</span><span class="n">Self</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nb">Box</span><span class="o">&lt;</span><span class="n">dyn</span><span class="w"> </span><span class="n">State</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">fn</span> <span class="nf">content</span><span class="o">&lt;</span><span class="na">&#39;a</span><span class="o">&gt;</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">post</span>: <span class="kp">&amp;</span><span class="na">&#39;a</span><span class="w"> </span><span class="n">Post</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kp">&amp;</span><span class="na">&#39;a</span><span class="w"> </span><span class="kt">str</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="o">&amp;</span><span class="n">post</span><span class="p">.</span><span class="n">content</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-18：为 <code>State</code> trait 添加 <code>content</code> 方法</span></p>
+<p>我们为 <code>content</code> 方法添加了一个返回空字符串切片的默认实现。这意味着我们不必在 <code>Draft</code> 和 <code>PendingReview</code> 结构体上实现 <code>content</code>。<code>Published</code> 结构体会覆盖 <code>content</code> 方法，返回 <code>post.content</code> 中的值。这虽然方便，但让 <code>State</code> 上的 <code>content</code> 方法决定 <code>Post</code> 的内容，模糊了 <code>State</code> 的职责与 <code>Post</code> 的职责之间的界线。</p>
+<p>注意，这个方法需要生命周期标注，正如我们在第 10 章讨论过的。我们接收一个 <code>post</code> 的引用作为参数，并返回对 <code>post</code> 某一部分的引用，所以返回的引用的生命周期与 <code>post</code> 参数的生命周期相关联。</p>
+<p>到这里就完成了——示例 18-11 的全部代码现在都能工作了！我们按照博文工作流程的规则实现了状态模式。与这些规则相关的逻辑放在各个状态对象里，而不是散落在 <code>Post</code> 的各个地方。</p>
+<blockquote>
+<h3 id="为什么不使用枚举"><a id="why-not-an-enum"></a>为什么不使用枚举？</h3>
+<p>你可能一直想知道，为什么我们不使用一个枚举，把博文可能处于的不同状态作为它的变体。这当然也是一种可行的方案；不妨试一试，比较最终的结果，看看你更喜欢哪一种！使用枚举的一个缺点是，每一处检查枚举值的地方都需要一个 <code>match</code> 表达式或类似的东西来处理所有可能的变体。这可能比这个 trait 对象的方案更啰嗦。</p>
+</blockquote>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="trade-offs-of-the-state-pattern"></a></p>
+<h4 id="评估状态模式"><a id="evaluating-the-state-pattern"></a>评估状态模式</h4>
+<p>我们已经展示了，Rust 能够实现这种面向对象的状态模式，把一篇博文在每种状态下应有的不同行为封装起来。<code>Post</code> 上的方法对这些行为一无所知。由于我们组织代码的方式，要了解一篇已发布的博文能有怎样不同的行为，只需查看一个地方：<code>Published</code> 结构体上对 <code>State</code> trait 的实现。</p>
+<p>如果我们要写一个不用状态模式的替代实现，可能就会在 <code>Post</code> 的方法里，甚至在 <code>main</code> 代码里使用 <code>match</code> 表达式来检查博文的状态，并在这些地方改变行为。这意味着我们得查看好几个地方，才能理解一篇博文处于已发布状态的全部含义。</p>
+<p>用了状态模式，<code>Post</code> 的方法以及我们使用 <code>Post</code> 的地方都不需要 <code>match</code> 表达式；而要添加一个新状态，我们只需在一个地方新增一个结构体，并为这一个结构体实现 trait 方法。</p>
+<p>使用状态模式的实现很容易扩展，可以添加更多功能。为了体会维护使用状态模式的代码有多简单，不妨试试下面几个建议：</p>
+<ul>
+<li>添加一个 <code>reject</code> 方法，把博文的状态从 <code>PendingReview</code> 改回 <code>Draft</code>。</li>
+<li>要求调用两次 <code>approve</code>，才能把状态改成 <code>Published</code>。</li>
+<li>只允许使用者在一篇博文处于 <code>Draft</code> 状态时添加文本内容。提示：让状态对象负责内容可能发生什么变化，但不负责修改 <code>Post</code>。</li>
+</ul>
+<p>状态模式的一个缺点是，由于各个状态自己实现状态之间的转换，有些状态会彼此耦合。如果我们在 <code>PendingReview</code> 和 <code>Published</code> 之间再加一个状态，比如 <code>Scheduled</code>，就得修改 <code>PendingReview</code> 里的代码，让它改为转换到 <code>Scheduled</code>。如果新增一个状态时不需要改动 <code>PendingReview</code>，那活儿会少一些，但那意味着要换一种设计模式。</p>
+<p>另一个缺点是我们重复了一些逻辑。为了消除其中一部分重复，我们可能会试着给 <code>State</code> trait 的 <code>request_review</code> 和 <code>approve</code> 方法提供返回 <code>self</code> 的默认实现。然而这行不通：当把 <code>State</code> 当作 trait 对象使用时，trait 并不知道具体的 <code>self</code> 究竟是什么，所以返回类型在编译时是未知的。（这就是前面提到的 dyn 兼容性规则之一。）</p>
+<p>其他重复的地方还包括 <code>Post</code> 上 <code>request_review</code> 和 <code>approve</code> 方法那相似的实现。两个方法都对 <code>Post</code> 的 <code>state</code> 字段使用 <code>Option::take</code>，如果 <code>state</code> 是 <code>Some</code>，就把调用委托给里面包装的值对同一方法的实现，并把 <code>state</code> 字段的新值设为结果。如果 <code>Post</code> 上有很多方法都遵循这个模式，我们可能会考虑定义一个宏来消除重复（参见第 20 章的<a href="ch20-05-%E5%AE%8F.html#macros">“宏”</a><!-- ignore -->一节）。</p>
+<p>完全按照面向对象语言中定义的方式来实现状态模式，并没有像我们本可以做到的那样充分利用 Rust 的优势。我们来看看可以对 <code>blog</code> crate 做哪些改动，让无效的状态和状态转换在编译时就成为错误。</p>
+<h3 id="将状态和行为编码为类型"><a id="encoding-states-and-behavior-as-types"></a>将状态和行为编码为类型</h3>
+<p>我们会展示如何重新思考状态模式，以获得另一组取舍。我们不再把状态和转换完全封装起来、让外部代码对其一无所知，而是把各种状态编码成不同的类型。这样一来，如果有人试图在只允许使用已发布博文的地方使用草稿博文，Rust 的类型检查系统就会发出编译错误来阻止这种做法。</p>
+<p>我们先来看示例 18-11 中 <code>main</code> 的第一部分：</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">blog</span>::<span class="n">Post</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">post</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Post</span>::<span class="n">new</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">post</span><span class="p">.</span><span class="n">add_text</span><span class="p">(</span><span class="s">&quot;I ate a salad for lunch today&quot;</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="n">assert_eq</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">post</span><span class="p">.</span><span class="n">content</span><span class="p">());</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">post</span><span class="p">.</span><span class="n">request_review</span><span class="p">();</span><span class="w"></span>
+<span class="w">    </span><span class="n">assert_eq</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">post</span><span class="p">.</span><span class="n">content</span><span class="p">());</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">post</span><span class="p">.</span><span class="n">approve</span><span class="p">();</span><span class="w"></span>
+<span class="w">    </span><span class="n">assert_eq</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;I ate a salad for lunch today&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">post</span><span class="p">.</span><span class="n">content</span><span class="p">());</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p>我们仍然允许通过 <code>Post::new</code> 创建处于草稿状态的新博文，也仍然允许向博文内容中添加文本。但我们不再让草稿状态的博文拥有一个返回空字符串的 <code>content</code> 方法，而是让草稿状态的博文根本没有 <code>content</code> 方法。这样一来，如果我们试图获取草稿博文的内容，就会得到编译错误，告诉我们这个方法不存在。结果就是，我们不可能在生产环境中意外显示草稿博文的内容，因为那样的代码根本编译不过。示例 18-19 展示了 <code>Post</code> 结构体和 <code>DraftPost</code> 结构体的定义，以及它们各自的方法。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">content</span>: <span class="nb">String</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">DraftPost</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">content</span>: <span class="nb">String</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">new</span><span class="p">()</span><span class="w"> </span>-&gt; <span class="nc">DraftPost</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">DraftPost</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">content</span>: <span class="nb">String</span>::<span class="n">new</span><span class="p">(),</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">content</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kp">&amp;</span><span class="kt">str</span> <span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="o">&amp;</span><span class="bp">self</span><span class="p">.</span><span class="n">content</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">DraftPost</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">add_text</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">text</span>: <span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">content</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="n">text</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-19：有 <code>content</code> 方法的 <code>Post</code> 和没有 <code>content</code> 方法的 <code>DraftPost</code></span></p>
+<p><code>Post</code> 和 <code>DraftPost</code> 两个结构体都有一个私有的 <code>content</code> 字段，用来存放博文的文本。这两个结构体不再有 <code>state</code> 字段，因为我们把状态的编码转移到了结构体的类型上。<code>Post</code> 结构体代表一篇已发布的博文，它有一个返回 <code>content</code> 的 <code>content</code> 方法。</p>
+<p>我们仍然有 <code>Post::new</code> 函数，但它返回的不再是 <code>Post</code> 的实例，而是 <code>DraftPost</code> 的实例。由于 <code>content</code> 是私有的，并且没有任何函数会返回 <code>Post</code>，所以目前还无法创建 <code>Post</code> 的实例。</p>
+<p><code>DraftPost</code> 结构体有一个 <code>add_text</code> 方法，所以我们可以像以前一样向 <code>content</code> 添加文本，但要注意 <code>DraftPost</code> 并没有定义 <code>content</code> 方法！现在，程序保证了所有博文一开始都是草稿状态，而草稿博文的内容无法用于显示。任何想绕过这些限制的尝试都会导致编译错误。</p>
+<!-- 旧标题，不要移除，否则链接可能失效 -->
+
+<p><a id="implementing-transitions-as-transformations-into-different-types"></a></p>
+<p>那么，怎样才能得到一篇已发布的博文呢？我们希望强制执行的规则是：草稿状态的博文必须先经过审核并通过，才能被发布。处于等待审核状态的博文仍然不应该显示任何内容。为了实现这些限制，我们再添加一个结构体 <code>PendingReviewPost</code>，在 <code>DraftPost</code> 上定义 <code>request_review</code> 方法返回 <code>PendingReviewPost</code>，并在 <code>PendingReviewPost</code> 上定义 <code>approve</code> 方法返回 <code>Post</code>，如示例 18-20 所示。</p>
+<p><span class="filename">文件名: src/lib.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">content</span>: <span class="nb">String</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">DraftPost</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">content</span>: <span class="nb">String</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">new</span><span class="p">()</span><span class="w"> </span>-&gt; <span class="nc">DraftPost</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">DraftPost</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">content</span>: <span class="nb">String</span>::<span class="n">new</span><span class="p">(),</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">content</span><span class="p">(</span><span class="o">&amp;</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kp">&amp;</span><span class="kt">str</span> <span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="o">&amp;</span><span class="bp">self</span><span class="p">.</span><span class="n">content</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">DraftPost</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="c1">// --snip--</span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">add_text</span><span class="p">(</span><span class="o">&amp;</span><span class="k">mut</span><span class="w"> </span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">text</span>: <span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="bp">self</span><span class="p">.</span><span class="n">content</span><span class="p">.</span><span class="n">push_str</span><span class="p">(</span><span class="n">text</span><span class="p">);</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">request_review</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nc">PendingReviewPost</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">PendingReviewPost</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">content</span>: <span class="nc">self</span><span class="p">.</span><span class="n">content</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">pub</span><span class="w"> </span><span class="k">struct</span> <span class="nc">PendingReviewPost</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="n">content</span>: <span class="nb">String</span><span class="p">,</span><span class="w"></span>
+<span class="p">}</span><span class="w"></span>
+
+<span class="k">impl</span><span class="w"> </span><span class="n">PendingReviewPost</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="k">pub</span><span class="w"> </span><span class="k">fn</span> <span class="nf">approve</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nc">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">        </span><span class="n">Post</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">            </span><span class="n">content</span>: <span class="nc">self</span><span class="p">.</span><span class="n">content</span><span class="p">,</span><span class="w"></span>
+<span class="w">        </span><span class="p">}</span><span class="w"></span>
+<span class="w">    </span><span class="p">}</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-20：调用 <code>DraftPost</code> 上的 <code>request_review</code> 得到的 <code>PendingReviewPost</code>，以及把 <code>PendingReviewPost</code> 变成已发布 <code>Post</code> 的 <code>approve</code> 方法</span></p>
+<p><code>request_review</code> 和 <code>approve</code> 方法取得 <code>self</code> 的所有权，从而消费 <code>DraftPost</code> 和 <code>PendingReviewPost</code> 实例，并分别把它们转变成 <code>PendingReviewPost</code> 和已发布的 <code>Post</code>。这样一来，我们对 <code>DraftPost</code> 调用过 <code>request_review</code> 之后，就不会再留下什么 <code>DraftPost</code> 实例了，反过来也一样。<code>PendingReviewPost</code> 结构体上没有定义 <code>content</code> 方法，所以试图读取它的内容会导致编译错误，与 <code>DraftPost</code> 相同。因为要得到一个定义了 <code>content</code> 方法的已发布 <code>Post</code> 实例，唯一的途径就是在 <code>PendingReviewPost</code> 上调用 <code>approve</code> 方法；而要得到一个 <code>PendingReviewPost</code>，唯一的途径就是在 <code>DraftPost</code> 上调用 <code>request_review</code> 方法，所以现在我们已经把博文的工作流程编码进了类型系统。</p>
+<p>不过，我们也必须对 <code>main</code> 做一些小改动。<code>request_review</code> 和 <code>approve</code> 方法返回的是新实例，而不是修改调用它们的结构体，所以我们需要加上更多的 <code>let post =</code> 遮蔽赋值来保存返回的实例。我们也不能再断言草稿和等待审核状态的博文内容为空字符串了，而且也没有必要再这样做：任何试图使用这些状态的博文内容的代码都无法通过编译。更新后的 <code>main</code> 代码如示例 18-21 所示。</p>
+<p><span class="filename">文件名: src/main.rs</span></p>
+<div class="codehilite"><pre><span></span><span class="k">use</span><span class="w"> </span><span class="n">blog</span>::<span class="n">Post</span><span class="p">;</span><span class="w"></span>
+
+<span class="k">fn</span> <span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"></span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">post</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Post</span>::<span class="n">new</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">post</span><span class="p">.</span><span class="n">add_text</span><span class="p">(</span><span class="s">&quot;I ate a salad for lunch today&quot;</span><span class="p">);</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">post</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">post</span><span class="p">.</span><span class="n">request_review</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">post</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">post</span><span class="p">.</span><span class="n">approve</span><span class="p">();</span><span class="w"></span>
+
+<span class="w">    </span><span class="n">assert_eq</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;I ate a salad for lunch today&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">post</span><span class="p">.</span><span class="n">content</span><span class="p">());</span><span class="w"></span>
+<span class="p">}</span>
+</pre></div>
+
+
+<p><span class="caption">示例 18-21：修改 <code>main</code>，改用博文工作流程的新实现</span></p>
+<p>为了重新给 <code>post</code> 赋值而对 <code>main</code> 所做的这些改动，意味着这个实现不再完全遵循面向对象的状态模式了：状态之间的转换不再完全封装在 <code>Post</code> 的实现内部。不过，我们换来的是：有了类型系统和编译时进行的类型检查，无效的状态现在根本不可能出现！这就保证了某些错误，比如显示一篇未发布博文的内容，在生产环境出现之前就会被发现。</p>
+<p>不妨在示例 18-21 之后的 <code>blog</code> crate 上试试本节开头提出的那几个任务，看看你对这个版本的代码设计有什么想法。注意，其中有些任务在这个设计里可能已经完成了。</p>
+<p>我们看到了，尽管 Rust 能够实现面向对象的设计模式，但 Rust 中也有其他模式可用，比如把状态编码进类型系统。这些模式各有不同的取舍。你可能非常熟悉面向对象模式，但重新思考问题、利用 Rust 的特性也能带来好处，比如在编译时避免某些错误。由于所有权这样一些面向对象语言没有的特性，面向对象模式在 Rust 中并不总是最好的方案。</p>
+<h2 id="总结"><a id="summary"></a>总结</h2>
+<p>无论读完本章之后你认为 Rust 是不是面向对象的语言，现在你都知道了：可以用 trait 对象在 Rust 中获得某些面向对象的特性。动态分发可以为你的代码带来一些灵活性，代价是一点运行时性能。你可以利用这种灵活性来实现面向对象的模式，这有助于代码的维护。Rust 也有面向对象语言所没有的一些特性，比如所有权。面向对象模式并不总是发挥 Rust 优势的最佳方式，但它确实是一个可行的选项。</p>
+<p>接下来，我们会看看模式，这是 Rust 中另一个能带来很多灵活性的特性。我们在全书中已经简要地见过它们，但还没有见识它们的全部能力。出发吧！</p>
+<div class="nav"><a href="ch18-02-trait%20%E5%AF%B9%E8%B1%A1.html">← ch18-02-trait 对象</a><span></span><a href="ch19-00-%E6%A8%A1%E5%BC%8F%E4%B8%8E%E5%8C%B9%E9%85%8D.html">模式与匹配 →</a></div>
+</div>
+<script>
+(function(){
+  var k='rustbook-theme', d=document.documentElement, b=document.getElementById('theme');
+  var t=localStorage.getItem(k);
+  if(!t){ t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  if(t==='dark'){ d.classList.add('dark'); }
+  function paint(){ b.textContent = d.classList.contains('dark') ? '☀️ 日间' : '🌙 夜间'; }
+  paint();
+  b.addEventListener('click', function(){
+    var dark = d.classList.toggle('dark');
+    localStorage.setItem(k, dark ? 'dark' : 'light');
+    paint();
+  });
+})();
+</script>
+</body></html>
