@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="使用线程同时运行代码"><a id="using-threads-to-run-code-simultaneously"></a>使用线程同时运行代码</h2>
 <p>在大多数现代操作系统中，已执行程序的代码运行在一个<strong>进程</strong>（<em>process</em>）中，操作系统会同时管理多个进程。在一个程序内部，也可以有多个独立运行的部分。运行这些独立部分的功能叫作<strong>线程</strong>（<em>threads</em>）。例如，一个 web 服务器可以有多个线程，从而同时响应多个请求。</p>
 <p>把程序中的计算拆分到多个线程中同时执行多个任务，可以提高性能，但也会增加复杂性。由于线程可以同时运行，不同线程上代码片段的执行顺序并没有内在的保证。这可能导致一些问题，例如：</p>
@@ -471,4 +472,5 @@ hi number 4 from the main thread!
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

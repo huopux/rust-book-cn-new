@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="处理环境变量"><a id="working-with-environment-variables"></a>处理环境变量</h2>
 <p>我们会给 <code>minigrep</code> 二进制程序增加一个额外功能来改进它：一个大小写不敏感搜索的选项，用户可以借助环境变量打开它。我们当然可以把这个功能做成命令行选项，要求用户每次想用的时候都输入一遍；不过把它做成环境变量之后，用户只要设置一次，之后在这个终端会话里的所有搜索都是大小写不敏感的。</p>
 <!-- 旧标题，不要移除，否则链接可能失效 -->
@@ -590,4 +591,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

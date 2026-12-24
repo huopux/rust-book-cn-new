@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="使用自定义命令扩展-cargo"><a id="extending-cargo-with-custom-commands"></a>使用自定义命令扩展 Cargo</h2>
 <p>Cargo 的设计让你不必修改 Cargo 本身，就能用新的子命令扩展它。如果你的 <code>$PATH</code> 中有一个名为 <code>cargo-something</code> 的二进制文件，就可以通过运行 <code>cargo something</code> 来把它当作 Cargo 的子命令运行。像这样的自定义命令，在运行 <code>cargo --list</code> 时也会列出来。能用 <code>cargo install</code> 安装扩展，然后像内置的 Cargo 工具那样运行它们，正是 Cargo 设计上非常方便的一点！</p>
 <h2 id="总结"><a id="summary"></a>总结</h2>
@@ -216,4 +217,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

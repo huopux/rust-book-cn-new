@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="控制流"><a id="control-flow"></a>控制流</h2>
 <p>根据条件是否为真来决定是否执行某些代码，或根据条件是否为真来重复运行一段代码，是大部分编程语言的基本组成部分。Rust 代码中最常见的用来控制执行流的结构是 <code>if</code> 表达式和循环。</p>
 <h3 id="if-表达式"><a id="if-expressions"></a><code>if</code> 表达式</h3>
@@ -561,4 +562,5 @@ CTRL-C
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

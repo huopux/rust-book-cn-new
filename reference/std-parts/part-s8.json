@@ -1,0 +1,1039 @@
+[
+  {
+    "id": "thread-spawn",
+    "name": "spawn",
+    "fullName": "std::thread::spawn",
+    "kind": "函数",
+    "group": "方法与函数",
+    "owner": "std::thread",
+    "signature": "pub fn spawn<F, T>(f: F) -> JoinHandle<T> where F: FnOnce() -> T + Send + 'static, T: Send + 'static",
+    "summary": "创建一个新的操作系统线程，并把闭包 f 交给它在后台运行；返回的 JoinHandle 可以用来等待线程结束、取得返回值。想让主线程和新线程同时干活时用它。",
+    "example": "use std::thread;\n\nfn main() {\n    let handle = thread::spawn(|| 21 * 2);\n    let answer = handle.join().unwrap();\n    assert_eq!(answer, 42);\n}",
+    "note": "闭包必须满足 Send + 'static：新线程可能比主线程活得更久，所以不能在闭包里借用主线程的局部变量。要用主线程的数据，就在闭包前加 move 把所有权移进去；返回的 JoinHandle<T> 调 join() 才会等线程跑完并拿到结果。",
+    "keywords": [
+      "线程",
+      "创建线程",
+      "spawn",
+      "thread::spawn",
+      "并发",
+      "JoinHandle",
+      "多线程"
+    ],
+    "docs": "https://doc.rust-lang.org/std/thread/fn.spawn.html",
+    "usedIn": [
+      {
+        "label": "13.1 闭包",
+        "href": "ch13-01-闭包.html"
+      },
+      {
+        "label": "16.1 使用线程同时运行代码",
+        "href": "ch16-01-使用线程同时运行代码.html"
+      },
+      {
+        "label": "16.2 使用消息传递在线程间传送数据",
+        "href": "ch16-02-使用消息传递在线程间传送数据.html"
+      },
+      {
+        "label": "16.3 共享状态并发",
+        "href": "ch16-03-共享状态并发.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "join-handle",
+      "join-handle-join",
+      "thread-sleep",
+      "send-trait"
+    ]
+  },
+  {
+    "id": "thread-sleep",
+    "name": "sleep",
+    "fullName": "std::thread::sleep",
+    "kind": "函数",
+    "group": "方法与函数",
+    "owner": "std::thread",
+    "signature": "pub fn sleep(dur: Duration)",
+    "summary": "让当前线程暂停执行一段时间，dur 是 std::time::Duration。它只让这一个线程睡会儿，不是停掉整个程序；常用来模拟耗时操作或者等别的线程先跑。",
+    "example": "use std::thread;\nuse std::time::{Duration, Instant};\n\nfn main() {\n    let start = Instant::now();\n    thread::sleep(Duration::from_millis(1));\n    assert!(start.elapsed() >= Duration::from_millis(1));\n}",
+    "note": "sleep 收的是 Duration，不是秒数；一分一秒都要自己写清楚，比如 Duration::from_millis(1)。线程实际可能会比要求的时间睡得更久（操作系统调度），但不会更短；当前线程睡着时，其他线程仍能继续运行。",
+    "keywords": [
+      "休眠",
+      "暂停",
+      "延时",
+      "sleep",
+      "thread::sleep",
+      "Duration",
+      "让出时间片"
+    ],
+    "docs": "https://doc.rust-lang.org/std/thread/fn.sleep.html",
+    "usedIn": [
+      {
+        "label": "16.1 使用线程同时运行代码",
+        "href": "ch16-01-使用线程同时运行代码.html"
+      },
+      {
+        "label": "16.2 使用消息传递在线程间传送数据",
+        "href": "ch16-02-使用消息传递在线程间传送数据.html"
+      },
+      {
+        "label": "17.3 使用 Future 的更多方式",
+        "href": "ch17-03-使用 Future 的更多方式.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "duration",
+      "duration-from-millis",
+      "duration-from-secs",
+      "thread-spawn",
+      "join-handle"
+    ]
+  },
+  {
+    "id": "join-handle-join",
+    "name": "join",
+    "fullName": "JoinHandle::join",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "JoinHandle",
+    "signature": "pub fn join(self) -> Result<T>",
+    "summary": "等待这个 JoinHandle 对应的线程结束，并返回它运行的结果。返回的 Result 里装着闭包的返回值；如果线程 panic 了，得到的就是 Err。",
+    "example": "use std::thread;\n\nfn main() {\n    let handle = thread::spawn(|| String::from(\"done\"));\n    let result = handle.join().unwrap();\n    assert_eq!(result, \"done\");\n}",
+    "note": "这里写的 Result<T> 是 std::thread::Result<T> 的简写，等价于 Result<T, Box<dyn Any + Send>>；子线程 panic 时 join 返回 Err，直接 unwrap 会让主线程也跟着 panic。join 会拿走 JoinHandle 的所有权，所以同一个句柄只能 join 一次。",
+    "keywords": [
+      "等待线程",
+      "join",
+      "JoinHandle",
+      "线程返回值",
+      "同步",
+      "thread"
+    ],
+    "docs": "https://doc.rust-lang.org/std/thread/struct.JoinHandle.html#method.join",
+    "usedIn": [
+      {
+        "label": "13.1 闭包",
+        "href": "ch13-01-闭包.html"
+      },
+      {
+        "label": "16.1 使用线程同时运行代码",
+        "href": "ch16-01-使用线程同时运行代码.html"
+      },
+      {
+        "label": "16.3 共享状态并发",
+        "href": "ch16-03-共享状态并发.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "join-handle",
+      "thread-spawn",
+      "result-unwrap",
+      "thread-sleep"
+    ]
+  },
+  {
+    "id": "duration-from-secs",
+    "name": "from_secs",
+    "fullName": "Duration::from_secs",
+    "kind": "关联函数",
+    "group": "方法与函数",
+    "owner": "Duration",
+    "signature": "pub const fn from_secs(secs: u64) -> Duration",
+    "summary": "用整数秒数创建一个 Duration，表示一段时间。常和 thread::sleep、超时设置以及 elapsed 比较一起用。",
+    "example": "use std::time::Duration;\n\nfn main() {\n    let d = Duration::from_secs(90);\n    assert_eq!(d.as_secs(), 90);\n    assert_eq!(d.as_millis(), 90_000);\n    assert_eq!(d, Duration::new(90, 0));\n}",
+    "note": "参数是 u64，不能传负数；带小数的秒可以用 Duration::from_millis(1500) 或 Duration::from_secs_f64(1.5)。Duration 只描述“过了多久”，不是“某个时刻”，记录时刻用的是 Instant 或 SystemTime。",
+    "keywords": [
+      "时长",
+      "秒",
+      "Duration",
+      "from_secs",
+      "时间段",
+      "std::time"
+    ],
+    "docs": "https://doc.rust-lang.org/std/time/struct.Duration.html#method.from_secs",
+    "usedIn": [
+      {
+        "label": "16.2 使用消息传递在线程间传送数据",
+        "href": "ch16-02-使用消息传递在线程间传送数据.html"
+      },
+      {
+        "label": "17.3 使用 Future 的更多方式",
+        "href": "ch17-03-使用 Future 的更多方式.html"
+      },
+      {
+        "label": "17.5 深入看看 async 相关的 trait",
+        "href": "ch17-05-async trait.html"
+      },
+      {
+        "label": "17.6 汇总起来：future、任务与线程",
+        "href": "ch17-06-Future、任务和线程.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "duration",
+      "duration-from-millis",
+      "duration-as-secs",
+      "thread-sleep"
+    ]
+  },
+  {
+    "id": "duration-from-millis",
+    "name": "from_millis",
+    "fullName": "Duration::from_millis",
+    "kind": "关联函数",
+    "group": "方法与函数",
+    "owner": "Duration",
+    "signature": "pub const fn from_millis(millis: u64) -> Duration",
+    "summary": "用毫秒数创建一个 Duration。想表达很短的一段时间，比如 1 毫秒的暂停或者几百毫秒的超时，用它比换算成一长串纳秒清楚多了。",
+    "example": "use std::time::Duration;\n\nfn main() {\n    let d = Duration::from_millis(1500);\n    assert_eq!(d.as_millis(), 1500);\n    assert_eq!(d.as_secs(), 1);\n    assert_eq!(d, Duration::new(1, 500_000_000));\n}",
+    "note": "1 秒等于 1000 毫秒，from_millis(1500) 就是 1.5 秒。as_secs() 只取整秒部分，所以对 1500 毫秒它返回 1，别拿它判断不足一秒的时长；要总毫秒数就用 as_millis()。",
+    "keywords": [
+      "毫秒",
+      "时长",
+      "Duration",
+      "from_millis",
+      "毫秒数",
+      "std::time"
+    ],
+    "docs": "https://doc.rust-lang.org/std/time/struct.Duration.html#method.from_millis",
+    "usedIn": [
+      {
+        "label": "16.1 使用线程同时运行代码",
+        "href": "ch16-01-使用线程同时运行代码.html"
+      },
+      {
+        "label": "17.2 用 async 处理并发",
+        "href": "ch17-02-使用 async 处理并发.html"
+      },
+      {
+        "label": "17.3 使用 Future 的更多方式",
+        "href": "ch17-03-使用 Future 的更多方式.html"
+      }
+    ],
+    "related": [
+      "duration",
+      "duration-from-secs",
+      "duration-as-secs",
+      "thread-sleep"
+    ]
+  },
+  {
+    "id": "duration-as-secs",
+    "name": "as_secs",
+    "fullName": "Duration::as_secs",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Duration",
+    "signature": "pub const fn as_secs(&self) -> u64",
+    "summary": "把 Duration 换算成整数秒数返回，不足一秒的部分直接舍掉。适合打印“已经过去几秒”这类只需要整秒的场合。",
+    "example": "use std::time::Duration;\n\nfn main() {\n    let d = Duration::from_millis(2500);\n    assert_eq!(d.as_secs(), 2);\n    assert_eq!(Duration::from_secs(90).as_secs(), 90);\n    assert_eq!(Duration::from_millis(999).as_secs(), 0);\n}",
+    "note": "as_secs 只返回整数秒，2.5 秒会变成 2，不会四舍五入；想要带小数的秒可以用 as_secs_f64，想要总毫秒数用 as_millis。它换算的是时长，不是时间戳。",
+    "keywords": [
+      "转换",
+      "整秒",
+      "Duration",
+      "as_secs",
+      "秒数",
+      "std::time"
+    ],
+    "docs": "https://doc.rust-lang.org/std/time/struct.Duration.html#method.as_secs",
+    "usedIn": [
+      {
+        "label": "17.3 使用 Future 的更多方式",
+        "href": "ch17-03-使用 Future 的更多方式.html"
+      }
+    ],
+    "related": [
+      "duration",
+      "duration-from-secs",
+      "duration-from-millis"
+    ]
+  },
+  {
+    "id": "mpsc-channel",
+    "name": "channel",
+    "fullName": "std::sync::mpsc::channel",
+    "kind": "函数",
+    "group": "方法与函数",
+    "owner": "std::sync::mpsc",
+    "signature": "pub fn channel<T>() -> (Sender<T>, Receiver<T>)",
+    "summary": "创建一个进程内的消息通道，返回发送端和接收端。多个线程可以通过发送端发值，由唯一的接收端按顺序取出，这就是“多个生产者、单个消费者”的 mpsc 模型。",
+    "example": "use std::sync::mpsc;\nuse std::thread;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    let handle = thread::spawn(move || {\n        tx.send(\"hello from thread\").unwrap();\n    });\n    let msg = rx.recv().unwrap();\n    assert_eq!(msg, \"hello from thread\");\n    handle.join().unwrap();\n}",
+    "note": "channel 返回一个元组 (Sender<T>, Receiver<T>)，通常用 let (tx, rx) = ... 接住。mpsc 是 multiple producer, single consumer 的缩写：发送端可以克隆成多个给不同线程，接收端只能有一个；发送端全部被丢弃后，recv 会返回 Err。channel() 创建的是无界通道，send 不会因为“缓冲满了”而阻塞，需要容量限制可以改用 sync_channel。",
+    "keywords": [
+      "通道",
+      "消息传递",
+      "mpsc",
+      "channel",
+      "发送端",
+      "接收端",
+      "线程通信"
+    ],
+    "docs": "https://doc.rust-lang.org/std/sync/mpsc/fn.channel.html",
+    "usedIn": [
+      {
+        "label": "16.2 使用消息传递在线程间传送数据",
+        "href": "ch16-02-使用消息传递在线程间传送数据.html"
+      },
+      {
+        "label": "19.1 所有使用模式的位置",
+        "href": "ch19-01-所有使用模式的位置.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "mpsc-sender",
+      "mpsc-receiver",
+      "sender-send",
+      "receiver-recv",
+      "thread-spawn"
+    ]
+  },
+  {
+    "id": "sender-send",
+    "name": "send",
+    "fullName": "Sender::send",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Sender",
+    "signature": "pub fn send(&self, t: T) -> Result<(), SendError<T>>",
+    "summary": "通过通道的发送端把一个值送出去。成功时返回 Ok(())；如果接收端已经全部被丢弃，就返回 Err(SendError)，错误里还带着没送出去的那个值。",
+    "example": "use std::sync::mpsc;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    tx.send(String::from(\"ping\")).unwrap();\n    assert_eq!(rx.recv().unwrap(), \"ping\");\n    drop(rx);\n    let err = tx.send(String::from(\"lost\")).unwrap_err();\n    assert_eq!(err.0, String::from(\"lost\"));\n}",
+    "note": "send 会把 t 的所有权交进通道，之后原变量不能再用。接收端全没了时 send 返回 Err，用 unwrap 会 panic；错误值的 .0 字段能拿回没送达的值。多个线程要发送时，把 Sender 克隆给每个线程。",
+    "keywords": [
+      "发送",
+      "通道",
+      "Sender",
+      "send",
+      "mpsc",
+      "SendError",
+      "消息传递"
+    ],
+    "docs": "https://doc.rust-lang.org/std/sync/mpsc/struct.Sender.html#method.send",
+    "usedIn": [
+      {
+        "label": "16.2 使用消息传递在线程间传送数据",
+        "href": "ch16-02-使用消息传递在线程间传送数据.html"
+      },
+      {
+        "label": "19.1 所有使用模式的位置",
+        "href": "ch19-01-所有使用模式的位置.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "mpsc-sender",
+      "mpsc-receiver",
+      "receiver-recv",
+      "mpsc-channel",
+      "result-unwrap"
+    ]
+  },
+  {
+    "id": "receiver-recv",
+    "name": "recv",
+    "fullName": "Receiver::recv",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Receiver",
+    "signature": "pub fn recv(&self) -> Result<T, RecvError>",
+    "summary": "从通道接收一个值；如果通道暂时为空，就阻塞当前线程一直等，直到有值到来或所有发送端都被丢弃。所有发送端都被丢弃并且没有剩余消息时，返回 Err(RecvError)。",
+    "example": "use std::sync::mpsc;\nuse std::thread;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    let handle = thread::spawn(move || {\n        tx.send(10).unwrap();\n    });\n    assert_eq!(rx.recv().unwrap(), 10);\n    handle.join().unwrap();\n    assert!(rx.recv().is_err());\n}",
+    "note": "recv 会阻塞，所以调用前要确保之后会有值到达，或者发送端终究会被丢弃，否则程序会一直等着。它返回 Result：收到值是 Ok(value)，所有发送端都没了且通道空了是 Err。只想看看现在有没有值、不想等，就用 try_recv。",
+    "keywords": [
+      "接收",
+      "通道",
+      "Receiver",
+      "recv",
+      "阻塞",
+      "mpsc",
+      "RecvError"
+    ],
+    "docs": "https://doc.rust-lang.org/std/sync/mpsc/struct.Receiver.html#method.recv",
+    "usedIn": [
+      {
+        "label": "16.2 使用消息传递在线程间传送数据",
+        "href": "ch16-02-使用消息传递在线程间传送数据.html"
+      },
+      {
+        "label": "19.1 所有使用模式的位置",
+        "href": "ch19-01-所有使用模式的位置.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "mpsc-receiver",
+      "mpsc-sender",
+      "sender-send",
+      "mpsc-channel",
+      "result-unwrap"
+    ]
+  },
+  {
+    "id": "rc-new",
+    "name": "new",
+    "fullName": "Rc::new",
+    "kind": "关联函数",
+    "group": "方法与函数",
+    "owner": "Rc",
+    "signature": "pub fn new(value: T) -> Rc<T>",
+    "summary": "把值放进一个 Rc 里，得到一个由引用计数管理的共享所有权指针。Rc 让同一线程里的多个地方共同拥有同一个值，克隆它很便宜，适合“好几处都要读同一份数据”的场景。",
+    "example": "use std::rc::Rc;\n\nfn main() {\n    let a = Rc::new(String::from(\"shared\"));\n    let b = Rc::clone(&a);\n    assert_eq!(a.as_str(), \"shared\");\n    assert_eq!(b.as_str(), \"shared\");\n    assert_eq!(Rc::strong_count(&a), 2);\n}",
+    "note": "Rc::new(值) 把值放到堆上，同时把强引用计数设为 1。Rc 只能用于单线程：它不是 Send，不能跨线程共享；要跨线程用 Arc。Rc 只提供共享的不可变访问，想改里面的值通常要配合 RefCell 或 Cell。",
+    "keywords": [
+      "引用计数",
+      "共享所有权",
+      "Rc",
+      "Rc::new",
+      "智能指针",
+      "单线程",
+      "堆"
+    ],
+    "docs": "https://doc.rust-lang.org/std/rc/struct.Rc.html#method.new",
+    "usedIn": [
+      {
+        "label": "15.4 Rc<T> 引用计数智能指针",
+        "href": "ch15-04-Rc 与引用计数.html"
+      },
+      {
+        "label": "15.5 RefCell<T> 和内部可变性模式",
+        "href": "ch15-05-RefCell 与内部可变性.html"
+      },
+      {
+        "label": "15.6 引用循环可能造成内存泄漏",
+        "href": "ch15-06-引用循环与内存泄漏.html"
+      },
+      {
+        "label": "16.3 共享状态并发",
+        "href": "ch16-03-共享状态并发.html"
+      }
+    ],
+    "related": [
+      "rc",
+      "rc-clone",
+      "rc-strong-count",
+      "arc-new",
+      "rc-downgrade"
+    ]
+  },
+  {
+    "id": "rc-clone",
+    "name": "clone",
+    "fullName": "Rc::clone",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Rc",
+    "signature": "fn clone(&self) -> Rc<T, A>",
+    "summary": "克隆的是一个 Rc 句柄，不是里面那份数据：只把强引用计数加 1，两个 Rc 指向同一份值。写 Rc::clone(&a) 而不是 a.clone()，是为了让读代码的人一眼看出这是便宜的引用计数克隆，不是深拷贝。",
+    "example": "use std::rc::Rc;\n\nfn main() {\n    let a = Rc::new(String::from(\"shared\"));\n    let b = Rc::clone(&a);\n    assert_eq!(Rc::strong_count(&a), 2);\n    assert_eq!(a.as_str(), b.as_str());\n    drop(b);\n    assert_eq!(Rc::strong_count(&a), 1);\n}",
+    "note": "Rc::clone(&a) 和 a.clone() 效果一样，都只增加引用计数；用 Rc::clone 是本书推荐的写法，用来和 Vec 等类型真正复制数据的深拷贝区分开。克隆不会把 T 再拷贝一份，所以即使 T 很大也很便宜。签名里的 A 是分配器参数，默认是 Global，平时写 Rc<T> 就够了。",
+    "keywords": [
+      "克隆",
+      "引用计数",
+      "浅拷贝",
+      "Rc::clone",
+      "Rc",
+      "clone",
+      "共享所有权"
+    ],
+    "docs": "https://doc.rust-lang.org/std/rc/struct.Rc.html#method.clone",
+    "usedIn": [
+      {
+        "label": "15.4 Rc<T> 引用计数智能指针",
+        "href": "ch15-04-Rc 与引用计数.html"
+      },
+      {
+        "label": "15.5 RefCell<T> 和内部可变性模式",
+        "href": "ch15-05-RefCell 与内部可变性.html"
+      },
+      {
+        "label": "15.6 引用循环可能造成内存泄漏",
+        "href": "ch15-06-引用循环与内存泄漏.html"
+      },
+      {
+        "label": "16.3 共享状态并发",
+        "href": "ch16-03-共享状态并发.html"
+      }
+    ],
+    "related": [
+      "rc",
+      "rc-new",
+      "rc-strong-count",
+      "rc-downgrade",
+      "arc-clone"
+    ]
+  },
+  {
+    "id": "rc-strong-count",
+    "name": "strong_count",
+    "fullName": "Rc::strong_count",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Rc",
+    "signature": "pub fn strong_count(this: &Rc<T>) -> usize",
+    "summary": "返回当前有多少个强引用 Rc 指向同一份数据。强引用计数降到 0 时数据就会被释放；想确认克隆或 drop 有没有改变所有权计数时，可以用它看看。",
+    "example": "use std::rc::Rc;\n\nfn main() {\n    let a = Rc::new(5);\n    assert_eq!(*a, 5);\n    assert_eq!(Rc::strong_count(&a), 1);\n    let b = Rc::clone(&a);\n    assert_eq!(Rc::strong_count(&a), 2);\n    drop(b);\n    assert_eq!(Rc::strong_count(&a), 1);\n}",
+    "note": "它数的是强引用 Rc 的个数，不包括 Weak。调用时要把引用传进去：Rc::strong_count(&a)；这个函数没有 self 参数，不能写成 a.strong_count()。",
+    "keywords": [
+      "引用计数",
+      "强引用",
+      "强引用计数",
+      "Rc::strong_count",
+      "strong_count",
+      "Rc",
+      "调试"
+    ],
+    "docs": "https://doc.rust-lang.org/std/rc/struct.Rc.html#method.strong_count",
+    "usedIn": [
+      {
+        "label": "15.4 Rc<T> 引用计数智能指针",
+        "href": "ch15-04-Rc 与引用计数.html"
+      },
+      {
+        "label": "15.6 引用循环可能造成内存泄漏",
+        "href": "ch15-06-引用循环与内存泄漏.html"
+      }
+    ],
+    "related": [
+      "rc",
+      "rc-clone",
+      "rc-weak-count",
+      "rc-new",
+      "weak-upgrade"
+    ]
+  },
+  {
+    "id": "rc-weak-count",
+    "name": "weak_count",
+    "fullName": "Rc::weak_count",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Rc",
+    "signature": "pub fn weak_count(this: &Rc<T>) -> usize",
+    "summary": "返回当前有多少个 Weak 弱引用指向这份数据。弱引用不参与所有权，不影响数据什么时候释放；它只是帮你观察还有几个“只敢试着升级”的引用。",
+    "example": "use std::rc::Rc;\n\nfn main() {\n    let a = Rc::new(vec![1, 2, 3]);\n    assert_eq!(Rc::weak_count(&a), 0);\n    let weak = Rc::downgrade(&a);\n    assert_eq!(Rc::weak_count(&a), 1);\n    assert_eq!(Rc::strong_count(&a), 1);\n    drop(weak);\n    assert_eq!(Rc::weak_count(&a), 0);\n}",
+    "note": "weak_count 数的是 Weak<T> 的个数，不是强引用；强引用归零时数据就会被释放，即使 weak_count 还不是 0，之后 upgrade 也拿不到值了。和 Rc::strong_count 一样，要写成 Rc::weak_count(&a)。",
+    "keywords": [
+      "弱引用",
+      "引用计数",
+      "Weak",
+      "Rc::weak_count",
+      "weak_count",
+      "Rc",
+      "观察"
+    ],
+    "docs": "https://doc.rust-lang.org/std/rc/struct.Rc.html#method.weak_count",
+    "usedIn": [
+      {
+        "label": "15.4 Rc<T> 引用计数智能指针",
+        "href": "ch15-04-Rc 与引用计数.html"
+      },
+      {
+        "label": "15.6 引用循环可能造成内存泄漏",
+        "href": "ch15-06-引用循环与内存泄漏.html"
+      }
+    ],
+    "related": [
+      "rc",
+      "weak",
+      "rc-downgrade",
+      "rc-strong-count",
+      "weak-upgrade"
+    ]
+  },
+  {
+    "id": "rc-downgrade",
+    "name": "downgrade",
+    "fullName": "Rc::downgrade",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Rc",
+    "signature": "pub fn downgrade(this: &Rc<T>) -> Weak<T>",
+    "summary": "从 Rc<T> 创建一个 Weak<T> 弱引用。弱引用不拥有数据，也不阻止数据被释放；需要用时再调用 upgrade 试着升级回 Rc。",
+    "example": "use std::rc::Rc;\n\nfn main() {\n    let a = Rc::new(String::from(\"hello\"));\n    let weak = Rc::downgrade(&a);\n    assert_eq!(Rc::strong_count(&a), 1);\n    assert_eq!(Rc::weak_count(&a), 1);\n    assert_eq!(weak.upgrade().unwrap().as_str(), \"hello\");\n    drop(a);\n    assert!(weak.upgrade().is_none());\n}",
+    "note": "downgrade 不会增加强引用计数，只把弱引用计数加 1。只要还有 Rc 强引用，upgrade() 就返回 Some(Rc)；最后一个 Rc 被释放后返回 None。Weak 常用来打破父节点和子节点之间的引用循环。",
+    "keywords": [
+      "弱引用",
+      "降级",
+      "Rc::downgrade",
+      "downgrade",
+      "Weak",
+      "引用循环",
+      "Rc"
+    ],
+    "docs": "https://doc.rust-lang.org/std/rc/struct.Rc.html#method.downgrade",
+    "usedIn": [
+      {
+        "label": "15.6 引用循环可能造成内存泄漏",
+        "href": "ch15-06-引用循环与内存泄漏.html"
+      }
+    ],
+    "related": [
+      "rc",
+      "weak",
+      "weak-upgrade",
+      "weak-new",
+      "rc-strong-count"
+    ]
+  },
+  {
+    "id": "weak-new",
+    "name": "new",
+    "fullName": "Weak::new",
+    "kind": "关联函数",
+    "group": "方法与函数",
+    "owner": "Weak",
+    "signature": "pub const fn new() -> Weak<T>",
+    "summary": "创建一个还没有指向任何值的 Weak<T> 空弱引用。常用在结构体字段的初始化里，比如父节点指针先占个位，之后再把它指向真正的父节点。",
+    "example": "use std::rc::Weak;\n\nfn main() {\n    let weak: Weak<String> = Weak::new();\n    assert_eq!(weak.strong_count(), 0);\n    assert!(weak.upgrade().is_none());\n}",
+    "note": "Weak::new() 创建的是“空”的弱引用，不指向任何 Rc，upgrade() 总是返回 None。它不是从 Rc 降级来的，所以不需要先有 Rc；类型 T 往往要写出来，例如 Weak::<String>::new()，或者给变量标上类型。",
+    "keywords": [
+      "弱引用",
+      "空弱引用",
+      "Weak::new",
+      "new",
+      "占位",
+      "Weak",
+      "初始化"
+    ],
+    "docs": "https://doc.rust-lang.org/std/rc/struct.Weak.html#method.new",
+    "usedIn": [
+      {
+        "label": "15.6 引用循环可能造成内存泄漏",
+        "href": "ch15-06-引用循环与内存泄漏.html"
+      }
+    ],
+    "related": [
+      "weak",
+      "weak-upgrade",
+      "rc-downgrade",
+      "rc-weak-count",
+      "rc"
+    ]
+  },
+  {
+    "id": "weak-upgrade",
+    "name": "upgrade",
+    "fullName": "Weak::upgrade",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Weak",
+    "signature": "pub fn upgrade(&self) -> Option<Rc<T>>",
+    "summary": "尝试把弱引用升级成真正的 Rc<T> 强引用。如果数据还在（强引用计数大于 0），返回 Some(Rc)，同时强引用计数加 1；如果已经被释放，返回 None。",
+    "example": "use std::rc::Rc;\n\nfn main() {\n    let rc = Rc::new(String::from(\"alive\"));\n    let weak = Rc::downgrade(&rc);\n    let upgraded = weak.upgrade().unwrap();\n    assert_eq!(upgraded.as_str(), \"alive\");\n    assert_eq!(Rc::strong_count(&rc), 2);\n    drop(upgraded);\n    drop(rc);\n    assert!(weak.upgrade().is_none());\n}",
+    "note": "upgrade 返回 Option<Rc<T>>，拿到 Some 之后才算真正拥有，不能当成 Rc 直接用。升级会在你拿着这个 Rc 的期间临时增加强引用计数，所以趁数据还活着赶快用完并释放。等最后一个强引用被丢弃，再 upgrade 就得到 None，别用 unwrap 去赌数据还在。",
+    "keywords": [
+      "升级",
+      "弱引用",
+      "Weak::upgrade",
+      "upgrade",
+      "Option",
+      "Rc",
+      "引用计数"
+    ],
+    "docs": "https://doc.rust-lang.org/std/rc/struct.Weak.html#method.upgrade",
+    "usedIn": [
+      {
+        "label": "15.6 引用循环可能造成内存泄漏",
+        "href": "ch15-06-引用循环与内存泄漏.html"
+      }
+    ],
+    "related": [
+      "weak",
+      "rc",
+      "weak-new",
+      "rc-downgrade",
+      "rc-strong-count"
+    ]
+  },
+  {
+    "id": "refcell-new",
+    "name": "new",
+    "fullName": "RefCell::new",
+    "kind": "关联函数",
+    "group": "方法与函数",
+    "owner": "RefCell",
+    "signature": "pub const fn new(value: T) -> RefCell<T>",
+    "summary": "把值包进 RefCell<T>，让它在共享（不可变）的情况下也能在运行时检查后修改内部的值。RefCell 的借用规则和普通引用一样：不能同时有可变借用和别的借用，只是检查从编译期挪到了运行期。",
+    "example": "use std::cell::RefCell;\n\nfn main() {\n    let c = RefCell::new(5);\n    assert_eq!(*c.borrow(), 5);\n    *c.borrow_mut() = 10;\n    assert_eq!(*c.borrow(), 10);\n    assert_eq!(c.into_inner(), 10);\n}",
+    "note": "RefCell 不在编译期检查借用，而是在运行时动态检查：同一个作用域里两次 borrow_mut，或者还握着 borrow 就 borrow_mut，会直接 panic（不是编译错误）。它不是 Sync，不能跨线程共享引用，只适合单线程；RefCell::new 只是包一层，想跨线程共享并修改通常还是用 Mutex。",
+    "keywords": [
+      "内部可变性",
+      "RefCell",
+      "new",
+      "RefCell::new",
+      "单线程",
+      "动态借用检查",
+      "共享可变"
+    ],
+    "docs": "https://doc.rust-lang.org/std/cell/struct.RefCell.html#method.new",
+    "usedIn": [
+      {
+        "label": "15.5 RefCell<T> 和内部可变性模式",
+        "href": "ch15-05-RefCell 与内部可变性.html"
+      },
+      {
+        "label": "15.6 引用循环可能造成内存泄漏",
+        "href": "ch15-06-引用循环与内存泄漏.html"
+      }
+    ],
+    "related": [
+      "refcell",
+      "refcell-borrow",
+      "refcell-borrow-mut",
+      "rc-new",
+      "derefmut-trait"
+    ]
+  },
+  {
+    "id": "refcell-borrow",
+    "name": "borrow",
+    "fullName": "RefCell::borrow",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "RefCell",
+    "signature": "pub fn borrow(&self) -> Ref<'_, T>",
+    "summary": "从 RefCell 借出一个只读的 Ref<T>，通过它可以读到里面的值。只要这个只读借用还活着，就不能再从同一个 RefCell 借可变引用；Ref 离开作用域后，借用计数才会减一。",
+    "example": "use std::cell::RefCell;\n\nfn main() {\n    let c = RefCell::new(String::from(\"hi\"));\n    {\n        let r = c.borrow();\n        assert_eq!(r.as_str(), \"hi\");\n    }\n    c.borrow_mut().push_str(\"!\");\n    assert_eq!(c.borrow().as_str(), \"hi!\");\n}",
+    "note": "borrow() 返回的是智能指针 Ref<T>，它自己记着一次共享借用；不要把它跨过下一次 borrow_mut 一直握着，否则运行时会 panic。可以用花括号先结束只读借用，或者让临时值在语句结束时自动释放。",
+    "keywords": [
+      "借用",
+      "不可变借用",
+      "RefCell::borrow",
+      "borrow",
+      "Ref",
+      "内部可变性",
+      "动态借用检查"
+    ],
+    "docs": "https://doc.rust-lang.org/std/cell/struct.RefCell.html#method.borrow",
+    "usedIn": [
+      {
+        "label": "15.5 RefCell<T> 和内部可变性模式",
+        "href": "ch15-05-RefCell 与内部可变性.html"
+      },
+      {
+        "label": "15.6 引用循环可能造成内存泄漏",
+        "href": "ch15-06-引用循环与内存泄漏.html"
+      }
+    ],
+    "related": [
+      "refcell",
+      "refcell-new",
+      "refcell-borrow-mut",
+      "deref-trait",
+      "rc-new"
+    ]
+  },
+  {
+    "id": "refcell-borrow-mut",
+    "name": "borrow_mut",
+    "fullName": "RefCell::borrow_mut",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "RefCell",
+    "signature": "pub fn borrow_mut(&self) -> RefMut<'_, T>",
+    "summary": "从 RefCell 借出一个可变的 RefMut<T>，通过它修改里面的值。它是运行时检查的：如果同一时刻还有别的借用（只读的也算），就会 panic。",
+    "example": "use std::cell::RefCell;\n\nfn main() {\n    let c = RefCell::new(vec![1, 2, 3]);\n    {\n        let mut v = c.borrow_mut();\n        v.push(4);\n        assert_eq!(v.len(), 4);\n    }\n    assert_eq!(c.borrow().as_slice(), &[1, 2, 3, 4]);\n}",
+    "note": "borrow_mut() 返回 RefMut<T>，可以用 * 解引用修改值，也可以直接调用它的方法（比如 push）。在 let mut v = c.borrow_mut(); 还活着的时候，再调用 c.borrow() 或 c.borrow_mut() 都会 panic；用 {} 限住它的作用域是最省心的做法。",
+    "keywords": [
+      "可变借用",
+      "RefCell::borrow_mut",
+      "borrow_mut",
+      "RefMut",
+      "内部可变性",
+      "动态借用检查",
+      "修改"
+    ],
+    "docs": "https://doc.rust-lang.org/std/cell/struct.RefCell.html#method.borrow_mut",
+    "usedIn": [
+      {
+        "label": "15.5 RefCell<T> 和内部可变性模式",
+        "href": "ch15-05-RefCell 与内部可变性.html"
+      },
+      {
+        "label": "15.6 引用循环可能造成内存泄漏",
+        "href": "ch15-06-引用循环与内存泄漏.html"
+      }
+    ],
+    "related": [
+      "refcell",
+      "refcell-new",
+      "refcell-borrow",
+      "derefmut-trait",
+      "rc-new"
+    ]
+  },
+  {
+    "id": "arc-new",
+    "name": "new",
+    "fullName": "Arc::new",
+    "kind": "关联函数",
+    "group": "方法与函数",
+    "owner": "Arc",
+    "signature": "pub fn new(data: T) -> Arc<T>",
+    "summary": "把值放进 Arc（原子引用计数）里，得到可以在多个线程间共享所有权的指针。和 Rc 很像，只是引用计数用原子操作维护，所以可以安全地跨线程克隆。",
+    "example": "use std::sync::Arc;\nuse std::thread;\n\nfn main() {\n    let value = Arc::new(vec![1, 2, 3]);\n    let other = Arc::clone(&value);\n    let handle = thread::spawn(move || {\n        assert_eq!(other.as_slice(), &[1, 2, 3]);\n        other.len()\n    });\n    assert_eq!(handle.join().unwrap(), 3);\n    assert_eq!(Arc::strong_count(&value), 1);\n}",
+    "note": "Arc 适合多个线程都要读同一份数据；它只提供不可变的共享，想在多线程里修改通常套一层 Mutex，也就是 Arc<Mutex<T>>。Arc::clone 只增加原子引用计数，不复制里面的数据；单线程里不需要跨线程共享，用 Rc 就够了，能省一点开销。",
+    "keywords": [
+      "原子引用计数",
+      "共享所有权",
+      "Arc",
+      "Arc::new",
+      "多线程",
+      "并发",
+      "智能指针"
+    ],
+    "docs": "https://doc.rust-lang.org/std/sync/struct.Arc.html#method.new",
+    "usedIn": [
+      {
+        "label": "16.3 共享状态并发",
+        "href": "ch16-03-共享状态并发.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "arc",
+      "arc-clone",
+      "mutex-new",
+      "mutex-lock",
+      "rc-new"
+    ]
+  },
+  {
+    "id": "arc-clone",
+    "name": "clone",
+    "fullName": "Arc::clone",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Arc",
+    "signature": "fn clone(&self) -> Arc<T, A>",
+    "summary": "克隆一个 Arc 句柄：原子地把强引用计数加 1，两个 Arc 指向同一份数据，而不是复制数据本身。多个线程要共享同一份值时，常在 thread::spawn 之前用 Arc::clone 给每个线程各备一份。",
+    "example": "use std::sync::Arc;\nuse std::thread;\n\nfn main() {\n    let data = Arc::new(String::from(\"shared\"));\n    let mut handles = Vec::new();\n    for _ in 0..2 {\n        let data = Arc::clone(&data);\n        handles.push(thread::spawn(move || data.len()));\n    }\n    for handle in handles {\n        assert_eq!(handle.join().unwrap(), 6);\n    }\n    assert_eq!(Arc::strong_count(&data), 1);\n}",
+    "note": "Arc::clone(&data) 和 data.clone() 一样，只是增加引用计数，不深拷贝 String；写 Arc::clone 是本书的惯用风格，明示这次克隆很便宜。传进线程闭包时要用 move，而且通常先在外面 let data = Arc::clone(&data); 再 move，这样主线程仍保有自己那份。签名里的 A 是分配器参数，默认是 Global，平时写 Arc<T> 就够了。",
+    "keywords": [
+      "克隆",
+      "原子引用计数",
+      "Arc::clone",
+      "Arc",
+      "clone",
+      "多线程",
+      "共享所有权"
+    ],
+    "docs": "https://doc.rust-lang.org/std/sync/struct.Arc.html#method.clone",
+    "usedIn": [
+      {
+        "label": "16.3 共享状态并发",
+        "href": "ch16-03-共享状态并发.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "arc",
+      "arc-new",
+      "mutex-lock",
+      "send-trait",
+      "sync-trait"
+    ]
+  },
+  {
+    "id": "mutex-new",
+    "name": "new",
+    "fullName": "Mutex::new",
+    "kind": "关联函数",
+    "group": "方法与函数",
+    "owner": "Mutex",
+    "signature": "pub const fn new(t: T) -> Mutex<T>",
+    "summary": "把值包进 Mutex<T> 里；之后必须先调用 lock() 拿到锁，才能访问或修改里面的值。Mutex 用来保证同一时间只有一个线程在读写这份数据。",
+    "example": "use std::sync::Mutex;\n\nfn main() {\n    let m = Mutex::new(5);\n    {\n        let mut num = m.lock().unwrap();\n        *num = 6;\n    }\n    assert_eq!(*m.lock().unwrap(), 6);\n}",
+    "note": "Mutex::new(值) 只是包装，不会自动加锁；每次访问都要 lock()。锁守卫 MutexGuard 在离开作用域时自动解锁。要在多个线程之间共享同一个 Mutex，外面还得套 Arc，并且每个线程拿一份 Arc::clone。",
+    "keywords": [
+      "互斥锁",
+      "互斥器",
+      "Mutex",
+      "Mutex::new",
+      "并发",
+      "共享状态",
+      "锁"
+    ],
+    "docs": "https://doc.rust-lang.org/std/sync/struct.Mutex.html#method.new",
+    "usedIn": [
+      {
+        "label": "16.3 共享状态并发",
+        "href": "ch16-03-共享状态并发.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "mutex",
+      "mutex-lock",
+      "arc-new",
+      "arc-clone",
+      "thread-spawn"
+    ]
+  },
+  {
+    "id": "mutex-lock",
+    "name": "lock",
+    "fullName": "Mutex::lock",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Mutex",
+    "signature": "pub fn lock(&self) -> LockResult<MutexGuard<'_, T>>",
+    "summary": "获取互斥锁，返回一个 LockResult<MutexGuard<T>>：成功时得到守卫 MutexGuard，可以像可变引用一样读写里面的值；守卫离开作用域会自动释放锁。",
+    "example": "use std::sync::{Arc, Mutex};\nuse std::thread;\n\nfn main() {\n    let counter = Arc::new(Mutex::new(0));\n    let mut handles = Vec::new();\n\n    for _ in 0..10 {\n        let counter = Arc::clone(&counter);\n        let handle = thread::spawn(move || {\n            let mut num = counter.lock().unwrap();\n            *num += 1;\n        });\n        handles.push(handle);\n    }\n\n    for handle in handles {\n        handle.join().unwrap();\n    }\n\n    assert_eq!(*counter.lock().unwrap(), 10);\n}",
+    "note": "lock() 返回 Result：成功是 Ok(MutexGuard)，持有期间别的线程再调用 lock 会等它释放。MutexGuard 离开作用域就解锁，所以别让守卫意外留在一个很长的作用域里；想早点放开可以用 {} 限住。某个线程持锁时 panic 会让这把锁“中毒”，之后的 lock 返回 Err（PoisonError）；示例里用 unwrap 只是为了简单，实际写代码可以想想怎么处理。",
+    "keywords": [
+      "加锁",
+      "获取锁",
+      "互斥锁",
+      "Mutex::lock",
+      "Mutex",
+      "MutexGuard",
+      "并发"
+    ],
+    "docs": "https://doc.rust-lang.org/std/sync/struct.Mutex.html#method.lock",
+    "usedIn": [
+      {
+        "label": "16.3 共享状态并发",
+        "href": "ch16-03-共享状态并发.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "mutex",
+      "mutex-new",
+      "arc-new",
+      "arc-clone",
+      "thread-spawn"
+    ]
+  },
+  {
+    "id": "box-new",
+    "name": "new",
+    "fullName": "Box::new",
+    "kind": "关联函数",
+    "group": "方法与函数",
+    "owner": "Box",
+    "signature": "pub fn new(x: T) -> Box<T>",
+    "summary": "把值 x 放到堆上，返回一个 Box<T> 智能指针来拥有它。Box 本身很小（就是一个指针），常用来构造递归类型、存放大块数据，或者把不同具体类型统一成 trait 对象。",
+    "example": "enum List {\n    Cons(i32, Box<List>),\n    Nil,\n}\n\nfn sum(list: &List) -> i32 {\n    match list {\n        List::Cons(value, next) => *value + sum(next),\n        List::Nil => 0,\n    }\n}\n\nfn main() {\n    let list = List::Cons(1, Box::new(List::Cons(2, Box::new(List::Nil))));\n    assert_eq!(sum(&list), 3);\n\n    let n = Box::new(5);\n    assert_eq!(*n, 5);\n}",
+    "note": "Box<T> 拥有堆上的 T，离开作用域会自动释放那块内存；用 *b 可以解引用拿到 T。Box 是“瘦指针”，大小固定，所以递归类型里用 Box<List> 就不会陷入“类型大小无限大”的编译错误。Box::new 把值移进堆，之后值归 Box 所有。",
+    "keywords": [
+      "堆",
+      "装箱",
+      "Box::new",
+      "Box",
+      "智能指针",
+      "递归类型",
+      "所有权"
+    ],
+    "docs": "https://doc.rust-lang.org/std/boxed/struct.Box.html#method.new",
+    "usedIn": [
+      {
+        "label": "15.1 使用 Box<T> 指向堆上的数据",
+        "href": "ch15-01-使用 Box 指向堆上数据.html"
+      },
+      {
+        "label": "15.2 把智能指针当作常规引用使用",
+        "href": "ch15-02-通过 Deref 实现自动解引用.html"
+      },
+      {
+        "label": "15.4 Rc<T> 引用计数智能指针",
+        "href": "ch15-04-Rc 与引用计数.html"
+      },
+      {
+        "label": "18.2 用 trait 对象抽象共享行为",
+        "href": "ch18-02-trait 对象.html"
+      },
+      {
+        "label": "18.3 实现面向对象的设计模式",
+        "href": "ch18-03-面向对象设计模式.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      }
+    ],
+    "related": [
+      "box",
+      "deref-trait",
+      "drop-trait",
+      "rc-new"
+    ]
+  }
+]

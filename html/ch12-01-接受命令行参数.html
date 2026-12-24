@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="接受命令行参数"><a id="accepting-command-line-arguments"></a>接受命令行参数</h2>
 <p>一如既往，我们用 <code>cargo new</code> 新建一个项目。我们把它叫做 <code>minigrep</code>，以便和系统里可能已经装好的 <code>grep</code> 工具区分开：</p>
 <div class="codehilite"><pre><span></span><span class="gp">$</span> cargo new minigrep
@@ -295,4 +296,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

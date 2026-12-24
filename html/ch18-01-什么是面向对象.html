@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="面向对象语言的特征"><a id="characteristics-of-object-oriented-languages"></a>面向对象语言的特征</h2>
 <p>编程社区对于一门语言必须具备哪些特性才算面向对象，并没有达成一致。Rust 受到许多编程范式的影响，其中也包括 OOP；例如，我们在第 13 章探讨过来自函数式编程的特性。可以说，面向对象的语言具有某些共同特征——对象、封装和继承。下面我们来看看这些特征各自意味着什么，以及 Rust 是否支持它们。</p>
 <h3 id="对象包含数据和行为"><a id="objects-contain-data-and-behavior"></a>对象包含数据和行为</h3>
@@ -286,4 +287,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

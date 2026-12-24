@@ -1,0 +1,586 @@
+[
+  {
+    "id": "string-new",
+    "name": "new",
+    "fullName": "String::new",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "String",
+    "signature": "pub const fn new() -> String",
+    "summary": "创建一个内容为空的 String。想从零拼出一段文本时，可以先这样起步，再用 push 或 push_str 往里加内容。",
+    "example": "fn main() {\n    let mut s = String::new();\n    assert!(s.is_empty());\n    assert_eq!(s.len(), 0);\n\n    s.push_str(\"你好\");\n    assert_eq!(s, \"你好\");\n    assert_eq!(s.len(), 6);\n}",
+    "note": "new() 是 String 的关联函数，用 String::new() 调用，不能写成 s.new()。它一开始得到的是空串（长度为 0）；要往里加内容，变量得用可变的 let mut s 声明。",
+    "keywords": [
+      "创建",
+      "空字符串",
+      "初始化",
+      "new",
+      "String::new",
+      "字符串"
+    ],
+    "docs": "https://doc.rust-lang.org/std/string/struct.String.html#method.new",
+    "usedIn": [
+      {
+        "label": "第 2 章 编写猜数字游戏",
+        "href": "ch02-00-编写猜数字游戏.html"
+      },
+      {
+        "label": "3.2 数据类型",
+        "href": "ch03-02-数据类型.html"
+      },
+      {
+        "label": "8.2 使用字符串存储 UTF-8 编码的文本",
+        "href": "ch08-02-使用字符串存储 UTF-8 编码的文本.html"
+      },
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      },
+      {
+        "label": "18.3 实现面向对象的设计模式",
+        "href": "ch18-03-面向对象设计模式.html"
+      }
+    ],
+    "related": [
+      "string",
+      "string-from",
+      "string-push",
+      "str-is-empty"
+    ]
+  },
+  {
+    "id": "string-push",
+    "name": "push",
+    "fullName": "String::push",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "String",
+    "signature": "pub fn push(&mut self, ch: char)",
+    "summary": "把一个 char（单个字符，例如 '好'）追加到 String 的末尾。一次只加一个字符；要追加一整段文本用 push_str。",
+    "example": "fn main() {\n    let mut s = String::from(\"lo\");\n    s.push('l');\n    assert_eq!(s, \"lol\");\n\n    s.push('好');\n    assert_eq!(s, \"lol好\");\n    assert_eq!(s.chars().count(), 4);\n    assert_eq!(s.len(), 6);\n}",
+    "note": "参数是 char，用单引号写，如 s.push('a')；别传双引号的字符串。调用会修改原字符串，所以变量必须用 let mut 声明。它只往末尾加，不会替换已有内容。",
+    "keywords": [
+      "追加",
+      "添加字符",
+      "char",
+      "push",
+      "String::push",
+      "末尾",
+      "字符串"
+    ],
+    "docs": "https://doc.rust-lang.org/std/string/struct.String.html#method.push",
+    "usedIn": [
+      {
+        "label": "8.2 使用字符串存储 UTF-8 编码的文本",
+        "href": "ch08-02-使用字符串存储 UTF-8 编码的文本.html"
+      }
+    ],
+    "related": [
+      "string",
+      "string-push-str",
+      "str-chars",
+      "string-new"
+    ]
+  },
+  {
+    "id": "string-as-str",
+    "name": "as_str",
+    "fullName": "String::as_str",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "String",
+    "signature": "pub const fn as_str(&self) -> &str",
+    "summary": "把 String 借用成一个 &str（字符串切片），方便按只读文本使用。它不复制内容，也不夺走所有权。",
+    "example": "fn greet(name: &str) -> String {\n    format!(\"你好，{name}\")\n}\n\nfn main() {\n    let name = String::from(\"Rust\");\n    let view: &str = name.as_str();\n    assert_eq!(view, \"Rust\");\n\n    let text = greet(name.as_str());\n    assert_eq!(text, \"你好，Rust\");\n    // greet 只是借用 name，原来的 String 还能继续用\n    assert_eq!(name, \"Rust\");\n}",
+    "note": "as_str() 返回的 &str 指向原 String 的数据，只要这个借用还在使用，就不能同时可变借用 name。很多地方 &String 能自动解引用成 &str，显式写 name.as_str() 只是更清楚；它和 as_bytes() 不同，后者拿到的是字节。",
+    "keywords": [
+      "字符串切片",
+      "借用",
+      "as_str",
+      "&str",
+      "String::as_str",
+      "只读"
+    ],
+    "docs": "https://doc.rust-lang.org/std/string/struct.String.html#method.as_str",
+    "usedIn": [
+      {
+        "label": "10.3 生命周期与引用有效性",
+        "href": "ch10-03-生命周期与引用有效性.html"
+      }
+    ],
+    "related": [
+      "str",
+      "string",
+      "deref-trait",
+      "string-as-bytes"
+    ]
+  },
+  {
+    "id": "str-trim",
+    "name": "trim",
+    "fullName": "str::trim",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "str",
+    "signature": "pub fn trim(&self) -> &str",
+    "summary": "去掉字符串开头和结尾的空白字符，返回中间剩下的 &str。空格、制表符、换行都算空白；原字符串不会被修改。",
+    "example": "fn main() {\n    let raw = \" \\t hello rust \\n\";\n    let cleaned = raw.trim();\n\n    assert_eq!(cleaned, \"hello rust\");\n    assert_eq!(raw, \" \\t hello rust \\n\");\n    assert_eq!(\"\".trim(), \"\");\n\n    let n: i32 = \" 42 \".trim().parse().expect(\"应是整数\");\n    assert_eq!(n, 42);\n}",
+    "note": "trim() 返回的是原字符串的切片，不是新的 String；想把结果留下来可以调用 to_string()。trim_start() 和 trim_end() 分别只处理一边。常见组合是 guess.trim().parse()：先去掉回车换行，再解析数字。",
+    "keywords": [
+      "去除空白",
+      "修剪",
+      "trim",
+      "首尾空白",
+      "字符串",
+      "清洗"
+    ],
+    "docs": "https://doc.rust-lang.org/std/primitive.str.html#method.trim",
+    "usedIn": [
+      {
+        "label": "第 2 章 编写猜数字游戏",
+        "href": "ch02-00-编写猜数字游戏.html"
+      },
+      {
+        "label": "3.2 数据类型",
+        "href": "ch03-02-数据类型.html"
+      },
+      {
+        "label": "9.3 使用 panic! 还是不用 panic",
+        "href": "ch09-03-使用 panic 还是不用 panic.html"
+      },
+      {
+        "label": "20.3 高级类型",
+        "href": "ch20-03-高级类型.html"
+      }
+    ],
+    "related": [
+      "str",
+      "str-parse",
+      "str-split-whitespace",
+      "str-is-empty"
+    ]
+  },
+  {
+    "id": "str-parse",
+    "name": "parse",
+    "fullName": "str::parse",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "str",
+    "signature": "pub fn parse<F>(&self) -> Result<F, <F as FromStr>::Err> where F: FromStr",
+    "summary": "把字符串解析成另一种类型，最常见的是把文本数字变成整数或浮点数。返回 Result：成功得到 Ok(值)，失败得到 Err，不会自动崩溃。",
+    "example": "fn main() {\n    let n: i32 = \"42\".parse().expect(\"不是整数\");\n    assert_eq!(n, 42);\n\n    let f: f64 = \"3.5\".parse().unwrap();\n    assert_eq!(f, 3.5);\n\n    let guess: u32 = \" 7 \".trim().parse().unwrap();\n    assert_eq!(guess, 7);\n\n    let bad = \"abc\".parse::<i32>();\n    assert!(bad.is_err());\n}",
+    "note": "目标类型要能从上下文推断出来，比如写作 let n: i32 = ...，或用 \"42\".parse::<i32>()。unwrap() 和 expect() 在失败时会 panic，处理用户输入时可以用 match 或 ?。自定义类型想支持 parse，可以实现 FromStr。",
+    "keywords": [
+      "解析",
+      "转换",
+      "字符串转数字",
+      "parse",
+      "FromStr",
+      "Result",
+      "类型推断"
+    ],
+    "docs": "https://doc.rust-lang.org/std/primitive.str.html#method.parse",
+    "usedIn": [
+      {
+        "label": "第 2 章 编写猜数字游戏",
+        "href": "ch02-00-编写猜数字游戏.html"
+      },
+      {
+        "label": "3.2 数据类型",
+        "href": "ch03-02-数据类型.html"
+      },
+      {
+        "label": "9.3 使用 panic! 还是不用 panic",
+        "href": "ch09-03-使用 panic 还是不用 panic.html"
+      },
+      {
+        "label": "19.1 所有使用模式的位置",
+        "href": "ch19-01-所有使用模式的位置.html"
+      },
+      {
+        "label": "附录 B：运算符与符号",
+        "href": "appendix-02-运算符与符号.html"
+      }
+    ],
+    "related": [
+      "str",
+      "str-trim",
+      "result",
+      "from-trait"
+    ]
+  },
+  {
+    "id": "str-contains",
+    "name": "contains",
+    "fullName": "str::contains",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "str",
+    "signature": "pub fn contains<P>(&self, pat: P) -> bool where P: Pattern",
+    "summary": "检查字符串里是否包含某个子串或字符，返回 true 或 false。只想知道有没有时用它，想找到位置用 find。",
+    "example": "fn main() {\n    let text = \"Rust 是一门系统编程语言\";\n\n    assert!(text.contains(\"Rust\"));\n    assert!(text.contains(\"编程\"));\n    assert!(text.contains('系'));\n    assert!(!text.contains(\"Python\"));\n    assert!(!text.contains(\"rust\")); // 区分大小写\n    assert!(text.contains(\"\"));\n}",
+    "note": "contains() 区分大小写，\"Rust\".contains(\"rust\") 是 false；要做不区分大小写的搜索，可以像书里那样先统一 to_lowercase()。参数除了 &str 也可以是 char，空字符串 \"\" 则总是返回 true。",
+    "keywords": [
+      "包含",
+      "子串",
+      "查找",
+      "contains",
+      "字符串匹配",
+      "区分大小写"
+    ],
+    "docs": "https://doc.rust-lang.org/std/primitive.str.html#method.contains",
+    "usedIn": [
+      {
+        "label": "11.1 如何编写测试",
+        "href": "ch11-01-如何编写测试.html"
+      },
+      {
+        "label": "12.4 采用测试驱动开发完善库的功能",
+        "href": "ch12-04-测试库的功能.html"
+      },
+      {
+        "label": "12.5 处理环境变量",
+        "href": "ch12-05-使用环境变量.html"
+      },
+      {
+        "label": "13.3 改进 I/O 项目",
+        "href": "ch13-03-改进我们的 IO 项目.html"
+      }
+    ],
+    "related": [
+      "str",
+      "str-split",
+      "str-to-lowercase",
+      "str-lines"
+    ]
+  },
+  {
+    "id": "str-split",
+    "name": "split",
+    "fullName": "str::split",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "str",
+    "signature": "pub fn split<P>(&self, pat: P) -> Split<'_, P> where P: Pattern",
+    "summary": "按分隔符把字符串切成一段段，返回一个迭代器；每段都是指向原字符串的 &str。常用 collect 收集成 Vec，或用 for 循环逐段处理。",
+    "example": "fn main() {\n    let line = \"rust,c,c++,rust\";\n    let parts: Vec<&str> = line.split(',').collect();\n    assert_eq!(parts, vec![\"rust\", \"c\", \"c++\", \"rust\"]);\n\n    assert_eq!(line.split(',').count(), 4);\n    assert_eq!(line.split(',').next(), Some(\"rust\"));\n\n    let empty_parts: Vec<&str> = \"a,,b\".split(',').collect();\n    assert_eq!(empty_parts, vec![\"a\", \"\", \"b\"]);\n}",
+    "note": "split() 是惰性的：不调用 collect、count 或 for 等消费它，就不会实际产出元素。分隔符本身不会出现在结果里，连续分隔符之间的空段会保留成 \"\"。按空白切分用 split_whitespace()，它更贴合分词的场景。",
+    "keywords": [
+      "切分",
+      "分隔符",
+      "split",
+      "迭代器",
+      "子串",
+      "字符串分割"
+    ],
+    "docs": "https://doc.rust-lang.org/std/primitive.str.html#method.split",
+    "usedIn": [
+      {
+        "label": "10.3 生命周期与引用有效性",
+        "href": "ch10-03-生命周期与引用有效性.html"
+      }
+    ],
+    "related": [
+      "str",
+      "str-split-whitespace",
+      "str-lines",
+      "iterator-trait",
+      "iterator-collect"
+    ]
+  },
+  {
+    "id": "str-split-whitespace",
+    "name": "split_whitespace",
+    "fullName": "str::split_whitespace",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "str",
+    "signature": "pub fn split_whitespace(&self) -> SplitWhitespace<'_>",
+    "summary": "按空白字符把字符串切成单词，返回一个迭代器。它会跳过连续空白，也不会在开头和结尾产出空字符串。",
+    "example": "fn main() {\n    let text = \"  rust  is\\tfun\\nand fast  \";\n    let words: Vec<&str> = text.split_whitespace().collect();\n    assert_eq!(words, vec![\"rust\", \"is\", \"fun\", \"and\", \"fast\"]);\n\n    assert_eq!(\"\".split_whitespace().count(), 0);\n    assert_eq!(\"   \".split_whitespace().next(), None);\n\n    let spaced: Vec<&str> = \"a  b\".split(' ').collect();\n    assert_eq!(spaced, vec![\"a\", \"\", \"b\"]);\n}",
+    "note": "空白包括空格、制表符、换行等；\"  a  b \".split_whitespace() 只得到 a 和 b。别把它和 split(' ') 搞混：后者只把空格当分隔符，连续空格会产生空串。和 split() 一样，结果是惰性的迭代器。",
+    "keywords": [
+      "按空白切分",
+      "单词",
+      "split_whitespace",
+      "分词",
+      "迭代器",
+      "空白"
+    ],
+    "docs": "https://doc.rust-lang.org/std/primitive.str.html#method.split_whitespace",
+    "usedIn": [
+      {
+        "label": "8.3 哈希 map 储存键值对",
+        "href": "ch08-03-哈希 map 储存键值对.html"
+      }
+    ],
+    "related": [
+      "str-split",
+      "str-trim",
+      "str",
+      "iterator-trait"
+    ]
+  },
+  {
+    "id": "str-chars",
+    "name": "chars",
+    "fullName": "str::chars",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "str",
+    "signature": "pub fn chars(&self) -> Chars<'_>",
+    "summary": "把字符串按 char（字符）逐个遍历，返回一个迭代器。一个汉字通常是一个 char，但在 UTF-8 中占多个字节。",
+    "example": "fn main() {\n    let s = \"Rust 你好\";\n    assert_eq!(s.chars().count(), 7);\n    assert_eq!(s.len(), 11);\n\n    let letters: Vec<char> = s.chars().take(4).collect();\n    assert_eq!(letters, vec!['R', 'u', 's', 't']);\n    assert_eq!(s.chars().last(), Some('好'));\n    assert_eq!(\"\".chars().next(), None);\n}",
+    "note": "s.chars().count() 数的是字符数，s.len() 数的是字节数，比如 \"你好\" 的 len() 是 6，而 chars().count() 是 2。char 是一个 Unicode 标量值，不等同于人眼看到的一个字形：有些带重音符号的字母或表情由多个 char 组合而成。",
+    "keywords": [
+      "字符",
+      "遍历字符",
+      "chars",
+      "char",
+      "Unicode",
+      "迭代器"
+    ],
+    "docs": "https://doc.rust-lang.org/std/primitive.str.html#method.chars",
+    "usedIn": [
+      {
+        "label": "8.2 使用字符串存储 UTF-8 编码的文本",
+        "href": "ch08-02-使用字符串存储 UTF-8 编码的文本.html"
+      },
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      }
+    ],
+    "related": [
+      "str",
+      "str-bytes",
+      "string-len",
+      "iterator-trait"
+    ]
+  },
+  {
+    "id": "str-bytes",
+    "name": "bytes",
+    "fullName": "str::bytes",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "str",
+    "signature": "pub fn bytes(&self) -> Bytes<'_>",
+    "summary": "按 UTF-8 字节逐个遍历字符串，返回 u8 值的迭代器。需要查看或处理底层编码时用它；想按字符看用 chars()。",
+    "example": "fn main() {\n    let s = \"hi好\";\n    let bytes: Vec<u8> = s.bytes().collect();\n    assert_eq!(bytes, vec![104, 105, 229, 165, 189]);\n\n    assert_eq!(s.len(), 5);\n    assert_eq!(s.bytes().count(), 5);\n    assert_eq!(\"\".bytes().next(), None);\n    assert_eq!(s.as_bytes(), &bytes[..]);\n}",
+    "note": "一个汉字通常占 3 个字节，比如 \"好\" 的 bytes() 会给出 3 个 u8。按字节下标切字符串时要小心，切在字符中间会让程序 panic。想直接拿字节切片用 s.as_bytes()。",
+    "keywords": [
+      "字节",
+      "UTF-8",
+      "u8",
+      "bytes",
+      "编码",
+      "迭代器"
+    ],
+    "docs": "https://doc.rust-lang.org/std/primitive.str.html#method.bytes",
+    "usedIn": [
+      {
+        "label": "8.2 使用字符串存储 UTF-8 编码的文本",
+        "href": "ch08-02-使用字符串存储 UTF-8 编码的文本.html"
+      }
+    ],
+    "related": [
+      "str",
+      "str-chars",
+      "string-as-bytes",
+      "string-len"
+    ]
+  },
+  {
+    "id": "str-lines",
+    "name": "lines",
+    "fullName": "str::lines",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "str",
+    "signature": "pub fn lines(&self) -> Lines<'_>",
+    "summary": "把一段文本按行切开，返回每行内容的迭代器，行尾的换行符不会包含在结果里。处理带多行的字符串时特别方便。",
+    "example": "fn main() {\n    let text = \"first\\nsecond\\r\\nthird\\n\";\n    let lines: Vec<&str> = text.lines().collect();\n    assert_eq!(lines, vec![\"first\", \"second\", \"third\"]);\n\n    assert_eq!(\"\".lines().count(), 0);\n    assert_eq!(\"a\\n\\nb\".lines().collect::<Vec<_>>(), vec![\"a\", \"\", \"b\"]);\n}",
+    "note": "lines() 会同时识别 \\n 和 \\r\\n 两种换行，末尾的一个换行符不会多产出空行，但中间的空行会保留为 \"\"。它和 BufRead::lines() 同名：后者用于读取器，产出的是 Result；这里的 lines() 是 str 的方法，产出的是 &str。",
+    "keywords": [
+      "按行切分",
+      "行",
+      "lines",
+      "换行",
+      "文本",
+      "迭代器"
+    ],
+    "docs": "https://doc.rust-lang.org/std/primitive.str.html#method.lines",
+    "usedIn": [
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      },
+      {
+        "label": "12.4 采用测试驱动开发完善库的功能",
+        "href": "ch12-04-测试库的功能.html"
+      },
+      {
+        "label": "12.5 处理环境变量",
+        "href": "ch12-05-使用环境变量.html"
+      },
+      {
+        "label": "13.3 改进 I/O 项目",
+        "href": "ch13-03-改进我们的 IO 项目.html"
+      }
+    ],
+    "related": [
+      "str",
+      "str-split",
+      "str-contains",
+      "bufread-lines"
+    ]
+  },
+  {
+    "id": "str-to-lowercase",
+    "name": "to_lowercase",
+    "fullName": "str::to_lowercase",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "str",
+    "signature": "pub fn to_lowercase(&self) -> String",
+    "summary": "返回把字符串里字母全部转成小写的新 String。原来的字符串不变，常用来做不区分大小写的比较或搜索。",
+    "example": "fn main() {\n    let s = \"Rust 语言\";\n    let lower = s.to_lowercase();\n    assert_eq!(lower, \"rust 语言\");\n    assert_eq!(s, \"Rust 语言\");\n\n    assert_eq!(\"HeLLo\".to_lowercase(), \"hello\");\n    assert_eq!(\"ÄÖ\".to_lowercase(), \"äö\");\n}",
+    "note": "to_lowercase() 会分配一个新的 String，并按 Unicode 规则转换；想做不区分大小写的搜索，查询词和文本两边都要转换，书里正是这样改 search_case_insensitive 的。如果只处理 ASCII，也可以用 to_ascii_lowercase()。",
+    "keywords": [
+      "小写",
+      "转小写",
+      "to_lowercase",
+      "大小写",
+      "字符串转换",
+      "搜索"
+    ],
+    "docs": "https://doc.rust-lang.org/std/primitive.str.html#method.to_lowercase",
+    "usedIn": [
+      {
+        "label": "12.5 处理环境变量",
+        "href": "ch12-05-使用环境变量.html"
+      },
+      {
+        "label": "13.3 改进 I/O 项目",
+        "href": "ch13-03-改进我们的 IO 项目.html"
+      }
+    ],
+    "related": [
+      "str",
+      "str-contains",
+      "str-trim",
+      "string"
+    ]
+  },
+  {
+    "id": "str-repeat",
+    "name": "repeat",
+    "fullName": "str::repeat",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "str",
+    "signature": "pub fn repeat(&self, n: usize) -> String",
+    "summary": "把整段字符串重复 n 次，返回拼接好的新 String。重复 0 次就得到空串，原字符串保持不变。",
+    "example": "fn main() {\n    assert_eq!(\"ab\".repeat(3), \"ababab\");\n    assert_eq!(\"*\".repeat(4), \"****\");\n    assert_eq!(\"你好\".repeat(2), \"你好你好\");\n    assert_eq!(\"abc\".repeat(0), \"\");\n\n    let s = String::from(\"ha\");\n    assert_eq!(s.repeat(3), \"hahaha\");\n    assert_eq!(s, \"ha\");\n}",
+    "note": "repeat() 不修改原来的字符串，而是分配一个新 String；n 的类型是 usize，不能传负数。想原地把内容追加多次，可以循环调用 push_str()。",
+    "keywords": [
+      "重复",
+      "复制字符串",
+      "repeat",
+      "拼接",
+      "字符串",
+      "n次"
+    ],
+    "docs": "https://doc.rust-lang.org/std/primitive.str.html#method.repeat",
+    "usedIn": [
+      {
+        "label": "20.2 高级 trait",
+        "href": "ch20-02-高级 trait.html"
+      }
+    ],
+    "related": [
+      "str",
+      "string",
+      "string-push-str",
+      "string-new"
+    ]
+  },
+  {
+    "id": "str-is-empty",
+    "name": "is_empty",
+    "fullName": "str::is_empty",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "str",
+    "signature": "pub const fn is_empty(&self) -> bool",
+    "summary": "判断字符串是不是空的（长度为 0）。只有完全没内容才返回 true，里面有几个空格不算空。",
+    "example": "fn main() {\n    let empty: &str = \"\";\n    assert!(empty.is_empty());\n\n    let text = \"hello\";\n    assert!(!text.is_empty());\n\n    let blank = \"   \";\n    assert!(!blank.is_empty()); // 空格也算内容\n    assert!(blank.trim().is_empty()); // 去掉空白后就空了\n}",
+    "note": "is_empty() 等价于 len() == 0，只看长度，不会自动去掉空白；判断是否只有空白要先 trim().is_empty()。str 和 String 都有同名方法，调用结果一样，但定义在不同类型上。本书里的 `.is_empty()` 调用落在 `String` 上（`String` 自带同名方法），不是直接调用 `str::is_empty`；这里作为 `&str` 常见方法补充。别硬算到 str 头上。",
+    "keywords": [
+      "判空",
+      "空字符串",
+      "is_empty",
+      "长度",
+      "字符串",
+      "isEmpty"
+    ],
+    "docs": "https://doc.rust-lang.org/std/primitive.str.html#method.is_empty",
+    "related": [
+      "str",
+      "string-len",
+      "str-trim",
+      "string"
+    ],
+    "supplement": true,
+    "usedIn": []
+  },
+  {
+    "id": "to-string",
+    "name": "to_string",
+    "fullName": "ToString::to_string",
+    "kind": "trait 方法",
+    "group": "方法与函数",
+    "owner": "ToString",
+    "signature": "fn to_string(&self) -> String",
+    "summary": "把值转换成拥有所有权的 String。字符串字面量、数字等实现了 Display 的类型都能调用它；它来自 ToString trait。",
+    "example": "fn main() {\n    let a = \"hello\".to_string();\n    assert_eq!(a, \"hello\");\n\n    let b = 42.to_string();\n    assert_eq!(b, \"42\");\n\n    let c = 3.5.to_string();\n    assert_eq!(c, \"3.5\");\n\n    let d = 'x'.to_string();\n    assert_eq!(d, \"x\");\n\n    assert_eq!(a, String::from(\"hello\"));\n}",
+    "note": "ToString 在 prelude 里，不用手动 use。标准库为所有实现了 Display 的类型 blanket 实现 ToString，所以自己写类型时实现 Display 就能免费得到 to_string()。\"hi\".to_string() 和 String::from(\"hi\") 都得到 String，选顺手的写法就行。",
+    "keywords": [
+      "转字符串",
+      "转换为字符串",
+      "to_string",
+      "ToString",
+      "String",
+      "Display",
+      "格式化"
+    ],
+    "docs": "https://doc.rust-lang.org/std/string/trait.ToString.html#tymethod.to_string",
+    "usedIn": [
+      {
+        "label": "8.2 使用字符串存储 UTF-8 编码的文本",
+        "href": "ch08-02-使用字符串存储 UTF-8 编码的文本.html"
+      },
+      {
+        "label": "10.2 trait：定义共享的行为",
+        "href": "ch10-02-trait 定义共享的行为.html"
+      },
+      {
+        "label": "20.2 高级 trait",
+        "href": "ch20-02-高级 trait.html"
+      },
+      {
+        "label": "20.4 高级函数和闭包",
+        "href": "ch20-04-高级函数和闭包.html"
+      }
+    ],
+    "related": [
+      "tostring-trait",
+      "string",
+      "string-from",
+      "str",
+      "display-trait"
+    ]
+  }
+]

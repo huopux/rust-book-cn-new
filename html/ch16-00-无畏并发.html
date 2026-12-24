@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h1 id="无畏并发"><a id="fearless-concurrency"></a>无畏并发</h1>
 <p>安全且高效地处理并发编程是 Rust 的另一个主要目标。<strong>并发编程</strong>（<em>concurrent programming</em>）是指程序的不同部分独立执行，而<strong>并行编程</strong>（<em>parallel programming</em>）是指程序的不同部分同时执行。随着越来越多的计算机利用多处理器的优势，这两个概念正变得越来越重要。从历史上看，在这些场景下编程一直很困难，也很容易出错。Rust 希望改变这一点。</p>
 <p>起初，Rust 团队认为确保内存安全和防止并发问题是两个相互独立的挑战，需要用不同的方法来解决。随着时间的推移，团队发现所有权和类型系统是一套强有力的工具，既能帮助管理内存安全，也能帮助管理并发问题！通过利用所有权和类型检查，许多并发错误在 Rust 中是编译时错误，而不是运行时错误。因此，Rust 不会让你花大量时间去重现运行时并发 bug 发生的具体情形，而是直接拒绝编译不正确的代码，并给出解释问题的错误。结果是，你可以在开发过程中就修好代码，而不必等到它可能已经部署到生产环境之后。我们给 Rust 的这个特点起了个绰号：<strong>无畏并发</strong>（<em>fearless concurrency</em>）。无畏并发让你能够写出没有诡异 bug 的代码，重构起来也很轻松，不会引入新的 bug。</p>
@@ -226,4 +227,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

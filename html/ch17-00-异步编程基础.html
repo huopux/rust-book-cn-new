@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h1 id="异步编程基础asyncawaitfuture-与流"><a id="fundamentals-of-asynchronous-programming-async-await-futures-and-streams"></a>异步编程基础：async、await、future 与流</h1>
 <p>我们要求计算机完成的操作，很多都要过一段时间才能结束。如果能在等待这些耗时操作完成时做点别的事，那就方便多了。现代计算机提供两种同时处理多个操作的技术：并行（parallelism）和并发（concurrency）。不过，程序的逻辑大多仍是线性书写的。我们希望能指定程序要执行哪些操作，以及函数可以在哪些位置暂停、让程序的另一部分运行，而不必预先规定每段代码以什么顺序、什么方式执行。<em>异步编程</em>（asynchronous programming）正是一种这样的抽象：我们用可能的暂停点和最终结果来表述代码，而协调的细节由它替我们处理。</p>
 <p>本章承接第 16 章使用线程实现并行与并发的做法，介绍另一种编写代码的方式：Rust 的 future、流，以及用来表达操作如何异步执行的 <code>async</code> 和 <code>await</code> 语法；此外还会介绍实现异步运行时的第三方 crate——运行时是管理和协调异步操作执行的代码。</p>
@@ -266,4 +267,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

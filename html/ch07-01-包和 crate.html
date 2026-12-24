@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="包和-crate"><a id="packages-and-crates"></a>包和 crate</h2>
 <p>模块系统的第一部分，我们将介绍包和 crate。</p>
 <p><em>crate</em> 是 Rust 编译器一次考虑的最小代码量。即使你直接运行 <code>rustc</code> 而不是 <code>cargo</code>，只传入一个源代码文件（就像我们在第 1 章的 <a href="ch01-02-Hello%20World.html#rust-program-basics">“Rust 程序基础”</a><!-- ignore --> 中那样），编译器也会把这个文件当作一个 crate。crate 可以包含模块，而模块也可以定义在随 crate 一起编译的其他文件中，我们会在后面的小节里看到这一点。</p>
@@ -232,4 +233,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

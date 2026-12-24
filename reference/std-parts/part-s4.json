@@ -1,0 +1,1007 @@
+[
+  {
+    "id": "debug-trait",
+    "name": "Debug",
+    "fullName": "Debug",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::fmt",
+    "signature": "fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>",
+    "summary": "给开发者看的调试格式。实现它之后，就能用 {:?}、{:#?} 打印值，dbg! 也依赖它；结构体和枚举一般直接 #[derive(Debug)]。",
+    "example": "#[derive(Debug)]\nstruct Point {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let p = Point { x: 1, y: 2 };\n    assert_eq!(format!(\"{:?}\", p), \"Point { x: 1, y: 2 }\");\n    assert_eq!(p.x, 1);\n    assert_eq!(p.y, 2);\n    let pretty = format!(\"{:#?}\", p);\n    assert!(pretty.contains(\"x: 1\"));\n    assert!(pretty.contains(\"y: 2\"));\n    let nums = vec![1, 2, 3];\n    assert_eq!(format!(\"{:?}\", nums), \"[1, 2, 3]\");\n}",
+    "note": "Debug 的输出是给开发者排查问题用的，格式不保证稳定；给最终用户看的文本应该实现 Display。derive(Debug) 要求每个字段都实现了 Debug。",
+    "keywords": [
+      "Debug",
+      "调试格式",
+      "derive",
+      "{:?}",
+      "dbg!",
+      "格式化"
+    ],
+    "docs": "https://doc.rust-lang.org/std/fmt/trait.Debug.html#tymethod.fmt",
+    "usedIn": [
+      {
+        "label": "附录 C：可派生的 trait",
+        "href": "appendix-03-可派生的 trait.html"
+      },
+      {
+        "label": "5.2 一个使用结构体的示例程序",
+        "href": "ch05-02-一个使用结构体的示例程序.html"
+      },
+      {
+        "label": "5.3 方法",
+        "href": "ch05-03-方法.html"
+      },
+      {
+        "label": "11.1 如何编写测试",
+        "href": "ch11-01-如何编写测试.html"
+      },
+      {
+        "label": "13.2 用迭代器处理元素序列",
+        "href": "ch13-02-迭代器.html"
+      }
+    ],
+    "related": [
+      "display-trait",
+      "dbg-macro",
+      "println-macro",
+      "clone-trait"
+    ]
+  },
+  {
+    "id": "display-trait",
+    "name": "Display",
+    "fullName": "Display",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::fmt",
+    "signature": "fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>",
+    "summary": "给最终用户看的文本格式，决定 {} 怎么显示。它不能 derive，要自己写 impl，在 fmt 里用 write! 把内容写入 Formatter。",
+    "example": "use std::fmt;\n\nstruct Point {\n    x: i32,\n    y: i32,\n}\n\nimpl fmt::Display for Point {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        write!(f, \"({}, {})\", self.x, self.y)\n    }\n}\n\nfn main() {\n    let p = Point { x: 1, y: 2 };\n    assert_eq!(format!(\"{}\", p), \"(1, 2)\");\n    assert_eq!(p.to_string(), \"(1, 2)\");\n    println!(\"{p}\");\n}",
+    "note": "{} 走 Display，{:?} 走 Debug，两者是分开的 trait。实现了 Display 会自动得到 ToString，所以能调用 to_string()；但 Display 没有可用的 derive，得手写 impl。",
+    "keywords": [
+      "Display",
+      "显示格式",
+      "格式化",
+      "{}",
+      "to_string",
+      "自定义输出",
+      "trait"
+    ],
+    "docs": "https://doc.rust-lang.org/std/fmt/trait.Display.html#tymethod.fmt",
+    "usedIn": [
+      {
+        "label": "附录 C：可派生的 trait",
+        "href": "appendix-03-可派生的 trait.html"
+      },
+      {
+        "label": "5.2 一个使用结构体的示例程序",
+        "href": "ch05-02-一个使用结构体的示例程序.html"
+      },
+      {
+        "label": "8.2 使用字符串存储 UTF-8 编码的文本",
+        "href": "ch08-02-使用字符串存储 UTF-8 编码的文本.html"
+      },
+      {
+        "label": "10.2 trait：定义共享的行为",
+        "href": "ch10-02-trait 定义共享的行为.html"
+      },
+      {
+        "label": "10.3 生命周期与引用有效性",
+        "href": "ch10-03-生命周期与引用有效性.html"
+      },
+      {
+        "label": "20.2 高级 trait",
+        "href": "ch20-02-高级 trait.html"
+      }
+    ],
+    "related": [
+      "debug-trait",
+      "to-string",
+      "format-macro",
+      "write-macro"
+    ]
+  },
+  {
+    "id": "partial-eq-trait",
+    "name": "PartialEq",
+    "fullName": "PartialEq",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::cmp",
+    "signature": "fn eq(&self, other: &Rhs) -> bool",
+    "summary": "定义 == 和 != 怎么比，是相等比较的 trait。大多数类型 derive(PartialEq) 就够了；浮点数因为有 NaN 只实现 PartialEq，不实现 Eq。",
+    "example": "#[derive(PartialEq, Debug)]\nstruct Point {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let a = Point { x: 1, y: 2 };\n    let b = Point { x: 1, y: 2 };\n    let c = Point { x: 2, y: 1 };\n    assert!(a == b);\n    assert!(a != c);\n    assert!(a.eq(&b));\n    let nan = f64::NAN;\n    assert!(nan != nan); // NaN 和谁都不相等\n}",
+    "note": "“Partial”指不是所有值都能正常比较：NaN != NaN，所以 f64 不满足自反性。assert_eq! 需要 PartialEq + Debug。想要一个没有例外的等价关系（比如拿来当 HashMap 的键），还得实现 Eq。",
+    "keywords": [
+      "PartialEq",
+      "相等比较",
+      "==",
+      "!=",
+      "derive",
+      "NaN",
+      "断言"
+    ],
+    "docs": "https://doc.rust-lang.org/std/cmp/trait.PartialEq.html#tymethod.eq",
+    "usedIn": [
+      {
+        "label": "附录 B：运算符与符号",
+        "href": "appendix-02-运算符与符号.html"
+      },
+      {
+        "label": "附录 C：可派生的 trait",
+        "href": "appendix-03-可派生的 trait.html"
+      },
+      {
+        "label": "11.1 如何编写测试",
+        "href": "ch11-01-如何编写测试.html"
+      },
+      {
+        "label": "13.2 用迭代器处理元素序列",
+        "href": "ch13-02-迭代器.html"
+      },
+      {
+        "label": "20.2 高级 trait",
+        "href": "ch20-02-高级 trait.html"
+      }
+    ],
+    "related": [
+      "eq-trait",
+      "assert-eq-macro",
+      "assert-ne-macro",
+      "hash-trait"
+    ]
+  },
+  {
+    "id": "eq-trait",
+    "name": "Eq",
+    "fullName": "Eq",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::cmp",
+    "signature": "pub trait Eq: PartialEq { }",
+    "summary": "标记 trait，表示这个类型的 == 满足等价关系：每个值都等于自己，比较还对称、可传递。它没有方法；浮点数有 NaN，不能实现 Eq。",
+    "example": "use std::collections::HashSet;\n\n#[derive(Debug, PartialEq, Eq, Hash)]\nstruct Id(u32);\n\nfn main() {\n    let a = Id(7);\n    assert!(a == a); // Eq 要求每个值都等于自身\n    let mut seen = HashSet::new();\n    seen.insert(Id(7));\n    assert!(seen.contains(&Id(7)));\n    assert!(!seen.contains(&Id(8)));\n}",
+    "note": "Eq 是给编译器和其他泛型代码的承诺，没有额外的方法可调。derive(Eq) 时所有字段也得是 Eq；Eq 还要求 PartialEq。HashMap 的键需要 Eq + Hash，BTreeMap 需要 Ord。",
+    "keywords": [
+      "Eq",
+      "等价关系",
+      "相等",
+      "标记 trait",
+      "derive",
+      "HashMap 键"
+    ],
+    "docs": "https://doc.rust-lang.org/std/cmp/trait.Eq.html",
+    "usedIn": [
+      {
+        "label": "附录 C：可派生的 trait",
+        "href": "appendix-03-可派生的 trait.html"
+      }
+    ],
+    "related": [
+      "partial-eq-trait",
+      "hash-trait",
+      "ord-trait"
+    ]
+  },
+  {
+    "id": "partial-ord-trait",
+    "name": "PartialOrd",
+    "fullName": "PartialOrd",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::cmp",
+    "signature": "fn partial_cmp(&self, other: &Rhs) -> Option<Ordering>",
+    "summary": "让类型能用 <、>、<=、>= 比较。核心方法 partial_cmp 返回 Option<Ordering>：Some 表示分出大小，None 表示两者不可比。",
+    "example": "use std::cmp::Ordering;\n\n#[derive(PartialEq, PartialOrd, Debug)]\nstruct Version(u32, u32);\n\nfn main() {\n    let a = Version(1, 2);\n    let b = Version(1, 3);\n    assert!(a < b);\n    assert!(b >= a);\n    assert_eq!(a.partial_cmp(&b), Some(Ordering::Less));\n    let nan = f64::NAN;\n    assert_eq!(nan.partial_cmp(&1.0), None);\n    assert!(!(nan < 1.0));\n}",
+    "note": "浮点数只实现 PartialOrd：NaN 和任何值都不可比，partial_cmp 返回 None，所以别把 a < b 这种比较当成全序来用。derive(PartialOrd) 会按字段声明顺序比较，同时还得 derive(PartialEq)。",
+    "keywords": [
+      "PartialOrd",
+      "偏序",
+      "比较",
+      "<",
+      ">",
+      "partial_cmp",
+      "NaN",
+      "排序"
+    ],
+    "docs": "https://doc.rust-lang.org/std/cmp/trait.PartialOrd.html#tymethod.partial_cmp",
+    "usedIn": [
+      {
+        "label": "附录 B：运算符与符号",
+        "href": "appendix-02-运算符与符号.html"
+      },
+      {
+        "label": "附录 C：可派生的 trait",
+        "href": "appendix-03-可派生的 trait.html"
+      },
+      {
+        "label": "10.1 泛型数据类型",
+        "href": "ch10-01-泛型数据类型.html"
+      },
+      {
+        "label": "10.2 trait：定义共享的行为",
+        "href": "ch10-02-trait 定义共享的行为.html"
+      }
+    ],
+    "related": [
+      "partial-eq-trait",
+      "ord-trait",
+      "ord-cmp"
+    ]
+  },
+  {
+    "id": "ord-trait",
+    "name": "Ord",
+    "fullName": "Ord",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::cmp",
+    "signature": "fn cmp(&self, other: &Self) -> Ordering",
+    "summary": "全序比较：任意两个值都能分出大小，cmp 返回 Ordering，不会出现“不可比”。排序（slice::sort）和要求有序键的 BTreeMap、BTreeSet 都需要它。",
+    "example": "use std::cmp::Ordering;\n\n#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]\nstruct Score {\n    points: u32,\n    name: &'static str,\n}\n\nfn main() {\n    let a = Score { points: 90, name: \"a\" };\n    let b = Score { points: 85, name: \"b\" };\n    assert_eq!(a.cmp(&b), Ordering::Greater);\n\n    let mut scores = vec![\n        Score { points: 70, name: \"c\" },\n        Score { points: 90, name: \"a\" },\n    ];\n    scores.sort();\n    assert_eq!(scores[0].points, 70);\n    assert_eq!(a.max(b).points, 90);\n}",
+    "note": "Ord 是 Eq + PartialOrd 的子 trait，derive(Ord) 时通常也要一起 derive 这三个。derive 的比较顺序跟字段声明顺序一致，字段先后会改变大小关系；手写 impl 时 cmp 的结果必须和 partial_cmp、eq 保持一致。",
+    "keywords": [
+      "Ord",
+      "全序",
+      "排序",
+      "cmp",
+      "Ordering",
+      "derive",
+      "BTreeMap"
+    ],
+    "docs": "https://doc.rust-lang.org/std/cmp/trait.Ord.html#tymethod.cmp",
+    "usedIn": [
+      {
+        "label": "附录 C：可派生的 trait",
+        "href": "appendix-03-可派生的 trait.html"
+      }
+    ],
+    "related": [
+      "partial-ord-trait",
+      "eq-trait",
+      "ord-cmp",
+      "slice-sort-by-key"
+    ]
+  },
+  {
+    "id": "hash-trait",
+    "name": "Hash",
+    "fullName": "Hash",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::hash",
+    "signature": "fn hash<H>(&self, state: &mut H) where H: Hasher",
+    "summary": "把值交给哈希函数，算出一个散列值，HashMap 和 HashSet 靠它快速定位键。自定义类型一般用 #[derive(Hash)] 就行。",
+    "example": "use std::collections::{HashMap, HashSet};\n\n#[derive(Debug, PartialEq, Eq, Hash)]\nstruct User {\n    id: u32,\n    name: &'static str,\n}\n\nfn main() {\n    let mut scores = HashMap::new();\n    scores.insert(User { id: 1, name: \"alice\" }, 10);\n    let key = User { id: 1, name: \"alice\" };\n    assert_eq!(scores[&key], 10);\n\n    let mut seen = HashSet::new();\n    assert!(seen.insert(\"rust\"));\n    assert!(!seen.insert(\"rust\"));\n    assert!(seen.contains(\"rust\"));\n}",
+    "note": "手写 Hash 时，参与 == 比较的字段必须全部参与哈希——两个相等的值必须得到相同的哈希，否则放进 HashMap 之后就找不到了。derive(Hash) 按字段顺序处理，通常优先用它。",
+    "keywords": [
+      "Hash",
+      "哈希",
+      "散列",
+      "HashSet",
+      "HashMap",
+      "derive",
+      "Hash 与 Eq 一致"
+    ],
+    "docs": "https://doc.rust-lang.org/std/hash/trait.Hash.html#tymethod.hash",
+    "usedIn": [
+      {
+        "label": "附录 C：可派生的 trait",
+        "href": "appendix-03-可派生的 trait.html"
+      }
+    ],
+    "related": [
+      "eq-trait",
+      "hashmap",
+      "hashmap-insert",
+      "hashmap-new"
+    ]
+  },
+  {
+    "id": "default-trait",
+    "name": "Default",
+    "fullName": "Default",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::default",
+    "signature": "fn default() -> Self",
+    "summary": "给类型定一个“默认值”，用 Type::default() 构造。整数默认 0、String 默认空串，自定义结构体可以用 #[derive(Default)] 让每个字段取自己的默认值。",
+    "example": "#[derive(Debug, Default, PartialEq)]\nstruct Config {\n    retries: u32,\n    name: String,\n    verbose: bool,\n}\n\nfn main() {\n    let n: i32 = Default::default();\n    assert_eq!(n, 0);\n    assert_eq!(i32::default(), 0);\n    assert_eq!(String::default(), \"\");\n\n    let c = Config::default();\n    assert_eq!(c, Config { retries: 0, name: String::new(), verbose: false });\n\n    let c2 = Config { retries: 3, ..Default::default() };\n    assert_eq!(c2.retries, 3);\n    assert!(!c2.verbose);\n}",
+    "note": "derive(Default) 只是把每个字段的 default() 加起来实现。枚举要先用 #[default] 标出一个无数据的变体才能 derive(Default)，否则得自己 impl。..Default::default() 是结构体更新语法的常见搭档。",
+    "keywords": [
+      "Default",
+      "默认值",
+      "default",
+      "derive",
+      "结构体更新语法",
+      "i32"
+    ],
+    "docs": "https://doc.rust-lang.org/std/default/trait.Default.html#tymethod.default",
+    "usedIn": [
+      {
+        "label": "附录 C：可派生的 trait",
+        "href": "appendix-03-可派生的 trait.html"
+      }
+    ],
+    "related": [
+      "vec-new",
+      "string-new",
+      "hashmap-new"
+    ]
+  },
+  {
+    "id": "error-trait",
+    "name": "Error",
+    "fullName": "std::error::Error",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::error",
+    "signature": "pub trait Error: Debug + Display { fn source(&self) -> Option<&(dyn Error + 'static)> { ... } }",
+    "summary": "标准库里“错误”的标准 trait，自定义错误类型通常实现它。实现后可以装进 Box<dyn Error> 并用 ? 传播，也可以覆盖 source 串起底层错误。",
+    "example": "use std::error::Error;\nuse std::fmt;\nuse std::num::ParseIntError;\n\n#[derive(Debug)]\nstruct AgeError {\n    input: String,\n    source: ParseIntError,\n}\n\nimpl fmt::Display for AgeError {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        write!(f, \"invalid age: {:?}\", self.input)\n    }\n}\n\nimpl Error for AgeError {\n    fn source(&self) -> Option<&(dyn Error + 'static)> {\n        Some(&self.source)\n    }\n}\n\nfn parse_age(s: &str) -> Result<u32, Box<dyn Error>> {\n    let n: u32 = s\n        .parse()\n        .map_err(|e| AgeError { input: s.to_string(), source: e })?;\n    if n > 150 {\n        return Err(format!(\"age {n} is too large\").into());\n    }\n    Ok(n)\n}\n\nfn main() {\n    assert_eq!(parse_age(\"42\").unwrap(), 42);\n\n    let err = parse_age(\"abc\").unwrap_err();\n    assert_eq!(err.to_string(), \"invalid age: \\\"abc\\\"\");\n    assert!(err.source().is_some());\n    assert_eq!(err.source().unwrap().to_string(), \"invalid digit found in string\");\n\n    let err = parse_age(\"200\").unwrap_err();\n    assert_eq!(err.to_string(), \"age 200 is too large\");\n}",
+    "note": "错误类型必须同时实现 Debug 和 Display，否则不能 impl Error。Box<dyn Error> 可以装下任何实现了 Error 的具体错误；source() 默认返回 None，想保留错误链就自己实现它。",
+    "keywords": [
+      "Error",
+      "错误",
+      "错误处理",
+      "Box<dyn Error>",
+      "source",
+      "自定义错误",
+      "trait 对象"
+    ],
+    "docs": "https://doc.rust-lang.org/std/error/trait.Error.html#method.source",
+    "usedIn": [
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      },
+      {
+        "label": "12.3 重构改进模块性和错误处理",
+        "href": "ch12-03-改进错误处理与模块化.html"
+      },
+      {
+        "label": "12.5 处理环境变量",
+        "href": "ch12-05-使用环境变量.html"
+      },
+      {
+        "label": "12.6 将错误信息重定向到标准错误",
+        "href": "ch12-06-将错误输出到标准错误.html"
+      },
+      {
+        "label": "13.3 改进 I/O 项目",
+        "href": "ch13-03-改进我们的 IO 项目.html"
+      }
+    ],
+    "related": [
+      "io-error",
+      "error-kind",
+      "result-unwrap",
+      "from-trait"
+    ]
+  },
+  {
+    "id": "println-macro",
+    "name": "println!",
+    "fullName": "println!",
+    "kind": "宏",
+    "group": "宏",
+    "owner": "std",
+    "signature": "println!(格式字符串, 参数...)",
+    "summary": "打印到标准输出（stdout）并自动换行。{} 里填要显示的值，{:?} 用 Debug 格式；它是宏不是函数，第一个参数必须是格式字符串字面量。",
+    "example": "fn main() {\n    let nums = [1, 2, 3];\n    let sum: i32 = nums.iter().sum();\n    assert_eq!(sum, 6);\n    println!(\"{nums:?} 的和是 {sum}\");\n    println!(\"hello, {}!\", \"rust\");\n    println!(\"1 + 2 = {}\", 1 + 2);\n}",
+    "note": "println! 往 stdout 写，重定向输出会把它带走；错误和诊断信息用 eprintln!。它不返回值（()），要拿到拼好的文本用 format!。写 stdout 失败时它会 panic。",
+    "keywords": [
+      "println!",
+      "打印",
+      "输出",
+      "标准输出",
+      "stdout",
+      "格式化",
+      "换行"
+    ],
+    "docs": "https://doc.rust-lang.org/std/macro.println.html",
+    "usedIn": [
+      {
+        "label": "1.2 Hello, World",
+        "href": "ch01-02-Hello World.html"
+      },
+      {
+        "label": "第 2 章 编写猜数字游戏",
+        "href": "ch02-00-编写猜数字游戏.html"
+      },
+      {
+        "label": "3.3 函数",
+        "href": "ch03-03-函数.html"
+      },
+      {
+        "label": "5.2 一个使用结构体的示例程序",
+        "href": "ch05-02-一个使用结构体的示例程序.html"
+      },
+      {
+        "label": "8.1 vector 用来储存一系列的值",
+        "href": "ch08-01-vector 用来储存一系列的值.html"
+      },
+      {
+        "label": "8.3 哈希 map 储存键值对",
+        "href": "ch08-03-哈希 map 储存键值对.html"
+      }
+    ],
+    "related": [
+      "print-macro",
+      "eprintln-macro",
+      "format-macro",
+      "dbg-macro"
+    ]
+  },
+  {
+    "id": "print-macro",
+    "name": "print!",
+    "fullName": "print!",
+    "kind": "宏",
+    "group": "宏",
+    "owner": "std",
+    "signature": "print!(格式字符串, 参数...)",
+    "summary": "打印到标准输出但不自动换行，下一次输出会接在同一行后面。用法和 println! 一样，只是没有结尾的换行。",
+    "example": "fn main() {\n    let label = format!(\"rust-{}\", 2024);\n    assert_eq!(label, \"rust-2024\");\n    print!(\"hello\");\n    print!(\", \");\n    println!(\"world\");\n    print!(\"{label}\");\n    println!();\n}",
+    "note": "print! 不追加换行；stdout 连着终端时通常是行缓冲，没有换行可能不会立刻显示。想马上看到可以调用 std::io::stdout().flush()。它同样接受格式字符串，写失败会 panic。",
+    "keywords": [
+      "print!",
+      "打印",
+      "不换行",
+      "标准输出",
+      "stdout",
+      "格式化"
+    ],
+    "docs": "https://doc.rust-lang.org/std/macro.print.html",
+    "usedIn": [
+      {
+        "label": "20.3 高级类型",
+        "href": "ch20-03-高级类型.html"
+      }
+    ],
+    "related": [
+      "println-macro",
+      "eprintln-macro",
+      "format-macro"
+    ]
+  },
+  {
+    "id": "eprintln-macro",
+    "name": "eprintln!",
+    "fullName": "eprintln!",
+    "kind": "宏",
+    "group": "宏",
+    "owner": "std",
+    "signature": "eprintln!(格式字符串, 参数...)",
+    "summary": "打印到标准错误（stderr）并换行。出错提示、诊断信息适合走这里，这样即使 stdout 被重定向或放进管道，错误仍然会显示在终端上。",
+    "example": "fn main() {\n    let msg = format!(\"error: file {} not found\", \"input.txt\");\n    assert!(msg.starts_with(\"error:\"));\n    eprintln!(\"{msg}\");\n    eprintln!(\"error code: {}\", 404);\n}",
+    "note": "stderr 和 stdout 是两个独立的流，eprintln! 不影响管道里的标准输出。想给用户看的主要结果用 println!；eprintln! 写入失败也会 panic。",
+    "keywords": [
+      "eprintln!",
+      "标准错误",
+      "stderr",
+      "错误输出",
+      "打印",
+      "诊断信息"
+    ],
+    "docs": "https://doc.rust-lang.org/std/macro.eprintln.html",
+    "usedIn": [
+      {
+        "label": "12.6 将错误信息重定向到标准错误",
+        "href": "ch12-06-将错误输出到标准错误.html"
+      },
+      {
+        "label": "13.3 改进 I/O 项目",
+        "href": "ch13-03-改进我们的 IO 项目.html"
+      }
+    ],
+    "related": [
+      "println-macro",
+      "print-macro",
+      "dbg-macro"
+    ]
+  },
+  {
+    "id": "format-macro",
+    "name": "format!",
+    "fullName": "format!",
+    "kind": "宏",
+    "group": "宏",
+    "owner": "std",
+    "signature": "format!(格式字符串, 参数...) -> String",
+    "summary": "按格式字符串拼出一个新的 String，不打印到任何地方。占位符规则和 println! 一样，适合先拼好文本再返回、保存或发送。",
+    "example": "fn main() {\n    let name = \"Rust\";\n    let s = format!(\"Hello, {name}! You are {} years old.\", 10);\n    assert_eq!(s, \"Hello, Rust! You are 10 years old.\");\n\n    assert_eq!(format!(\"{:>5}\", 42), \"   42\");\n    assert_eq!(format!(\"{:.2}\", 3.14159), \"3.14\");\n    assert_eq!(format!(\"{:#?}\", vec![1]), \"[\\n    1,\\n]\");\n}",
+    "note": "format! 返回 String，不往终端写东西；第一个参数必须是字符串字面量。{} 需要 Display，{:?} 需要 Debug。它和 println! 用同一套格式化语法。",
+    "keywords": [
+      "format!",
+      "格式化",
+      "String",
+      "字符串拼接",
+      "占位符",
+      "创建字符串"
+    ],
+    "docs": "https://doc.rust-lang.org/std/macro.format.html",
+    "usedIn": [
+      {
+        "label": "8.2 使用字符串存储 UTF-8 编码的文本",
+        "href": "ch08-02-使用字符串存储 UTF-8 编码的文本.html"
+      },
+      {
+        "label": "10.2 trait：定义共享的行为",
+        "href": "ch10-02-trait 定义共享的行为.html"
+      },
+      {
+        "label": "11.1 如何编写测试",
+        "href": "ch11-01-如何编写测试.html"
+      },
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "println-macro",
+      "write-macro",
+      "to-string",
+      "string"
+    ]
+  },
+  {
+    "id": "vec-macro",
+    "name": "vec!",
+    "fullName": "vec!",
+    "kind": "宏",
+    "group": "宏",
+    "owner": "std",
+    "signature": "vec![元素, ...] 或 vec![值; 数量]",
+    "summary": "创建 Vec 的简写。vec![1, 2, 3] 按列出的元素建表，vec![0; 5] 复制同一个值建出 5 个元素；空向量要配合类型标注。",
+    "example": "fn main() {\n    let mut v = vec![1, 2, 3];\n    assert_eq!(v, [1, 2, 3]);\n    v.push(4);\n    assert_eq!(v.len(), 4);\n\n    let zeros = vec![0; 5];\n    assert_eq!(zeros, vec![0, 0, 0, 0, 0]);\n\n    let words = vec![\"hi\"; 3];\n    assert_eq!(words, [\"hi\", \"hi\", \"hi\"]);\n\n    let empty: Vec<i32> = vec![];\n    assert!(empty.is_empty());\n}",
+    "note": "vec![值; 数量] 会克隆值，元素类型必须实现 Clone，数量不必是编译期常量。注意克隆的是值本身：比如 vec![Rc::new(1); 3] 是三个指向同一份数据的 Rc，不是三份独立数据。",
+    "keywords": [
+      "vec!",
+      "Vec",
+      "动态数组",
+      "向量",
+      "初始化",
+      "vec![0; n]"
+    ],
+    "docs": "https://doc.rust-lang.org/std/macro.vec.html",
+    "usedIn": [
+      {
+        "label": "8.1 vector 用来储存一系列的值",
+        "href": "ch08-01-vector 用来储存一系列的值.html"
+      },
+      {
+        "label": "9.1 panic! 与不可恢复的错误",
+        "href": "ch09-01-panic 与不可恢复的错误.html"
+      },
+      {
+        "label": "13.2 用迭代器处理元素序列",
+        "href": "ch13-02-迭代器.html"
+      },
+      {
+        "label": "16.1 使用线程同时运行代码",
+        "href": "ch16-01-使用线程同时运行代码.html"
+      },
+      {
+        "label": "18.2 用 trait 对象抽象共享行为",
+        "href": "ch18-02-trait 对象.html"
+      },
+      {
+        "label": "20.5 宏",
+        "href": "ch20-05-宏.html"
+      }
+    ],
+    "related": [
+      "vec",
+      "vec-new",
+      "vec-push",
+      "vec-with-capacity"
+    ]
+  },
+  {
+    "id": "assert-macro",
+    "name": "assert!",
+    "fullName": "assert!",
+    "kind": "宏",
+    "group": "宏",
+    "owner": "std",
+    "signature": "assert!(条件, 格式字符串, 参数...)",
+    "summary": "断言括号里的条件是 true，不是就 panic。条件后面可以跟自定义消息和格式化参数；测试和调试时常用，成功时什么都不做。",
+    "example": "fn is_even(n: i32) -> bool {\n    n % 2 == 0\n}\n\nfn main() {\n    assert!(is_even(4));\n    assert!(is_even(0), \"0 也应该算偶数\");\n    let values = [1, 2, 3];\n    assert!(!values.is_empty() && values.len() == 3);\n\n    let total = values.iter().sum::<i32>();\n    assert!(total == 6, \"总和应该是 6，实际是 {}\", total);\n}",
+    "note": "assert! 在 debug 和 release 构建里都会检查，不会被优化掉；只在调试时检查用 debug_assert!。条件必须是 bool。比较两个值建议用 assert_eq! / assert_ne!，失败时会打印两边的值。",
+    "keywords": [
+      "assert!",
+      "断言",
+      "测试",
+      "条件",
+      "panic",
+      "调试断言"
+    ],
+    "docs": "https://doc.rust-lang.org/std/macro.assert.html",
+    "usedIn": [
+      {
+        "label": "11.1 如何编写测试",
+        "href": "ch11-01-如何编写测试.html"
+      },
+      {
+        "label": "20.1 不安全 Rust",
+        "href": "ch20-01-不安全的 Rust.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "assert-eq-macro",
+      "assert-ne-macro",
+      "panic-macro"
+    ]
+  },
+  {
+    "id": "assert-eq-macro",
+    "name": "assert_eq!",
+    "fullName": "assert_eq!",
+    "kind": "宏",
+    "group": "宏",
+    "owner": "std",
+    "signature": "assert_eq!(左值, 右值, 格式字符串, 参数...)",
+    "summary": "断言左右两个值相等（用 == 比较），不相等就 panic，并把两边的值和源码位置打印出来。两个值都必须实现 PartialEq 和 Debug。",
+    "example": "#[derive(Debug, PartialEq)]\nstruct Point {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    assert_eq!(2 + 2, 4);\n    assert_eq!(\"rust\".to_uppercase(), \"RUST\");\n\n    let a = Point { x: 1, y: 2 };\n    let b = Point { x: 1, y: 2 };\n    assert_eq!(a, b);\n    assert_eq!(a, b, \"两点应该相等\");\n\n    let total: i32 = vec![1, 2, 3].iter().sum();\n    assert_eq!(total, 6);\n}",
+    "note": "assert_eq! 在 debug 和 release 构建里都会生效。它只要求 PartialEq + Debug，不要求 Eq，所以浮点数也能用（小心 NaN）。失败时依赖 Debug 把两边的值打印出来，这也是自定义类型要 derive(Debug) 的原因。",
+    "keywords": [
+      "assert_eq!",
+      "断言",
+      "相等",
+      "测试",
+      "PartialEq",
+      "单元测试"
+    ],
+    "docs": "https://doc.rust-lang.org/std/macro.assert_eq.html",
+    "usedIn": [
+      {
+        "label": "4.3 切片 Slice 类型",
+        "href": "ch04-03-切片 Slice 类型.html"
+      },
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      },
+      {
+        "label": "11.1 如何编写测试",
+        "href": "ch11-01-如何编写测试.html"
+      },
+      {
+        "label": "13.2 用迭代器处理元素序列",
+        "href": "ch13-02-迭代器.html"
+      },
+      {
+        "label": "15.2 把智能指针当作常规引用使用",
+        "href": "ch15-02-通过 Deref 实现自动解引用.html"
+      },
+      {
+        "label": "18.3 实现面向对象的设计模式",
+        "href": "ch18-03-面向对象设计模式.html"
+      }
+    ],
+    "related": [
+      "assert-macro",
+      "assert-ne-macro",
+      "partial-eq-trait",
+      "debug-trait"
+    ]
+  },
+  {
+    "id": "assert-ne-macro",
+    "name": "assert_ne!",
+    "fullName": "assert_ne!",
+    "kind": "宏",
+    "group": "宏",
+    "owner": "std",
+    "signature": "assert_ne!(左值, 右值, 格式字符串, 参数...)",
+    "summary": "断言左右两个值不相等，相等就 panic。用法和 assert_eq! 相同，只是比较用的是 !=，失败时同样会打印两边的值。",
+    "example": "fn main() {\n    assert_ne!(2 + 2, 5);\n    assert_ne!(\"rust\", \"RUST\");\n    let a = (1, 2);\n    let b = (1, 3);\n    assert_ne!(a, b);\n    assert_ne!(a.0, b.0 + 1);\n\n    let nan = f64::NAN;\n    assert_ne!(nan, nan); // NaN 不等于自身\n}",
+    "note": "assert_ne! 同样要求 PartialEq + Debug。NaN 不等于包括自己在内的任何值，所以 assert_ne!(f64::NAN, f64::NAN) 会通过——这是浮点数的规则，不是“它们不相等”的普通含义。",
+    "keywords": [
+      "assert_ne!",
+      "断言",
+      "不相等",
+      "测试",
+      "PartialEq"
+    ],
+    "docs": "https://doc.rust-lang.org/std/macro.assert_ne.html",
+    "usedIn": [
+      {
+        "label": "11.1 如何编写测试",
+        "href": "ch11-01-如何编写测试.html"
+      }
+    ],
+    "related": [
+      "assert-macro",
+      "assert-eq-macro",
+      "partial-eq-trait"
+    ]
+  },
+  {
+    "id": "panic-macro",
+    "name": "panic!",
+    "fullName": "panic!",
+    "kind": "宏",
+    "group": "宏",
+    "owner": "std",
+    "signature": "panic!(格式字符串, 参数...)",
+    "summary": "主动让当前线程 panic：带着消息展开调用栈，然后结束这个线程。遇到程序没法继续的错误才用它；普通的可恢复错误应该返回 Result。",
+    "example": "fn main() {\n    std::panic::set_hook(Box::new(|_| {}));\n\n    let result: Result<(), _> = std::panic::catch_unwind(|| -> () {\n        panic!(\"出错了: {}\", 42);\n    });\n    assert!(result.is_err());\n\n    let payload = result.unwrap_err();\n    let msg = payload\n        .downcast_ref::<String>()\n        .map(|s| s.as_str())\n        .or_else(|| payload.downcast_ref::<&str>().copied())\n        .unwrap_or(\"\");\n    assert_eq!(msg, \"出错了: 42\");\n}",
+    "note": "panic! 不是异常机制，默认会展开栈并运行沿途的 Drop。测试里可以用 #[should_panic] 或 catch_unwind 来验证它；示例里用 set_hook 静音了默认的 panic 输出。",
+    "keywords": [
+      "panic!",
+      "panic",
+      "崩溃",
+      "恐慌",
+      "不可恢复错误",
+      "catch_unwind"
+    ],
+    "docs": "https://doc.rust-lang.org/std/macro.panic.html",
+    "usedIn": [
+      {
+        "label": "9.1 panic! 与不可恢复的错误",
+        "href": "ch09-01-panic 与不可恢复的错误.html"
+      },
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      },
+      {
+        "label": "9.3 使用 panic! 还是不用 panic",
+        "href": "ch09-03-使用 panic 还是不用 panic.html"
+      },
+      {
+        "label": "11.1 如何编写测试",
+        "href": "ch11-01-如何编写测试.html"
+      },
+      {
+        "label": "12.3 重构改进模块性和错误处理",
+        "href": "ch12-03-改进错误处理与模块化.html"
+      },
+      {
+        "label": "15.5 RefCell<T> 和内部可变性模式",
+        "href": "ch15-05-RefCell 与内部可变性.html"
+      }
+    ],
+    "related": [
+      "unimplemented-macro",
+      "todo-macro",
+      "assert-macro",
+      "result-unwrap"
+    ]
+  },
+  {
+    "id": "unimplemented-macro",
+    "name": "unimplemented!",
+    "fullName": "unimplemented!",
+    "kind": "宏",
+    "group": "宏",
+    "owner": "std",
+    "signature": "unimplemented!(格式字符串, 参数...)",
+    "summary": "表示“这里还没实现”的占位宏，执行到就 panic，默认消息是 “not implemented”。写原型、或 trait 里暂时不打算实现的方法时用它先把类型补上。",
+    "example": "trait Shape {\n    fn area(&self) -> f64;\n}\n\nstruct Square(f64);\n\nimpl Shape for Square {\n    fn area(&self) -> f64 {\n        self.0 * self.0\n    }\n}\n\nstruct Blob;\n\nimpl Shape for Blob {\n    fn area(&self) -> f64 {\n        unimplemented!(\"Blob 的面积还没实现\")\n    }\n}\n\nfn panic_message(payload: Box<dyn std::any::Any + Send>) -> String {\n    if let Some(s) = payload.downcast_ref::<String>() {\n        s.clone()\n    } else if let Some(s) = payload.downcast_ref::<&str>() {\n        s.to_string()\n    } else {\n        String::new()\n    }\n}\n\nfn main() {\n    std::panic::set_hook(Box::new(|_| {}));\n\n    assert_eq!(Square(3.0).area(), 9.0);\n\n    let result: Result<f64, _> = std::panic::catch_unwind(|| Blob.area());\n    assert!(result.is_err());\n    let msg = panic_message(result.unwrap_err());\n    assert_eq!(msg, \"not implemented: Blob 的面积还没实现\");\n}",
+    "note": "unimplemented! 和 todo! 都是 panic 的简写。区别在语义：unimplemented! 说“没实现”，todo! 说“以后要实现”；默认消息分别是 “not implemented” 和 “not yet implemented”。",
+    "keywords": [
+      "unimplemented!",
+      "未实现",
+      "占位",
+      "panic",
+      "todo",
+      "stub"
+    ],
+    "docs": "https://doc.rust-lang.org/std/macro.unimplemented.html",
+    "usedIn": [
+      {
+        "label": "10.2 trait：定义共享的行为",
+        "href": "ch10-02-trait 定义共享的行为.html"
+      },
+      {
+        "label": "12.3 重构改进模块性和错误处理",
+        "href": "ch12-03-改进错误处理与模块化.html"
+      },
+      {
+        "label": "12.4 采用测试驱动开发完善库的功能",
+        "href": "ch12-04-测试库的功能.html"
+      },
+      {
+        "label": "14.2 将 crate 发布到 Crates.io",
+        "href": "ch14-02-发布到 Crates.io.html"
+      }
+    ],
+    "related": [
+      "todo-macro",
+      "panic-macro",
+      "assert-macro"
+    ]
+  },
+  {
+    "id": "todo-macro",
+    "name": "todo!",
+    "fullName": "todo!",
+    "kind": "宏",
+    "group": "宏",
+    "owner": "std",
+    "signature": "todo!(格式字符串, 参数...)",
+    "summary": "表示“待办、以后要实现”的占位宏，执行到就 panic，默认消息是 “not yet implemented”。先搭代码框架时用它让程序通过类型检查。",
+    "example": "fn compute() -> i32 {\n    todo!(\"稍后实现计算\")\n}\n\nfn main() {\n    std::panic::set_hook(Box::new(|_| {}));\n\n    let result: Result<i32, _> = std::panic::catch_unwind(compute);\n    assert!(result.is_err());\n\n    let payload = result.unwrap_err();\n    let msg = if let Some(s) = payload.downcast_ref::<String>() {\n        s.clone()\n    } else if let Some(s) = payload.downcast_ref::<&str>() {\n        s.to_string()\n    } else {\n        String::new()\n    };\n    assert_eq!(msg, \"not yet implemented: 稍后实现计算\");\n}",
+    "note": "todo! 的返回类型是 !（never），可以放在需要任意返回类型的位置。它和 unimplemented! 一样只是带固定消息的 panic!；正式发布前记得清掉这些占位。",
+    "keywords": [
+      "todo!",
+      "待办",
+      "未完成",
+      "占位",
+      "panic",
+      "原型"
+    ],
+    "docs": "https://doc.rust-lang.org/std/macro.todo.html",
+    "usedIn": [
+      {
+        "label": "6.2 match 控制流运算符",
+        "href": "ch06-02-match 控制流运算符.html"
+      },
+      {
+        "label": "19.2 可反驳性：模式是否会匹配失败",
+        "href": "ch19-02-可反驳性.html"
+      }
+    ],
+    "related": [
+      "unimplemented-macro",
+      "panic-macro",
+      "assert-macro"
+    ]
+  },
+  {
+    "id": "dbg-macro",
+    "name": "dbg!",
+    "fullName": "dbg!",
+    "kind": "宏",
+    "group": "宏",
+    "owner": "std",
+    "signature": "dbg!(表达式, ...)",
+    "summary": "把表达式的值和源码位置打印到标准错误，再把值原样返回。可以直接塞进表达式里看中间结果，比如 let x = dbg!(a + b);。",
+    "example": "#[derive(Debug)]\nstruct Point {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let p = Point { x: 1, y: 2 };\n    let p = dbg!(p);              // 打印并原样拿回所有权\n    assert_eq!(p.x, 1);\n    assert_eq!(p.y, 2);\n\n    let doubled = dbg!(p.x * 2);  // 打印 2，并把 2 赋给 doubled\n    assert_eq!(doubled, 2);\n\n    let v = dbg!(vec![1, 2, 3]);\n    assert_eq!(v.len(), 3);\n}",
+    "note": "dbg! 打印到 stderr，用的是 Debug 格式，会带上文件名、行号和表达式源码。它会取走表达式的所有权再返回，若原值不 Copy，可以写 dbg!(&expr) 借用。它只在调试时用，别忘了删。",
+    "keywords": [
+      "dbg!",
+      "调试",
+      "打印",
+      "stderr",
+      "Debug",
+      "中间值"
+    ],
+    "docs": "https://doc.rust-lang.org/std/macro.dbg.html",
+    "usedIn": [
+      {
+        "label": "5.2 一个使用结构体的示例程序",
+        "href": "ch05-02-一个使用结构体的示例程序.html"
+      },
+      {
+        "label": "12.1 接受命令行参数",
+        "href": "ch12-01-接受命令行参数.html"
+      }
+    ],
+    "related": [
+      "debug-trait",
+      "eprintln-macro",
+      "println-macro",
+      "assert-eq-macro"
+    ]
+  },
+  {
+    "id": "write-macro",
+    "name": "write!",
+    "fullName": "write!",
+    "kind": "宏",
+    "group": "宏",
+    "owner": "std",
+    "signature": "write!(目标, 格式字符串, 参数...) -> Result",
+    "summary": "把格式化后的文本写进第一个参数指定的目标，返回写入操作的 Result。目标既可以是 String（std::fmt::Write），也可以是文件、Vec<u8> 这类字节流（std::io::Write）。",
+    "example": "use std::fmt::Write;\n\nfn main() {\n    let mut out = String::new();\n    write!(out, \"{} + {} = {}\", 1, 2, 3).unwrap();\n    assert_eq!(out, \"1 + 2 = 3\");\n\n    writeln!(out, \"!\").unwrap();\n    assert_eq!(out, \"1 + 2 = 3!\\n\");\n\n    let result = write!(out, \" [{}]\", \"done\");\n    assert!(result.is_ok());\n    assert!(out.ends_with(\"[done]\"));\n}",
+    "note": "write! 不打印到终端，而是往目标里写，必须处理返回的 Result（示例里用 unwrap 只是图省事）。往 String 里写要 use std::fmt::Write；往字节流写要 use std::io::Write。它和 println! 共享格式字符串规则。",
+    "keywords": [
+      "write!",
+      "写入",
+      "格式化写入",
+      "fmt::Write",
+      "io::Write",
+      "String"
+    ],
+    "docs": "https://doc.rust-lang.org/std/macro.write.html",
+    "usedIn": [
+      {
+        "label": "20.2 高级 trait",
+        "href": "ch20-02-高级 trait.html"
+      }
+    ],
+    "related": [
+      "display-trait",
+      "format-macro",
+      "string-push-str",
+      "write-all"
+    ]
+  },
+  {
+    "id": "stringify-macro",
+    "name": "stringify!",
+    "fullName": "stringify!",
+    "kind": "宏",
+    "group": "宏",
+    "owner": "std",
+    "signature": "stringify!(表达式) -> &'static str",
+    "summary": "在编译期把参数里的源码原样变成一个 &'static str，不求值、不运行。写宏时常用它把传入的表达式或标识符转成字符串。",
+    "example": "macro_rules! show {\n    ($e:expr) => {\n        stringify!($e)\n    };\n}\n\nfn main() {\n    let x = 1 + 2;\n    assert_eq!(stringify!(1 + 2), \"1 + 2\");\n    assert_eq!(stringify!(x), \"x\");\n    assert_eq!(show!(a * (b + c)), \"a * (b + c)\");\n    assert_eq!(format!(\"{} = {}\", stringify!(x), x), \"x = 3\");\n}",
+    "note": "stringify! 的结果是编译期确定的字符串字面量，没有运行时开销；空白会被规范化，格式细节不保证稳定，别拿它当序列化用。它得到的是写在源码里的写法，不是求值后的结果——要结果用 format! 或 to_string()。",
+    "keywords": [
+      "stringify!",
+      "源码字符串",
+      "字符串化",
+      "宏",
+      "编译期",
+      "&'static str"
+    ],
+    "docs": "https://doc.rust-lang.org/std/macro.stringify.html",
+    "usedIn": [
+      {
+        "label": "20.5 宏",
+        "href": "ch20-05-宏.html"
+      }
+    ],
+    "related": [
+      "format-macro",
+      "println-macro",
+      "to-string"
+    ]
+  },
+  {
+    "id": "pin-macro",
+    "name": "pin!",
+    "fullName": "pin!",
+    "kind": "宏",
+    "group": "宏",
+    "owner": "std::pin",
+    "signature": "pin!(值) -> Pin<&mut T>",
+    "summary": "在栈上把值固定住，返回借用它的 Pin<&mut T>，保证借用期间值不会被移动。async 代码里 poll 一个未实现 Unpin 的 Future 时常用它，不必像 Box::pin 那样分配到堆上。",
+    "example": "use std::future::Future;\nuse std::pin::pin;\nuse std::task::{Context, Poll, Waker};\n\nfn main() {\n    let mut fut = pin!(async { 21 * 2 });\n    let waker = Waker::noop();\n    let mut cx = Context::from_waker(waker);\n    let out = fut.as_mut().poll(&mut cx);\n    assert_eq!(out, Poll::Ready(42));\n}",
+    "note": "pin! 返回的 Pin 借用了当前作用域里的值，不能带出这个作用域（编译器会拦）；需要逃出作用域就改用 Box::pin。它在 std::pin 模块里，要 use std::pin::pin 或写 std::pin::pin!。另外，T 实现了 Unpin 时，Pin<&mut T> 的行为和 &mut T 差不多。",
+    "keywords": [
+      "pin!",
+      "Pin",
+      "固定",
+      "Unpin",
+      "Future",
+      "async",
+      "原地固定"
+    ],
+    "docs": "https://doc.rust-lang.org/std/pin/macro.pin.html",
+    "usedIn": [
+      {
+        "label": "17.5 深入看看 async 相关的 trait",
+        "href": "ch17-05-async trait.html"
+      }
+    ],
+    "related": [
+      "pin",
+      "poll",
+      "future-trait"
+    ]
+  }
+]

@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h1 id="智能指针"><a id="smart-pointers"></a>智能指针</h1>
 <p><strong>指针</strong>（<em>pointer</em>）是一个包含内存地址的变量，是一种通用概念。这个地址引用，或者说“指向”（points at）某些其他数据。Rust 中最常见的指针是第 4 章介绍过的<strong>引用</strong>（<em>reference</em>）。引用以 <code>&amp;</code> 符号为标志，并借用了它们所指向的值。除了引用数据，引用没有任何其他特殊功能，也没有任何开销。</p>
 <p>另一方面，<strong>智能指针</strong>（<em>smart pointers</em>）是一类数据结构，它们的行为像指针，同时还带有额外的元数据和能力。智能指针的概念并非 Rust 独有：它起源于 C++，也存在于其他语言中。Rust 标准库中定义了各种智能指针，提供了超出引用的功能。为了探索这一通用概念，我们会看几个不同的智能指针示例，其中包括一种<strong>引用计数</strong>（<em>reference counting</em>）智能指针类型。这种指针通过记录所有者的数量，让数据可以有多个所有者；当没有任何所有者剩下时，就清理掉这份数据。</p>
@@ -225,4 +226,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="用迭代器处理元素序列"><a id="processing-a-series-of-items-with-iterators"></a>用迭代器处理元素序列</h2>
 <p>迭代器模式允许你依次对一系列项执行某种任务。迭代器负责遍历每一项的逻辑，并判断序列何时结束。使用迭代器时，你不必自己重新实现这些逻辑。</p>
 <p>在 Rust 中，迭代器是<strong>惰性的</strong>（<em>lazy</em>），意思是除非调用会消费迭代器的方法把它用完，否则它什么也不会做。例如，示例 13-10 中的代码调用定义在 <code>Vec&lt;T&gt;</code> 上的 <code>iter</code> 方法，为 vector <code>v1</code> 中的元素创建了一个迭代器。光凭这段代码本身，它不做任何有用的事。</p>
@@ -419,4 +420,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

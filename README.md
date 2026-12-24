@@ -14,8 +14,17 @@
 
 - 代码语法高亮（浅色 friendly / 夜间 monokai，右上角按钮切换）
 - 每页顶部「← 目录」，底部上一章 / 下一章
+- 右上角「查标准库」（或按 `Ctrl+K`）能按名字查 179 个常用类型、宏、方法、函数和 trait，给出白话解释、最小例子、书中相关小节和官方文档链接
 - `html/全文合订本.html` 一份到底，Ctrl+F 搜全本
 - 站内链接全部走中文文件名，标题带正文锚点，点小标题链接能直接落到对应位置
+
+### 标准库速查（全书版）
+
+点网页右上角的「查标准库」（或按 `Ctrl+K`），输入方法名、类型名或 trait 名就能即时筛选，例如 `push_str`、`String`、`Clone`。结果可以按类别（类型、宏、trait、方法等）筛；在章节页还能切到「本章相关」，只看正文提到的条目。每条结果会列出完整名字、白话解释、可直接运行的最小例子、注意点，以及书中讲它的位置和官方文档链接；还能从「相关条目」跳来跳去。
+
+全书版共 179 条，落在 66 个章节或附录页，分 8 批整理。其中 `Option::expect`、`str::is_empty` 两条是补充条目（本书正文没有直接调用它们，用 `supplement: true` 标出），不硬算章节落点。**这不是完整的标准库手册，也不能代替官方文档**，每条都链回官方文档。
+
+条目数据在 `reference/std-index.json`，由 `reference/std-parts/part-s*.json` 合并而来；改了数据后跑 `python -X utf8 tools/build_std_lookup.py` 会更新网页用的 `html/std-index.js` 并复制脚本样式。`tools/merge_std_index.py` 合并数据，`tools/validate_std_index.py` 检查字段和本地 rustdoc 路径/锚点，`tools/compile_std_examples.py` 逐条编译运行例子（需要本机 rustc 和 rustdoc）。样式和交互脚本在 `assets/std-lookup.css`、`assets/std-lookup.js`；`preview/` 里有三张自动验证截图（桌面浅色、桌面夜间、手机）。
 
 也可以拿 Typora 或 VS Code 打开 `src/` 里的 md 看，代码块、图片都能正常显示。
 
@@ -71,12 +80,13 @@
 3. **正文**：英文新增的小节补译（Modules Cheat Sheet、`let...else`、`?` 用于 `Option`、`Termination`、整章 async/await 等），英文删掉的段落跟着删，改写过的重译；英文新增的后半本整段翻译。
 4. **章号**：跨章引用的编号统一后移（见上表）。
 
-## 质检状态（2026-12-21 收尾）
+## 质检状态（2026-12-24 收尾）
 
 - 逐文件体检：111 篇全部通过，`total issues: 0`
 - 残留英文、围栏配对检查：合计问题 0 条
 - 本地代码块与官方英文线上版逐块比对：骨架不一致 0 处
 - 网页版：114 个 HTML（111 篇章 + 目录页 + 合订本 + missing 页），798 条站内链接全部有落点，缺失锚点 0、缺页 0、图片缺失 0；每篇源文件标题数与输出标题数一致
+- 标准库速查：`tools/validate_std_index.py` 检查 179 条，0 错误 0 提醒；`tools/compile_std_examples.py` 179/179 个例子通过 `rustc --edition 2024` 编译并运行；网页交互测试覆盖打开/搜索/类别筛选/本章相关/相关条目跳转
 
 这些是自动检查，看的是结构、格式和代码骨架，不能代替人工逐句审校。
 

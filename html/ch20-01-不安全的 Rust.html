@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="不安全-rust"><a id="unsafe-rust"></a>不安全 Rust</h2>
 <p>到目前为止，我们讨论过的所有代码，其 Rust 的内存安全保证都是在编译时强制执行的。然而，Rust 内部还隐藏着第二种语言，它不会强制执行这些内存安全保证：这被称为<em>不安全 Rust</em>（unsafe Rust）。它的工作方式和常规 Rust 一样，但赋予了我们额外的超能力。</p>
 <p>不安全 Rust 之所以存在，是因为静态分析本质上是保守的。当编译器试图确定代码是否遵守这些保证时，它宁可拒绝一些有效的程序，也不愿接受一些无效的程序。尽管代码<em>可能</em>没问题，但如果 Rust 编译器没有足够的信息来确认，它就会拒绝这段代码。在这种情况下，你可以用不安全代码告诉编译器：“相信我，我知道自己在做什么。”但请注意，使用不安全 Rust 要自担风险：如果不安全代码使用不当，可能会因内存不安全而出现问题，例如解引用空指针。</p>
@@ -563,4 +564,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

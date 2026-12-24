@@ -1,0 +1,651 @@
+[
+  {
+    "id": "send-trait",
+    "name": "Send",
+    "fullName": "std::marker::Send",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::marker",
+    "signature": "pub unsafe auto trait Send { }",
+    "summary": "`Send` 是标记 trait：实现了它的值，其所有权可以安全地转移到另一个线程。它没有可调用的方法，编译器会自动为合适的类型实现它，比如 `String` 和 `Vec<T>`。",
+    "example": "use std::sync::Arc;\nuse std::thread;\n\nfn assert_send<T: Send>() {}\n\nfn main() {\n    assert_send::<i32>();\n    assert_send::<String>();\n    assert_send::<Vec<u8>>();\n    assert_send::<Arc<Vec<i32>>>();\n\n    let handle = thread::spawn(|| String::from(\"from thread\"));\n    let result = handle.join().unwrap();\n    assert_eq!(result, \"from thread\");\n}",
+    "note": "`Send` 管的是值的所有权能否跨线程转移，`Sync` 管的是共享引用 `&T` 能否被多个线程使用。`Rc<T>` 因为引用计数不是线程安全的而不是 `Send`；手动写 `unsafe impl Send` 时要由你保证安全，通常交给编译器自动判定就好。",
+    "keywords": [
+      "Send",
+      "线程间传递",
+      "标记 trait",
+      "跨线程",
+      "auto trait",
+      "所有权"
+    ],
+    "docs": "https://doc.rust-lang.org/std/marker/trait.Send.html",
+    "usedIn": [
+      {
+        "label": "16.4 使用 Send 和 Sync 的可扩展并发",
+        "href": "ch16-04-可扩展的并发.html"
+      },
+      {
+        "label": "16.3 共享状态并发",
+        "href": "ch16-03-共享状态并发.html"
+      },
+      {
+        "label": "17.5 深入看看 async 相关的 trait",
+        "href": "ch17-05-async trait.html"
+      },
+      {
+        "label": "20.1 不安全 Rust",
+        "href": "ch20-01-不安全的 Rust.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "sync-trait",
+      "arc",
+      "mutex",
+      "thread-spawn",
+      "rc"
+    ]
+  },
+  {
+    "id": "sync-trait",
+    "name": "Sync",
+    "fullName": "std::marker::Sync",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::marker",
+    "signature": "pub unsafe auto trait Sync { }",
+    "summary": "`Sync` 是标记 trait：实现了它的类型可以安全地被多个线程通过共享引用 `&T` 同时访问。它没有方法；某个类型 `T` 实现了 `Sync`，就表示 `&T` 可以安全地发送到另一个线程。",
+    "example": "use std::sync::{Arc, Mutex};\nuse std::thread;\n\nfn assert_sync<T: Sync>() {}\n\nfn main() {\n    assert_sync::<i32>();\n    assert_sync::<String>();\n    assert_sync::<Vec<u8>>();\n    assert_sync::<Mutex<Vec<i32>>>();\n\n    let shared = Arc::new(Mutex::new(Vec::new()));\n    let mut handles = Vec::new();\n    for worker in 0..2 {\n        let shared = Arc::clone(&shared);\n        handles.push(thread::spawn(move || {\n            shared.lock().unwrap().push(worker);\n        }));\n    }\n    for handle in handles {\n        handle.join().unwrap();\n    }\n\n    let mut values = shared.lock().unwrap().clone();\n    values.sort();\n    assert_eq!(values, vec![0, 1]);\n}",
+    "note": "`Send` 和 `Sync` 常一起出现：前者管所有权能否跨线程转移，后者管共享引用能否被多个线程持有。`Rc<T>` 两者都不是，`RefCell<T>` 也不是 `Sync`；需要多线程共享可变状态时常用 `Arc<Mutex<T>>`。",
+    "keywords": [
+      "Sync",
+      "共享引用",
+      "标记 trait",
+      "线程安全",
+      "并发",
+      "auto trait"
+    ],
+    "docs": "https://doc.rust-lang.org/std/marker/trait.Sync.html",
+    "usedIn": [
+      {
+        "label": "16.4 使用 Send 和 Sync 的可扩展并发",
+        "href": "ch16-04-可扩展的并发.html"
+      },
+      {
+        "label": "16.3 共享状态并发",
+        "href": "ch16-03-共享状态并发.html"
+      },
+      {
+        "label": "17.5 深入看看 async 相关的 trait",
+        "href": "ch17-05-async trait.html"
+      },
+      {
+        "label": "20.1 不安全 Rust",
+        "href": "ch20-01-不安全的 Rust.html"
+      }
+    ],
+    "related": [
+      "send-trait",
+      "arc",
+      "mutex",
+      "refcell",
+      "rc"
+    ]
+  },
+  {
+    "id": "sized-trait",
+    "name": "Sized",
+    "fullName": "std::marker::Sized",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::marker",
+    "signature": "pub trait Sized { }",
+    "summary": "`Sized` 表示类型的大小在编译时已知且固定。编译器会自动为所有编译期大小确定的类型实现它，比如 `i32`、`String` 和 `[u8; 4]`；`str`、`[T]` 这类动态大小类型则没有实现。",
+    "example": "fn assert_sized<T: Sized>() {}\n\nfn size_of_generic<T>(value: T) -> usize {\n    let _ = value;\n    std::mem::size_of::<T>()\n}\n\nfn size_of_unsized<T: ?Sized>(value: &T) -> usize {\n    std::mem::size_of_val(value)\n}\n\nfn main() {\n    assert_sized::<i32>();\n    assert_sized::<[u8; 4]>();\n    assert_sized::<String>();\n\n    assert_eq!(size_of_generic(1u8), 1);\n    assert_eq!(std::mem::size_of::<[u8; 4]>(), 4);\n\n    let text: &str = \"hi\";\n    assert_eq!(size_of_unsized(text), 2);\n}",
+    "note": "泛型参数默认带有 `T: Sized` 约束；想接受 `str`、`[T]` 这样的动态大小类型，要写 `T: ?Sized`，并通过 `&T`、`Box<T>` 等指针来使用。`?Sized` 只用来放宽 `Sized` 这个默认约束，并不表示“肯定不是 Sized”。",
+    "keywords": [
+      "Sized",
+      "?Sized",
+      "动态大小类型",
+      "DST",
+      "泛型约束",
+      "trait bound"
+    ],
+    "docs": "https://doc.rust-lang.org/std/marker/trait.Sized.html",
+    "usedIn": [
+      {
+        "label": "20.3 高级类型",
+        "href": "ch20-03-高级类型.html"
+      },
+      {
+        "label": "18.2 用 trait 对象抽象共享行为",
+        "href": "ch18-02-trait 对象.html"
+      },
+      {
+        "label": "附录 B：运算符与符号",
+        "href": "appendix-02-运算符与符号.html"
+      }
+    ],
+    "related": [
+      "box",
+      "pin",
+      "deref-trait",
+      "slice"
+    ]
+  },
+  {
+    "id": "unpin-trait",
+    "name": "Unpin",
+    "fullName": "std::marker::Unpin",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::marker",
+    "signature": "pub auto trait Unpin { }",
+    "summary": "`Unpin` 是自动 trait，表示一个类型不需要靠固定来维持安全：即使被放进 `Pin`，也能安全地拿到 `&mut T` 并移动它。普通的整数、`String`、`Vec<T>` 都实现了 `Unpin`。",
+    "example": "use std::pin::Pin;\n\nfn assert_unpin<T: Unpin>() {}\n\nfn main() {\n    assert_unpin::<i32>();\n    assert_unpin::<String>();\n    assert_unpin::<Vec<u8>>();\n    assert_unpin::<&str>();\n\n    let mut value = 1;\n    let ptr = Pin::new(&mut value);\n    *ptr.get_mut() = 2;\n    assert_eq!(value, 2);\n}",
+    "note": "`Pin` 是包装指针的类型，`Unpin` 是标记 trait，两者不是一回事。`async` 块生成的 future 通常不实现 `Unpin`，所以 `Future::poll` 要接收 `Pin<&mut Self>`；这也是 `pin!` 宏的用武之地。",
+    "keywords": [
+      "Unpin",
+      "Pin",
+      "固定",
+      "自动 trait",
+      "Future",
+      "移动",
+      "pin!"
+    ],
+    "docs": "https://doc.rust-lang.org/std/marker/trait.Unpin.html",
+    "usedIn": [
+      {
+        "label": "17.5 深入看看 async 相关的 trait",
+        "href": "ch17-05-async trait.html"
+      },
+      {
+        "label": "20.4 高级函数和闭包",
+        "href": "ch20-04-高级函数和闭包.html"
+      }
+    ],
+    "related": [
+      "future-trait",
+      "pin",
+      "pin-macro",
+      "send-trait"
+    ]
+  },
+  {
+    "id": "future-trait",
+    "name": "Future",
+    "fullName": "std::future::Future",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::future",
+    "signature": "pub trait Future {\n    type Output;\n\n    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output>;\n}",
+    "summary": "`Future` 表示一个异步计算：它可能还没算完，需要被反复推进，直到产出值。`async fn` 和 `async` 块生成的 future 都实现了它；`.await` 会等待一个 future 完成，实际是让执行器调用它的 `poll` 方法。",
+    "example": "use std::future::Future;\nuse std::pin::pin;\nuse std::task::{Context, Poll, Waker};\n\nasync fn double(n: i32) -> i32 {\n    n * 2\n}\n\nfn main() {\n    let mut future = pin!(double(21));\n    let waker = Waker::noop();\n    let mut cx = Context::from_waker(waker);\n\n    let value = match future.as_mut().poll(&mut cx) {\n        Poll::Ready(value) => Some(value),\n        Poll::Pending => None,\n    };\n    assert_eq!(value, Some(42));\n}",
+    "note": "`poll` 的接收者是 `Pin<&mut Self>`，因为 future 可能保存指向自身数据的引用，移动它会让这些引用失效。`Poll::Pending` 表示“暂时没准备好，稍后再 poll”，不是错误；只有 `Poll::Ready(value)` 才表示算完了。",
+    "keywords": [
+      "Future",
+      "异步",
+      "poll",
+      "async",
+      "await",
+      "Poll",
+      "Pin",
+      "future"
+    ],
+    "docs": "https://doc.rust-lang.org/std/future/trait.Future.html",
+    "usedIn": [
+      {
+        "label": "17.1 Future 与 async 语法",
+        "href": "ch17-01-Future 与 async-await 语法.html"
+      },
+      {
+        "label": "17.3 使用 Future 的更多方式",
+        "href": "ch17-03-使用 Future 的更多方式.html"
+      },
+      {
+        "label": "17.4 流：按顺序排列的 future",
+        "href": "ch17-04-流.html"
+      },
+      {
+        "label": "17.5 深入看看 async 相关的 trait",
+        "href": "ch17-05-async trait.html"
+      }
+    ],
+    "related": [
+      "poll",
+      "context",
+      "pin",
+      "pin-macro",
+      "unpin-trait"
+    ]
+  },
+  {
+    "id": "into-iterator-trait",
+    "name": "IntoIterator",
+    "fullName": "std::iter::IntoIterator",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::iter",
+    "signature": "pub trait IntoIterator {\n    type Item;\n    type IntoIter: Iterator<Item = Self::Item>;\n\n    fn into_iter(self) -> Self::IntoIter;\n}",
+    "summary": "`IntoIterator` 是“能变成迭代器”的 trait，唯一的必需方法是 `into_iter()`，它返回一个实现了 `Iterator` 的迭代器。`for` 循环背后就是它在起作用：`for x in something` 会先调用 `something.into_iter()`。",
+    "example": "fn total<I: IntoIterator<Item = i32>>(iterable: I) -> i32 {\n    let mut sum = 0;\n    for n in iterable {\n        sum += n;\n    }\n    sum\n}\n\nfn main() {\n    let values = vec![1, 2, 3];\n    let mut doubled = Vec::new();\n    for n in values {\n        doubled.push(n * 2);\n    }\n    assert_eq!(doubled, vec![2, 4, 6]);\n    assert_eq!(total(vec![10, 20, 30]), 60);\n\n    let array = [1, 2, 3];\n    let sum: i32 = array.into_iter().sum();\n    assert_eq!(sum, 6);\n}",
+    "note": "`for x in v` 会按值遍历 `v`；如果 `v` 是 `Vec<T>`，循环之后 `v` 已经被移走，不能再用。只想借用元素时写 `for x in &v` 或 `for x in &mut v`，因为引用也实现了 `IntoIterator`。别把它和 `Iterator` 混淆：前者负责“转换成迭代器”，后者负责逐个产出元素。",
+    "keywords": [
+      "IntoIterator",
+      "into_iter",
+      "for 循环",
+      "迭代器",
+      "迭代",
+      "Iterator"
+    ],
+    "docs": "https://doc.rust-lang.org/std/iter/trait.IntoIterator.html",
+    "usedIn": [
+      {
+        "label": "13.2 用迭代器处理元素序列",
+        "href": "ch13-02-迭代器.html"
+      },
+      {
+        "label": "3.5 控制流",
+        "href": "ch03-05-控制流.html"
+      },
+      {
+        "label": "8.1 vector 用来储存一系列的值",
+        "href": "ch08-01-vector 用来储存一系列的值.html"
+      },
+      {
+        "label": "13.3 改进 I/O 项目",
+        "href": "ch13-03-改进我们的 IO 项目.html"
+      }
+    ],
+    "related": [
+      "iterator-trait",
+      "vec-into-iter",
+      "slice-iter",
+      "vec"
+    ]
+  },
+  {
+    "id": "tostring-trait",
+    "name": "ToString",
+    "fullName": "std::string::ToString",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::string",
+    "signature": "pub trait ToString {\n    fn to_string(&self) -> String;\n}",
+    "summary": "`ToString` 提供 `to_string()`，把值格式化成拥有所有权的 `String`。标准库为所有实现了 `Display` 的类型提供了统一的实现，所以能显示成文本的值通常都能调用 `.to_string()`。",
+    "example": "use std::fmt;\n\nstruct Tag(&'static str);\n\nimpl fmt::Display for Tag {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        write!(f, \"<{}>\", self.0)\n    }\n}\n\nfn main() {\n    let number = 42;\n    assert_eq!(number.to_string(), \"42\");\n    assert_eq!(String::from(\"hi\").to_string(), \"hi\");\n    assert_eq!(Tag(\"rust\").to_string(), \"<rust>\");\n}",
+    "note": "自定义类型一般不用手写 `impl ToString`：只要实现 `Display`，就会自动得到 `to_string()`。这和 `String::from` 这类构造不同，`to_string()` 做的是格式化；数字 `42` 会变成 `\"42\"`。",
+    "keywords": [
+      "ToString",
+      "to_string",
+      "Display",
+      "转成字符串",
+      "格式化",
+      "String"
+    ],
+    "docs": "https://doc.rust-lang.org/std/string/trait.ToString.html",
+    "usedIn": [
+      {
+        "label": "10.2 trait：定义共享的行为",
+        "href": "ch10-02-trait 定义共享的行为.html"
+      },
+      {
+        "label": "20.4 高级函数和闭包",
+        "href": "ch20-04-高级函数和闭包.html"
+      },
+      {
+        "label": "8.2 使用字符串存储 UTF-8 编码的文本",
+        "href": "ch08-02-使用字符串存储 UTF-8 编码的文本.html"
+      }
+    ],
+    "related": [
+      "display-trait",
+      "to-string",
+      "string",
+      "format-macro",
+      "str"
+    ]
+  },
+  {
+    "id": "read-trait",
+    "name": "Read",
+    "fullName": "std::io::Read",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::io",
+    "signature": "pub trait Read {\n    // 至少实现 read 或 read_buf 之一\n    fn read(&mut self, buf: &mut [u8]) -> Result<usize, Error> { ... }\n    fn read_to_string(&mut self, buf: &mut String) -> Result<usize, Error> { ... }\n}",
+    "summary": "`Read` 表示能从某个来源读取字节的类型，比如文件、`Cursor` 或 `TcpStream`。核心方法是 `read`，它把字节读进传入的缓冲区并返回实际读取的字节数；`read_to_string` 等便利方法由 trait 的默认实现提供。",
+    "example": "use std::io::{Cursor, Read};\n\nfn main() {\n    let mut cursor = Cursor::new(&b\"hello\"[..]);\n    let mut text = String::new();\n    let n = cursor.read_to_string(&mut text).unwrap();\n    assert_eq!(text, \"hello\");\n    assert_eq!(n, 5);\n\n    let mut buffer = [0u8; 3];\n    let mut cursor = Cursor::new(&b\"abcdef\"[..]);\n    cursor.read_exact(&mut buffer).unwrap();\n    assert_eq!(&buffer, b\"abc\");\n}",
+    "note": "`read` 一次不一定会填满整个缓冲区，想读满指定长度可用 `read_exact`。`read_to_string` 会把内容追加到 `String` 末尾，并在遇到非法 UTF-8 时返回错误；本地 1.99.1 文档要求 `read` 和 `read_buf` 至少实现一个。示例里的 `unwrap()` 出错会 panic，实际项目要处理 `Result`。",
+    "keywords": [
+      "Read",
+      "读取",
+      "输入",
+      "字节",
+      "read_to_string",
+      "std::io",
+      "Cursor"
+    ],
+    "docs": "https://doc.rust-lang.org/std/io/trait.Read.html",
+    "usedIn": [
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      },
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      }
+    ],
+    "related": [
+      "bufread-trait",
+      "bufreader",
+      "read-to-string",
+      "file",
+      "io-error"
+    ]
+  },
+  {
+    "id": "write-trait",
+    "name": "Write",
+    "fullName": "std::io::Write",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::io",
+    "signature": "pub trait Write {\n    fn write(&mut self, buf: &[u8]) -> Result<usize, Error>;\n    fn flush(&mut self) -> Result<(), Error>;\n\n    fn write_all(&mut self, buf: &[u8]) -> Result<(), Error> { ... }\n}",
+    "summary": "`Write` 表示能接收字节并写出的目标，比如 `Vec<u8>`、文件、`TcpStream`。实现者要提供 `write` 和 `flush`；`write_all` 等默认方法会反复调用 `write`，把一整段字节写完。",
+    "example": "use std::io::Write;\n\nfn main() {\n    let mut buf = Vec::new();\n    buf.write_all(b\"hi\").unwrap();\n    buf.write_all(b\" there\").unwrap();\n    assert_eq!(buf, b\"hi there\".to_vec());\n\n    buf.write(b\"!\").unwrap();\n    assert_eq!(String::from_utf8(buf.clone()).unwrap(), \"hi there!\");\n\n    write!(&mut buf, \" {}\", 42).unwrap();\n    buf.flush().unwrap();\n    assert_eq!(String::from_utf8(buf).unwrap(), \"hi there! 42\");\n}",
+    "note": "`write` 返回实际写出的字节数，可能少于传入的长度，所以想写完整段字节通常用 `write_all`。往内存里的 `Vec<u8>` 写不需要 `flush`，但文件、网络流等带缓冲的写入方通常要在合适的时候 `flush`，否则数据可能还留在缓冲区。`write_all` 返回 `Err` 也不代表一个字节都没写，调用时仍要检查结果。",
+    "keywords": [
+      "Write",
+      "写出",
+      "输出",
+      "字节",
+      "write_all",
+      "flush",
+      "std::io"
+    ],
+    "docs": "https://doc.rust-lang.org/std/io/trait.Write.html",
+    "usedIn": [
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      },
+      {
+        "label": "20.3 高级类型",
+        "href": "ch20-03-高级类型.html"
+      }
+    ],
+    "related": [
+      "write-all",
+      "write-macro",
+      "io-result",
+      "bufreader"
+    ]
+  },
+  {
+    "id": "bufread-trait",
+    "name": "BufRead",
+    "fullName": "std::io::BufRead",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::io",
+    "signature": "pub trait BufRead: Read {\n    fn fill_buf(&mut self) -> Result<&[u8], Error>;\n    fn consume(&mut self, amount: usize);\n\n    fn read_line(&mut self, buf: &mut String) -> Result<usize, Error> { ... }\n    fn lines(self) -> Lines<Self> where Self: Sized { ... }\n}",
+    "summary": "`BufRead` 是带内部缓冲的 `Read` 扩展，能高效地按行或按分隔字节读取。它要求实现 `fill_buf` 和 `consume`，并默认提供 `read_line`、`lines` 等方法；`BufReader` 是最常见的实现之一。",
+    "example": "use std::io::{BufRead, BufReader};\n\nfn main() {\n    let mut reader = BufReader::new(&b\"a\\nb\\n\"[..]);\n    let mut first = String::new();\n    let n = reader.read_line(&mut first).unwrap();\n    assert_eq!(first, \"a\\n\");\n    assert_eq!(n, 2);\n\n    let mut rest = Vec::new();\n    for line in reader.lines() {\n        rest.push(line.unwrap());\n    }\n    assert_eq!(rest, vec![\"b\".to_string()]);\n\n    let reader = BufReader::new(&b\"one\\ntwo\\n\"[..]);\n    let lines: Vec<String> = reader.lines().map(|line| line.unwrap()).collect();\n    assert_eq!(lines, vec![\"one\".to_string(), \"two\".to_string()]);\n}",
+    "note": "`read_line` 会把读到的内容追加到传入的 `String`（保留末尾的换行符），返回读取的字节数，读到结尾时返回 0；`lines()` 则会去掉每行末尾的换行符。按行读大文件时记得套一层 `BufReader`，否则每次读可能都要发起系统调用。",
+    "keywords": [
+      "BufRead",
+      "BufReader",
+      "read_line",
+      "lines",
+      "按行读取",
+      "缓冲",
+      "std::io"
+    ],
+    "docs": "https://doc.rust-lang.org/std/io/trait.BufRead.html",
+    "usedIn": [
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "bufreader",
+      "bufread-lines",
+      "read-trait",
+      "bufreader-new"
+    ]
+  },
+  {
+    "id": "derefmut-trait",
+    "name": "DerefMut",
+    "fullName": "std::ops::DerefMut",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::ops",
+    "signature": "pub trait DerefMut: Deref {\n    fn deref_mut(&mut self) -> &mut Self::Target;\n}",
+    "summary": "`DerefMut` 让一个类型能像可变引用一样被解引用，是 `Deref` 的可变版本。它主要用于智能指针和包装类型，比如 `Box<T>`、`RefMut<T>`；实现后，`&mut MyType` 能自动解引用到目标类型并调用其可变方法。",
+    "example": "use std::ops::{Deref, DerefMut};\n\nstruct MyBox<T>(T);\n\nimpl<T> MyBox<T> {\n    fn new(value: T) -> MyBox<T> {\n        MyBox(value)\n    }\n}\n\nimpl<T> Deref for MyBox<T> {\n    type Target = T;\n\n    fn deref(&self) -> &T {\n        &self.0\n    }\n}\n\nimpl<T> DerefMut for MyBox<T> {\n    fn deref_mut(&mut self) -> &mut T {\n        &mut self.0\n    }\n}\n\nfn main() {\n    let mut b = MyBox::new(String::from(\"hello\"));\n    assert_eq!(&*b, \"hello\");\n\n    *b = String::from(\"world\");\n    assert_eq!(&*b, \"world\");\n\n    b.push_str(\"!\");\n    assert_eq!(&*b, \"world!\");\n    assert_eq!(b.len(), 6);\n}",
+    "note": "实现 `DerefMut` 之前必须先实现 `Deref`，并让两者返回同一个 `Target`。只有通过 `&mut` 访问或需要可变解引用时才会用到它；`Pin` 等类型还会对“能否取得可变引用”附加限制。",
+    "keywords": [
+      "DerefMut",
+      "可变解引用",
+      "deref_mut",
+      "Deref",
+      "智能指针",
+      "自动解引用"
+    ],
+    "docs": "https://doc.rust-lang.org/std/ops/trait.DerefMut.html",
+    "usedIn": [
+      {
+        "label": "15.2 把智能指针当作常规引用使用",
+        "href": "ch15-02-通过 Deref 实现自动解引用.html"
+      },
+      {
+        "label": "17.5 深入看看 async 相关的 trait",
+        "href": "ch17-05-async trait.html"
+      }
+    ],
+    "related": [
+      "deref-trait",
+      "box",
+      "pin",
+      "string"
+    ]
+  },
+  {
+    "id": "add-trait",
+    "name": "Add",
+    "fullName": "std::ops::Add",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::ops",
+    "signature": "pub trait Add<Rhs = Self> {\n    type Output;\n\n    fn add(self, rhs: Rhs) -> Self::Output;\n}",
+    "summary": "`Add` 是 `+` 运算符背后的 trait。为一个类型实现 `Add`，就定义了两个这种值相加的结果；`Rhs` 是右操作数类型，默认是 `Self`，`Output` 决定返回类型。",
+    "example": "use std::ops::Add;\n\n#[derive(Debug, Clone, Copy, PartialEq)]\nstruct Point {\n    x: i32,\n    y: i32,\n}\n\nimpl Add for Point {\n    type Output = Point;\n\n    fn add(self, other: Point) -> Point {\n        Point {\n            x: self.x + other.x,\n            y: self.y + other.y,\n        }\n    }\n}\n\nimpl Add<(i32, i32)> for Point {\n    type Output = Point;\n\n    fn add(self, rhs: (i32, i32)) -> Point {\n        Point {\n            x: self.x + rhs.0,\n            y: self.y + rhs.1,\n        }\n    }\n}\n\nfn main() {\n    let a = Point { x: 1, y: 2 };\n    let b = Point { x: 3, y: 4 };\n    assert_eq!(a + b, Point { x: 4, y: 6 });\n    assert_eq!(a + (10, 20), Point { x: 11, y: 22 });\n    assert_eq!(a.y, 2);\n}",
+    "note": "标准 `+` 会把操作数按值交给 `add`，所以实现 `Add` 通常意味着操作数被移动；`Copy` 类型则仍可继续使用。`Rhs` 不写时默认为 `Self`，但也可以像示例那样为 `Point + (i32, i32)` 实现不同的右操作数类型；`+=` 对应的是另一个 trait `AddAssign`。",
+    "keywords": [
+      "Add",
+      "加法",
+      "运算符重载",
+      "+",
+      "std::ops",
+      "Output",
+      "Rhs"
+    ],
+    "docs": "https://doc.rust-lang.org/std/ops/trait.Add.html",
+    "usedIn": [
+      {
+        "label": "20.2 高级 trait",
+        "href": "ch20-02-高级 trait.html"
+      },
+      {
+        "label": "附录 B：运算符与符号",
+        "href": "appendix-02-运算符与符号.html"
+      }
+    ],
+    "related": [
+      "iterator-sum",
+      "default-trait",
+      "deref-trait"
+    ]
+  },
+  {
+    "id": "fn-trait",
+    "name": "Fn",
+    "fullName": "std::ops::Fn",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::ops",
+    "signature": "pub trait Fn<Args>: FnMut<Args>\nwhere\n    Args: Tuple,\n{\n    extern \"rust-call\" fn call(&self, args: Args) -> Self::Output;\n}",
+    "summary": "`Fn` 是三种可调用 trait 中最严格的一种：实现它的闭包不改变也不移出捕获的值，因此可以通过共享引用 `&self` 被反复调用。接收 `F: Fn(i32) -> i32` 这样约束的函数，可以接受任何不修改环境的闭包或函数指针。",
+    "example": "fn apply<F: Fn(i32) -> i32>(f: F, value: i32) -> i32 {\n    f(value)\n}\n\nfn add_one(x: i32) -> i32 {\n    x + 1\n}\n\nfn main() {\n    let factor = 3;\n    let multiply = |x: i32| x * factor;\n    assert_eq!(apply(&multiply, 4), 12);\n    assert_eq!(apply(&multiply, 5), 15);\n    assert_eq!(multiply(2), 6);\n\n    assert_eq!(apply(add_one, 41), 42);\n    let pointer: fn(i32) -> i32 = add_one;\n    assert_eq!(apply(pointer, 1), 2);\n}",
+    "note": "三个 trait 的关系是 `Fn: FnMut: FnOnce`：每个实现了 `Fn` 的闭包也能当 `FnMut` 和 `FnOnce` 用。普通函数和函数指针实现了全部三个。稳定 Rust 里通常写 `F: Fn(i32) -> i32` 这样的约束，不能直接手写 `extern \"rust-call\"` 去实现它；闭包会自动实现对应的 trait。",
+    "keywords": [
+      "Fn",
+      "闭包",
+      "函数指针",
+      "可调用",
+      "trait bound",
+      "call",
+      "std::ops"
+    ],
+    "docs": "https://doc.rust-lang.org/std/ops/trait.Fn.html",
+    "usedIn": [
+      {
+        "label": "13.1 闭包",
+        "href": "ch13-01-闭包.html"
+      },
+      {
+        "label": "20.4 高级函数和闭包",
+        "href": "ch20-04-高级函数和闭包.html"
+      },
+      {
+        "label": "20.3 高级类型",
+        "href": "ch20-03-高级类型.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      }
+    ],
+    "related": [
+      "fnmut-trait",
+      "fnonce-trait",
+      "iterator-map",
+      "option-unwrap-or-else"
+    ]
+  },
+  {
+    "id": "fnmut-trait",
+    "name": "FnMut",
+    "fullName": "std::ops::FnMut",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::ops",
+    "signature": "pub trait FnMut<Args>: FnOnce<Args>\nwhere\n    Args: Tuple,\n{\n    extern \"rust-call\" fn call_mut(&mut self, args: Args) -> Self::Output;\n}",
+    "summary": "`FnMut` 表示可以被调用多次、并且可能修改它捕获的环境的闭包。调用它需要一个可变的 `&mut self`；接收 `F: FnMut(...)` 约束的函数，通常会把闭包参数声明为 `mut` 以便调用。",
+    "example": "fn run_twice<F: FnMut() -> i32>(mut f: F) -> (i32, i32) {\n    (f(), f())\n}\n\nfn main() {\n    let mut count = 0;\n    let pair = run_twice(|| {\n        count += 1;\n        count\n    });\n    assert_eq!(pair, (1, 2));\n    assert_eq!(count, 2);\n\n    let mut step = 10;\n    let mut next = || {\n        step += 1;\n        step\n    };\n    assert_eq!(next(), 11);\n    assert_eq!(next(), 12);\n    assert_eq!(step, 12);\n\n    let mut values = vec![3, 1, 2];\n    values.sort_by_key(|x| -x);\n    assert_eq!(values, vec![3, 2, 1]);\n}",
+    "note": "`FnMut` 比 `Fn` 宽松、比 `FnOnce` 严格：可变借用捕获值的闭包只实现 `FnMut` 和 `FnOnce`，不实现 `Fn`。`sort_by_key` 这类会多次调用闭包的方法要求 `FnMut`；如果只需要调用一次，可以放宽为 `FnOnce`。",
+    "keywords": [
+      "FnMut",
+      "闭包",
+      "可变捕获",
+      "sort_by_key",
+      "可调用",
+      "call_mut",
+      "std::ops"
+    ],
+    "docs": "https://doc.rust-lang.org/std/ops/trait.FnMut.html",
+    "usedIn": [
+      {
+        "label": "13.1 闭包",
+        "href": "ch13-01-闭包.html"
+      },
+      {
+        "label": "20.4 高级函数和闭包",
+        "href": "ch20-04-高级函数和闭包.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      }
+    ],
+    "related": [
+      "fn-trait",
+      "fnonce-trait",
+      "slice-sort-by-key",
+      "iterator-map"
+    ]
+  },
+  {
+    "id": "fnonce-trait",
+    "name": "FnOnce",
+    "fullName": "std::ops::FnOnce",
+    "kind": "trait",
+    "group": "trait",
+    "owner": "std::ops",
+    "signature": "pub trait FnOnce<Args>\nwhere\n    Args: Tuple,\n{\n    type Output;\n\n    extern \"rust-call\" fn call_once(self, args: Args) -> Self::Output;\n}",
+    "summary": "`FnOnce` 表示只能被调用一次的闭包；它会把 `self` 按值拿走，因此可以消费（移出）捕获的变量。所有闭包至少都实现了 `FnOnce`，`thread::spawn` 这类只调用一次闭包的地方通常接收它加上 `Send`、`'static` 约束。",
+    "example": "fn call_once<F: FnOnce() -> String>(f: F) -> String {\n    f()\n}\n\nfn main() {\n    let name = String::from(\"Rust\");\n    let consume_name = move || name;\n    assert_eq!(call_once(consume_name), \"Rust\");\n\n    let numbers = vec![1, 2, 3];\n    let take_numbers = move || numbers;\n    assert_eq!(take_numbers(), vec![1, 2, 3]);\n}",
+    "note": "`FnOnce` 是三种可调用 trait 里约束最宽松的，`Fn` 和 `FnMut` 都继承自它。只有会把捕获的值移出闭包的闭包（如 `move || name`）才只实现 `FnOnce`；传给需要 `FnOnce` 的函数会把闭包消耗掉，之后不能再次调用。",
+    "keywords": [
+      "FnOnce",
+      "闭包",
+      "只能调用一次",
+      "消费",
+      "move",
+      "thread::spawn",
+      "std::ops"
+    ],
+    "docs": "https://doc.rust-lang.org/std/ops/trait.FnOnce.html",
+    "usedIn": [
+      {
+        "label": "13.1 闭包",
+        "href": "ch13-01-闭包.html"
+      },
+      {
+        "label": "20.4 高级函数和闭包",
+        "href": "ch20-04-高级函数和闭包.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "fn-trait",
+      "fnmut-trait",
+      "thread-spawn",
+      "option-unwrap-or-else"
+    ]
+  }
+]

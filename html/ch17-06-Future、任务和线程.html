@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="汇总起来future任务与线程"><a id="putting-it-all-together-futures-tasks-and-threads"></a>汇总起来：future、任务与线程</h2>
 <p>如<a href="ch16-00-%E6%97%A0%E7%95%8F%E5%B9%B6%E5%8F%91.html">第 16 章</a><!-- ignore -->所见，线程为并发（concurrency）提供了一种路子。这一章又看到了另一种：用 async 搭配 future 和流（stream）。如果你正琢磨什么时候该挑哪个，答案是：看情况！而且在很多场合，选择不是线程 <em>还是</em> async，而是线程 <em>和</em> async 都要。</p>
 <p>几十年来，很多操作系统都提供了基于线程的并发模型，于是很多编程语言也跟着支持它们。不过这些模型并非没有代价。在很多操作系统上，每个线程都要吃掉不少内存。而且只有操作系统和硬件支持时，线程才是个选项。跟主流的桌面和移动电脑不同，有些嵌入式系统压根没有操作系统，自然也就没有线程。</p>
@@ -256,4 +257,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

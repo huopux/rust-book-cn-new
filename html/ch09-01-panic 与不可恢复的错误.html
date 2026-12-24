@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="panic-与不可恢复的错误"><a id="unrecoverable-errors-with-panic"></a><code>panic!</code> 与不可恢复的错误</h2>
 <p>有的时候代码出问题了，而你对此束手无策。对于这种情况，Rust 有 <code>panic!</code>宏。实践中造成 panic 的方式有两种：执行某个会让代码 panic 的操作（比如访问数组末尾之后的位置），或者显式调用 <code>panic!</code> 宏。无论哪种情况，我们都会让程序 panic。默认情况下，这些 panic 会打印一条失败信息，展开并清理栈，然后退出。通过环境变量，你还可以让 Rust 在 panic 发生时显示调用栈，以便更容易地追踪 panic 的来源。</p>
 <blockquote>
@@ -308,4 +309,5 @@ check the backtrace number mentioned in the text below the listing
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="使用-drop-trait-运行清理代码"><a id="running-code-on-cleanup-with-the-drop-trait"></a>使用 <code>Drop</code> Trait 运行清理代码</h2>
 <p>对于智能指针模式来说，第二个重要的 trait 是 <code>Drop</code>，它让你可以自定义当一个值即将离开作用域时会发生什么。你可以为任何类型提供 <code>Drop</code> trait 的实现，这些代码可以用来释放文件或网络连接之类的资源。</p>
 <p>我们在智能指针的背景下介绍 <code>Drop</code>，因为 <code>Drop</code> trait 的功能几乎总是用在实现智能指针的时候。例如，当一个 <code>Box&lt;T&gt;</code> 被丢弃时，它会释放 box 指向的那块堆空间。</p>
@@ -343,4 +344,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

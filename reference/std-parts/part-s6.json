@@ -1,0 +1,914 @@
+[
+  {
+    "id": "option",
+    "name": "Option",
+    "fullName": "Option<T>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::option",
+    "signature": "pub enum Option<T> { None, Some(T) }",
+    "summary": "表示一个值可能存在，也可能不存在。`Some(值)` 表示有值，`None` 表示没有值；查表可能查不到、解析可能没有结果时，常用它来表达。",
+    "example": "fn main() {\n    let some: Option<i32> = Some(42);\n    let none: Option<i32> = None;\n\n    assert_eq!(some.unwrap(), 42);\n    assert_eq!(none.unwrap_or(0), 0);\n    assert!(some.is_some());\n    assert!(none.is_none());\n\n    match some {\n        Some(v) => assert_eq!(v, 42),\n        None => {}\n    }\n}",
+    "note": "`Option<T>` 和 `Result<T, E>` 不同：`None` 不携带错误原因，只表示“没有”。`unwrap`、`expect` 在遇到 `None` 时会 panic；只想取个默认值可以用 `unwrap_or`，想自己处理“没有”的情况可以用 `match` 或 `if let`。",
+    "keywords": [
+      "Option",
+      "Option<T>",
+      "可选值",
+      "Some",
+      "None",
+      "空值",
+      "枚举",
+      "可能不存在"
+    ],
+    "docs": "https://doc.rust-lang.org/std/option/enum.Option.html",
+    "related": [
+      "result",
+      "option-unwrap",
+      "option-expect",
+      "option-unwrap-or-else",
+      "option-take"
+    ],
+    "usedIn": [
+      {
+        "label": "6.1 定义枚举",
+        "href": "ch06-01-定义枚举.html"
+      },
+      {
+        "label": "6.2 match 控制流运算符",
+        "href": "ch06-02-match 控制流运算符.html"
+      },
+      {
+        "label": "6.3 使用 if let 和 let...else 的简洁控制流",
+        "href": "ch06-03-使用 if let 和 let...else 的简洁控制流.html"
+      },
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      },
+      {
+        "label": "10.1 泛型数据类型",
+        "href": "ch10-01-泛型数据类型.html"
+      },
+      {
+        "label": "13.2 用迭代器处理元素序列",
+        "href": "ch13-02-迭代器.html"
+      }
+    ]
+  },
+  {
+    "id": "result",
+    "name": "Result",
+    "fullName": "Result<T, E>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::result",
+    "signature": "pub enum Result<T, E> { Ok(T), Err(E) }",
+    "summary": "表示一次操作的成功或失败。`Ok(值)` 带着成功得到的值，`Err(错误)` 带着失败的信息；解析字符串、读写文件这些可能出错的操作通常返回它。",
+    "example": "fn parse_num(s: &str) -> Result<i32, String> {\n    s.parse::<i32>().map_err(|e| e.to_string())\n}\n\nfn main() {\n    let good: Result<i32, &str> = Ok(7);\n    let bad: Result<i32, &str> = Err(\"too small\");\n\n    assert!(good.is_ok());\n    assert!(bad.is_err());\n    assert_eq!(good.unwrap(), 7);\n    assert_eq!(bad.unwrap_or(-1), -1);\n    assert_eq!(parse_num(\"42\").unwrap(), 42);\n    assert!(parse_num(\"x\").is_err());\n}",
+    "note": "`Ok` 和 `Err` 是 `Result` 的两个变体，不是函数调用。`unwrap`、`expect` 遇到 `Err` 会 panic；`?` 运算符则会把错误提前返回给调用者。错误类型 `E` 可以是你自己定义的枚举，也可以是 `String` 或 `std::io::Error` 等。",
+    "keywords": [
+      "Result",
+      "Result<T, E>",
+      "Ok",
+      "Err",
+      "错误处理",
+      "可恢复错误",
+      "成功或失败",
+      "枚举"
+    ],
+    "docs": "https://doc.rust-lang.org/std/result/enum.Result.html",
+    "related": [
+      "option",
+      "result-unwrap",
+      "result-expect",
+      "result-is-ok",
+      "result-unwrap-or-else"
+    ],
+    "usedIn": [
+      {
+        "label": "第 2 章 编写猜数字游戏",
+        "href": "ch02-00-编写猜数字游戏.html"
+      },
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      },
+      {
+        "label": "9.3 使用 panic! 还是不用 panic",
+        "href": "ch09-03-使用 panic 还是不用 panic.html"
+      },
+      {
+        "label": "12.3 重构改进模块性和错误处理",
+        "href": "ch12-03-改进错误处理与模块化.html"
+      }
+    ]
+  },
+  {
+    "id": "option-unwrap",
+    "name": "unwrap",
+    "fullName": "Option::unwrap",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Option",
+    "signature": "pub const fn unwrap(self) -> T",
+    "summary": "`Option` 是 `Some(v)` 时就把里面的 `v` 取出来；是 `None` 时程序会 panic。适合你确信一定有值、没有值就算程序出错的场合。",
+    "example": "fn main() {\n    let x = Some(10);\n    assert_eq!(x.unwrap(), 10);\n\n    let words = vec![\"a\", \"b\"];\n    assert_eq!(words.first().unwrap(), &\"a\");\n    assert_eq!(Some(\"hi\").map(|s| s.len()).unwrap(), 2);\n}",
+    "note": "如果值是 `None`，`unwrap` 会打印一句错误提示并 panic，不会给你默认值。不确定有没有值时用 `match` 或 `unwrap_or_else`，只想给个兜底值用 `unwrap_or`。",
+    "keywords": [
+      "unwrap",
+      "Option::unwrap",
+      "解包",
+      "取出值",
+      "panic",
+      "Some",
+      "None"
+    ],
+    "docs": "https://doc.rust-lang.org/std/option/enum.Option.html#method.unwrap",
+    "related": [
+      "option",
+      "option-expect",
+      "option-unwrap-or",
+      "option-take",
+      "result-unwrap"
+    ],
+    "usedIn": [
+      {
+        "label": "10.3 生命周期与引用有效性",
+        "href": "ch10-03-生命周期与引用有效性.html"
+      },
+      {
+        "label": "18.3 实现面向对象的设计模式",
+        "href": "ch18-03-面向对象设计模式.html"
+      },
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ]
+  },
+  {
+    "id": "option-expect",
+    "name": "expect",
+    "fullName": "Option::expect",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Option",
+    "signature": "pub const fn expect(self, msg: &str) -> T",
+    "summary": "和 `Option::unwrap` 一样取出 `Some` 里的值，但遇到 `None` 时会 panic，并把 `msg` 一起显示出来，方便定位是哪里出了问题。",
+    "example": "fn main() {\n    let maybe = Some(String::from(\"hello\"));\n    let text = maybe.expect(\"应该有一个字符串\");\n    assert_eq!(text, \"hello\");\n\n    let count = Some(3).expect(\"应该有数字\");\n    assert_eq!(count, 3);\n}",
+    "note": "`msg` 是你自己写的说明，只在 panic 时显示。`expect` 不会把 `None` 变成可处理的错误，它仍然会终止当前线程；真正可能缺少的值更适合用 `match`、`?` 或 `unwrap_or_else` 处理。本书示例没有直接用到 Option::expect，它常和 Result::expect 混，看到 Result 上的调用别错认成 Option。",
+    "keywords": [
+      "expect",
+      "Option::expect",
+      "解包",
+      "panic",
+      "错误信息",
+      "Some",
+      "None"
+    ],
+    "docs": "https://doc.rust-lang.org/std/option/enum.Option.html#method.expect",
+    "related": [
+      "option",
+      "option-unwrap",
+      "option-unwrap-or-else",
+      "result-expect"
+    ],
+    "supplement": true,
+    "usedIn": []
+  },
+  {
+    "id": "option-unwrap-or",
+    "name": "unwrap_or",
+    "fullName": "Option::unwrap_or",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Option",
+    "signature": "pub fn unwrap_or(self, default: T) -> T",
+    "summary": "`Some(v)` 时返回 `v`，`None` 时返回你给的默认值 `default`，不会 panic。想给可能缺少的值准备一个现成的兜底值时用它。",
+    "example": "fn main() {\n    let some: Option<i32> = Some(3);\n    let none: Option<i32> = None;\n\n    assert_eq!(some.unwrap_or(0), 3);\n    assert_eq!(none.unwrap_or(0), 0);\n\n    let name: Option<&str> = None;\n    assert_eq!(name.unwrap_or(\"匿名\"), \"匿名\");\n}",
+    "note": "`default` 是直接传进去的值，不管有没有 `Some` 都会先算出来；如果这个默认值计算起来比较费，或者需要用到错误信息，可以考虑 `unwrap_or_else`。它不会像 `unwrap`、`expect` 那样遇到 `None` 就 panic。",
+    "keywords": [
+      "unwrap_or",
+      "Option::unwrap_or",
+      "默认值",
+      "兜底",
+      "None",
+      "Some"
+    ],
+    "docs": "https://doc.rust-lang.org/std/option/enum.Option.html#method.unwrap_or",
+    "related": [
+      "option",
+      "option-unwrap-or-else",
+      "option-unwrap",
+      "option-expect"
+    ],
+    "usedIn": [
+      {
+        "label": "8.3 哈希 map 储存键值对",
+        "href": "ch08-03-哈希 map 储存键值对.html"
+      }
+    ]
+  },
+  {
+    "id": "option-unwrap-or-else",
+    "name": "unwrap_or_else",
+    "fullName": "Option::unwrap_or_else",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Option",
+    "signature": "pub fn unwrap_or_else<F>(self, f: F) -> T\nwhere\n    F: FnOnce() -> T",
+    "summary": "`Some(v)` 时返回 `v`；`None` 时才调用没有参数的闭包 `f`，用它的返回值当作默认值。适合默认值要临时算、或者希望推迟到真需要时再算的场合。",
+    "example": "fn main() {\n    let some = Some(5);\n    let none: Option<i32> = None;\n    assert_eq!(some.unwrap_or_else(|| 99), 5);\n    assert_eq!(none.unwrap_or_else(|| 42 + 1), 43);\n\n    let mut calls = 0;\n    let _ = Some(1).unwrap_or_else(|| {\n        calls += 1;\n        0\n    });\n    assert_eq!(calls, 0);\n}",
+    "note": "`Option` 的闭包不带参数；`Result` 的 `unwrap_or_else` 闭包则会收到 `Err` 里的错误。闭包只在 `None` 时调用，所以它是“需要时才算默认值”的做法。",
+    "keywords": [
+      "unwrap_or_else",
+      "Option::unwrap_or_else",
+      "闭包",
+      "默认值",
+      "惰性",
+      "None"
+    ],
+    "docs": "https://doc.rust-lang.org/std/option/enum.Option.html#method.unwrap_or_else",
+    "related": [
+      "option",
+      "option-unwrap-or",
+      "result-unwrap-or-else",
+      "option-expect"
+    ],
+    "usedIn": [
+      {
+        "label": "13.1 闭包",
+        "href": "ch13-01-闭包.html"
+      }
+    ]
+  },
+  {
+    "id": "option-copied",
+    "name": "copied",
+    "fullName": "Option::copied",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Option",
+    "signature": "pub const fn copied(self) -> Option<T>\nwhere\n    T: Copy",
+    "summary": "把 `Option<&T>` 变成 `Option<T>`，条件是 `T` 实现了 `Copy`：`Some(&x)` 变成 `Some(x)`，`None` 仍是 `None`。常接在 `.get()` 后面，把借出来的 `&i32` 复制成 `i32`。",
+    "example": "use std::collections::HashMap;\n\nfn main() {\n    let mut scores = HashMap::new();\n    scores.insert(\"Blue\", 10);\n\n    let score: Option<i32> = scores.get(\"Blue\").copied();\n    assert_eq!(score, Some(10));\n\n    let missing: Option<i32> = scores.get(\"Yellow\").copied();\n    assert_eq!(missing, None);\n\n    let x = 5;\n    let by_ref: Option<&i32> = Some(&x);\n    assert_eq!(by_ref.copied(), Some(5));\n}",
+    "note": "`copied` 专门处理 `Option` 里的引用：比如 `scores.get(\"Blue\")` 返回 `Option<&i32>`，`.copied()` 后才变成 `Option<i32>`。它不会把裸的 `i32` 包成 `Option`；`T` 没有实现 `Copy` 时也不能用，遇到 `String` 这类类型可以改用会克隆的 `cloned`。",
+    "keywords": [
+      "copied",
+      "Option::copied",
+      "Copy",
+      "复制",
+      "HashMap",
+      "get",
+      "引用"
+    ],
+    "docs": "https://doc.rust-lang.org/std/option/enum.Option.html#method.copied",
+    "related": [
+      "option",
+      "hashmap-get",
+      "option-as-ref",
+      "copy-trait"
+    ],
+    "usedIn": [
+      {
+        "label": "8.3 哈希 map 储存键值对",
+        "href": "ch08-03-哈希 map 储存键值对.html"
+      }
+    ]
+  },
+  {
+    "id": "option-as-ref",
+    "name": "as_ref",
+    "fullName": "Option::as_ref",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Option",
+    "signature": "pub const fn as_ref(&self) -> Option<&T>",
+    "summary": "借用 `Option` 里的值，把 `Option<T>` 变成装了引用的 `Option<&T>`。原来的 `Option` 不会被消耗，之后还能继续用。",
+    "example": "fn main() {\n    let name: Option<String> = Some(String::from(\"Ferris\"));\n    let borrowed: Option<&String> = name.as_ref();\n    assert_eq!(borrowed.map(|s| s.as_str()), Some(\"Ferris\"));\n\n    assert_eq!(name, Some(String::from(\"Ferris\")));\n    assert_eq!(name.as_ref().unwrap().len(), 6);\n\n    let none: Option<String> = None;\n    assert!(none.as_ref().is_none());\n}",
+    "note": "`as_ref` 只是暂时借用，不会把 `String` 从 `Option` 里移走；想取出所有权可以用 `take` 或 `unwrap`。返回的 `Option<&T>` 借着原值，原值被释放后它也不能再用了。",
+    "keywords": [
+      "as_ref",
+      "Option::as_ref",
+      "借用",
+      "引用",
+      "不转移所有权",
+      "Option<&T>"
+    ],
+    "docs": "https://doc.rust-lang.org/std/option/enum.Option.html#method.as_ref",
+    "related": [
+      "option",
+      "option-copied",
+      "option-take",
+      "option-unwrap"
+    ],
+    "usedIn": [
+      {
+        "label": "18.3 实现面向对象的设计模式",
+        "href": "ch18-03-面向对象设计模式.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ]
+  },
+  {
+    "id": "option-take",
+    "name": "take",
+    "fullName": "Option::take",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Option",
+    "signature": "pub const fn take(&mut self) -> Option<T>",
+    "summary": "把 `Option` 里的值取走，同时把原来的位置变成 `None`。原来的 `Option` 还在，只是之后不再包含那个值，所以变量必须是可变的。",
+    "example": "fn main() {\n    let mut slot = Some(String::from(\"data\"));\n    let taken = slot.take();\n    assert_eq!(taken, Some(String::from(\"data\")));\n    assert_eq!(slot, None);\n\n    let again: Option<String> = slot.take();\n    assert_eq!(again, None);\n    assert_eq!(slot, None);\n}",
+    "note": "`Option::take` 属于 `Option`，会把选项清成 `None`；`Iterator::take(n)` 属于迭代器，只取前 `n` 个元素。两个名字一样，作用完全不同，别搞混。",
+    "keywords": [
+      "take",
+      "Option::take",
+      "取出",
+      "清空",
+      "None",
+      "可变借用"
+    ],
+    "docs": "https://doc.rust-lang.org/std/option/enum.Option.html#method.take",
+    "related": [
+      "option",
+      "option-as-ref",
+      "iterator-take",
+      "option-unwrap"
+    ],
+    "usedIn": [
+      {
+        "label": "18.3 实现面向对象的设计模式",
+        "href": "ch18-03-面向对象设计模式.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ]
+  },
+  {
+    "id": "result-unwrap",
+    "name": "unwrap",
+    "fullName": "Result::unwrap",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Result",
+    "signature": "pub fn unwrap(self) -> T\nwhere\n    E: Debug",
+    "summary": "`Result` 是 `Ok(v)` 时返回里面的 `v`；是 `Err(e)` 时 panic，并在 panic 信息里打印错误值（所以 `E` 必须实现 `Debug`）。",
+    "example": "fn main() {\n    let ok: Result<i32, &str> = Ok(7);\n    assert_eq!(ok.unwrap(), 7);\n\n    let parsed: Result<i32, std::num::ParseIntError> = \"42\".parse();\n    assert_eq!(parsed.unwrap(), 42);\n\n    let text = Ok::<&str, &str>(\"ok\");\n    assert_eq!(text.unwrap(), \"ok\");\n}",
+    "note": "遇到 `Err` 时 `unwrap` 会直接 panic，程序就停下来了。只在确定不会失败，或者失败就该立刻暴露时使用；想让调用者决定怎么处理错误，用 `match`、`?` 或 `unwrap_or_else`。",
+    "keywords": [
+      "unwrap",
+      "Result::unwrap",
+      "解包",
+      "panic",
+      "Ok",
+      "Err",
+      "Debug"
+    ],
+    "docs": "https://doc.rust-lang.org/std/result/enum.Result.html#method.unwrap",
+    "related": [
+      "result",
+      "result-expect",
+      "result-unwrap-or-else",
+      "result-is-ok",
+      "option-unwrap"
+    ],
+    "usedIn": [
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      },
+      {
+        "label": "9.3 使用 panic! 还是不用 panic",
+        "href": "ch09-03-使用 panic 还是不用 panic.html"
+      },
+      {
+        "label": "16.1 使用线程同时运行代码",
+        "href": "ch16-01-使用线程同时运行代码.html"
+      },
+      {
+        "label": "16.3 共享状态并发",
+        "href": "ch16-03-共享状态并发.html"
+      },
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ]
+  },
+  {
+    "id": "result-expect",
+    "name": "expect",
+    "fullName": "Result::expect",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Result",
+    "signature": "pub fn expect(self, msg: &str) -> T\nwhere\n    E: Debug",
+    "summary": "`Ok(v)` 时取出值 `v`；`Err(e)` 时 panic，并显示你给的提示 `msg` 和错误值，方便看出是哪一步失败了。",
+    "example": "fn main() {\n    let ok: Result<i32, &str> = Ok(8);\n    assert_eq!(ok.expect(\"这里应该成功\"), 8);\n\n    let parsed: Result<u32, _> = \"123\".parse();\n    assert_eq!(parsed.expect(\"123 应该是合法的数字\"), 123);\n}",
+    "note": "`expect` 遇到 `Err` 也会 panic，并不会把错误交给调用者。`msg` 是你自己写的说明；`E` 需要实现 `Debug`，因为 panic 信息里会打印错误值。",
+    "keywords": [
+      "expect",
+      "Result::expect",
+      "解包",
+      "panic",
+      "错误信息",
+      "Ok",
+      "Err"
+    ],
+    "docs": "https://doc.rust-lang.org/std/result/enum.Result.html#method.expect",
+    "related": [
+      "result",
+      "result-unwrap",
+      "result-unwrap-or-else",
+      "option-expect",
+      "result-is-ok"
+    ],
+    "usedIn": [
+      {
+        "label": "第 2 章 编写猜数字游戏",
+        "href": "ch02-00-编写猜数字游戏.html"
+      },
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      },
+      {
+        "label": "9.3 使用 panic! 还是不用 panic",
+        "href": "ch09-03-使用 panic 还是不用 panic.html"
+      }
+    ]
+  },
+  {
+    "id": "result-unwrap-or-else",
+    "name": "unwrap_or_else",
+    "fullName": "Result::unwrap_or_else",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Result",
+    "signature": "pub fn unwrap_or_else<F>(self, op: F) -> T\nwhere\n    F: FnOnce(E) -> T",
+    "summary": "`Ok(v)` 时返回 `v`；`Err(e)` 时调用闭包 `op`，把错误值 `e` 传进去，用闭包的返回值作为结果。这样可以从错误里算出兜底值。",
+    "example": "fn main() {\n    let ok: Result<i32, &str> = Ok(10);\n    let mut called = false;\n    assert_eq!(ok.unwrap_or_else(|_| {\n        called = true;\n        0\n    }), 10);\n    assert!(!called);\n\n    let missing: Result<i32, &str> = Err(\"not found\");\n    let value = missing.unwrap_or_else(|e| {\n        assert_eq!(e, \"not found\");\n        -1\n    });\n    assert_eq!(value, -1);\n}",
+    "note": "`Result` 的闭包接收 `Err` 里的错误值，`Option::unwrap_or_else` 的闭包则没有参数。闭包只在 `Err` 时调用，适合记录错误或按错误内容算兜底值；它不像 `?` 那样把错误返回给调用者。",
+    "keywords": [
+      "unwrap_or_else",
+      "Result::unwrap_or_else",
+      "闭包",
+      "错误处理",
+      "兜底",
+      "Err"
+    ],
+    "docs": "https://doc.rust-lang.org/std/result/enum.Result.html#method.unwrap_or_else",
+    "related": [
+      "result",
+      "result-unwrap",
+      "option-unwrap-or-else",
+      "result-expect",
+      "result-is-ok"
+    ],
+    "usedIn": [
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      },
+      {
+        "label": "12.3 重构改进模块性和错误处理",
+        "href": "ch12-03-改进错误处理与模块化.html"
+      },
+      {
+        "label": "12.5 处理环境变量",
+        "href": "ch12-05-使用环境变量.html"
+      },
+      {
+        "label": "12.6 将错误信息重定向到标准错误",
+        "href": "ch12-06-将错误输出到标准错误.html"
+      },
+      {
+        "label": "13.3 改进 I/O 项目",
+        "href": "ch13-03-改进我们的 IO 项目.html"
+      }
+    ]
+  },
+  {
+    "id": "result-is-ok",
+    "name": "is_ok",
+    "fullName": "Result::is_ok",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Result",
+    "signature": "pub const fn is_ok(&self) -> bool",
+    "summary": "检查 `Result` 是不是 `Ok`：是就返回 `true`，是 `Err` 就返回 `false`。只想判断成功与否、不关心里面是什么值时用它。",
+    "example": "fn main() {\n    let ok: Result<i32, String> = Ok(3);\n    let err: Result<i32, String> = Err(String::from(\"失败\"));\n    assert!(ok.is_ok());\n    assert!(!err.is_ok());\n    assert!(err.is_err());\n\n    let parsed: Result<i32, _> = \"12\".parse();\n    assert!(parsed.is_ok());\n    let bad: Result<i32, _> = \"abc\".parse();\n    assert!(!bad.is_ok());\n}",
+    "note": "`is_ok` 只看是不是 `Ok`，不检查成功值本身好不好；对应的方法是 `is_err`。它是 `const fn`，可以在常量里用；想知道具体的值，还是要用 `match` 或 `unwrap` 等方法。",
+    "keywords": [
+      "is_ok",
+      "Result::is_ok",
+      "判断成功",
+      "bool",
+      "is_err",
+      "Ok",
+      "Err"
+    ],
+    "docs": "https://doc.rust-lang.org/std/result/enum.Result.html#method.is_ok",
+    "related": [
+      "result",
+      "result-unwrap",
+      "result-expect",
+      "result-unwrap-or-else"
+    ],
+    "usedIn": [
+      {
+        "label": "12.5 处理环境变量",
+        "href": "ch12-05-使用环境变量.html"
+      },
+      {
+        "label": "12.6 将错误信息重定向到标准错误",
+        "href": "ch12-06-将错误输出到标准错误.html"
+      },
+      {
+        "label": "13.3 改进 I/O 项目",
+        "href": "ch13-03-改进我们的 IO 项目.html"
+      }
+    ]
+  },
+  {
+    "id": "iterator-map",
+    "name": "map",
+    "fullName": "Iterator::map",
+    "kind": "trait 方法",
+    "group": "方法与函数",
+    "owner": "Iterator",
+    "signature": "fn map<B, F>(self, f: F) -> Map<Self, F>\nwhere\n    Self: Sized,\n    F: FnMut(Self::Item) -> B",
+    "summary": "对迭代器里的每个元素调用闭包 `f`，产出一个装着转换结果的新迭代器。它是惰性的：只调用 `map` 不会立刻计算，要等 `collect`、`for` 之类的消费操作才真正执行。",
+    "example": "fn main() {\n    let nums = [1, 2, 3, 4];\n    let doubled: Vec<i32> = nums.iter().map(|x| *x * 2).collect();\n    assert_eq!(doubled, vec![2, 4, 6, 8]);\n\n    let words: Vec<String> = [\"a\", \"bb\"].iter().map(|s| s.to_uppercase()).collect();\n    assert_eq!(words, vec![\"A\".to_string(), \"BB\".to_string()]);\n\n    let nums2 = [1, 2];\n    let mut iter = nums2.iter().map(|x| *x + 1);\n    assert_eq!(iter.next(), Some(2));\n}",
+    "note": "`map` 是惰性适配器，只是记下“每个元素要做什么”，本身不执行，也不会自动把结果收进集合。要和 `collect`、`sum` 或 `for` 循环一起用才会消费迭代器，所以单独写一句 `v.iter().map(...)` 而不用结果，编译器会提醒你。",
+    "keywords": [
+      "map",
+      "Iterator::map",
+      "映射",
+      "转换",
+      "惰性",
+      "闭包",
+      "迭代器"
+    ],
+    "docs": "https://doc.rust-lang.org/std/iter/trait.Iterator.html#method.map",
+    "related": [
+      "iterator-trait",
+      "iterator-filter",
+      "iterator-collect",
+      "option",
+      "iterator-take"
+    ],
+    "usedIn": [
+      {
+        "label": "13.2 用迭代器处理元素序列",
+        "href": "ch13-02-迭代器.html"
+      },
+      {
+        "label": "17.4 流：按顺序排列的 future",
+        "href": "ch17-04-流.html"
+      },
+      {
+        "label": "20.4 高级函数和闭包",
+        "href": "ch20-04-高级函数和闭包.html"
+      },
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      }
+    ]
+  },
+  {
+    "id": "iterator-filter",
+    "name": "filter",
+    "fullName": "Iterator::filter",
+    "kind": "trait 方法",
+    "group": "方法与函数",
+    "owner": "Iterator",
+    "signature": "fn filter<P>(self, predicate: P) -> Filter<Self, P>\nwhere\n    Self: Sized,\n    P: FnMut(&Self::Item) -> bool",
+    "summary": "只保留让条件闭包返回 `true` 的元素，产出一个新的迭代器。闭包拿到的是元素的引用；和 `map` 一样是惰性的，要等消费操作才执行。",
+    "example": "fn main() {\n    let nums = [1, 2, 3, 4, 5, 6];\n    let evens: Vec<i32> = nums.iter().copied().filter(|n| *n % 2 == 0).collect();\n    assert_eq!(evens, vec![2, 4, 6]);\n\n    let words = [\"apple\", \"fig\", \"banana\"];\n    let long: Vec<&str> = words.iter().copied().filter(|w| w.len() > 3).collect();\n    assert_eq!(long, vec![\"apple\", \"banana\"]);\n}",
+    "note": "`filter` 只决定“留不留”，不会改变元素本身；要先把元素转换一下可以先 `map` 再 `filter`。它也是惰性适配器，单独调用不会过滤任何东西，得接 `collect`、`sum` 或 `for` 循环才会生效。",
+    "keywords": [
+      "filter",
+      "Iterator::filter",
+      "过滤",
+      "筛选",
+      "保留",
+      "惰性",
+      "迭代器"
+    ],
+    "docs": "https://doc.rust-lang.org/std/iter/trait.Iterator.html#method.filter",
+    "related": [
+      "iterator-trait",
+      "iterator-map",
+      "iterator-collect",
+      "iterator-take-while",
+      "iterator-next"
+    ],
+    "usedIn": [
+      {
+        "label": "13.2 用迭代器处理元素序列",
+        "href": "ch13-02-迭代器.html"
+      },
+      {
+        "label": "13.3 改进 I/O 项目",
+        "href": "ch13-03-改进我们的 IO 项目.html"
+      }
+    ]
+  },
+  {
+    "id": "iterator-collect",
+    "name": "collect",
+    "fullName": "Iterator::collect",
+    "kind": "trait 方法",
+    "group": "方法与函数",
+    "owner": "Iterator",
+    "signature": "fn collect<B>(self) -> B\nwhere\n    B: FromIterator<Self::Item>,\n    Self: Sized",
+    "summary": "消费迭代器，把里面的所有元素收集进一个集合，比如 `Vec`、`String` 或 `HashMap`。结果是什么类型靠目标类型决定，所以通常需要类型标注或上下文推断。",
+    "example": "fn main() {\n    let nums: Vec<i32> = vec![1, 2, 3, 4]\n        .into_iter()\n        .map(|x| x * x)\n        .filter(|x| *x > 5)\n        .collect();\n    assert_eq!(nums, vec![9, 16]);\n\n    let text: String = [\"Rust\", \" \", \"book\"].into_iter().collect();\n    assert_eq!(text, \"Rust book\");\n\n    let chars: Vec<char> = \"abc\".chars().collect();\n    assert_eq!(chars, vec!['a', 'b', 'c']);\n}",
+    "note": "`collect` 返回的类型不是固定的，要靠类型标注或上下文推断，例如变量声明、函数返回值、`let v: Vec<i32> = iter.collect();` 或 `iter.collect::<Vec<_>>()`。它也是消费操作，调用之后原来的迭代器就不能再用了。",
+    "keywords": [
+      "collect",
+      "Iterator::collect",
+      "收集",
+      "Vec",
+      "FromIterator",
+      "类型标注",
+      "迭代器"
+    ],
+    "docs": "https://doc.rust-lang.org/std/iter/trait.Iterator.html#method.collect",
+    "related": [
+      "iterator-trait",
+      "iterator-map",
+      "iterator-filter",
+      "iterator-sum",
+      "vec"
+    ],
+    "usedIn": [
+      {
+        "label": "12.1 接受命令行参数",
+        "href": "ch12-01-接受命令行参数.html"
+      },
+      {
+        "label": "13.2 用迭代器处理元素序列",
+        "href": "ch13-02-迭代器.html"
+      },
+      {
+        "label": "13.3 改进 I/O 项目",
+        "href": "ch13-03-改进我们的 IO 项目.html"
+      },
+      {
+        "label": "20.4 高级函数和闭包",
+        "href": "ch20-04-高级函数和闭包.html"
+      },
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      }
+    ]
+  },
+  {
+    "id": "iterator-sum",
+    "name": "sum",
+    "fullName": "Iterator::sum",
+    "kind": "trait 方法",
+    "group": "方法与函数",
+    "owner": "Iterator",
+    "signature": "fn sum<S>(self) -> S\nwhere\n    Self: Sized,\n    S: Sum<Self::Item>",
+    "summary": "把迭代器里的所有元素加起来，消费掉整个迭代器并返回总和。元素类型得能相加，空迭代器会得到该类型的零值。",
+    "example": "fn main() {\n    let nums = [1, 2, 3, 4];\n    let total: i32 = nums.iter().copied().sum();\n    assert_eq!(total, 10);\n\n    let total: u32 = [10u32, 20, 30].into_iter().sum();\n    assert_eq!(total, 60);\n\n    let empty: Vec<i32> = Vec::new();\n    let zero: i32 = empty.iter().copied().sum();\n    assert_eq!(zero, 0);\n\n    let floats = [1.5_f64, 2.5];\n    let total: f64 = floats.iter().copied().sum();\n    assert_eq!(total, 4.0);\n}",
+    "note": "`sum` 要消费迭代器，还得知道把结果加进什么类型，所以通常要写 `let total: i32 = ...sum();` 或 `...sum::<i32>()`。它靠 `Sum` trait 工作，自定义类型想用 `sum` 得为它实现这个 trait。",
+    "keywords": [
+      "sum",
+      "Iterator::sum",
+      "求和",
+      "累加",
+      "Sum",
+      "迭代器"
+    ],
+    "docs": "https://doc.rust-lang.org/std/iter/trait.Iterator.html#method.sum",
+    "related": [
+      "iterator-trait",
+      "iterator-collect",
+      "iterator-map",
+      "add-trait"
+    ],
+    "usedIn": [
+      {
+        "label": "13.2 用迭代器处理元素序列",
+        "href": "ch13-02-迭代器.html"
+      },
+      {
+        "label": "18.1 面向对象语言的特征",
+        "href": "ch18-01-什么是面向对象.html"
+      }
+    ]
+  },
+  {
+    "id": "iterator-next",
+    "name": "next",
+    "fullName": "Iterator::next",
+    "kind": "trait 方法",
+    "group": "方法与函数",
+    "owner": "Iterator",
+    "signature": "fn next(&mut self) -> Option<Self::Item>",
+    "summary": "让迭代器往前走一步，返回下一个元素：有就返回 `Some(元素)`，走到头就返回 `None`。每调用一次都会消耗一个元素，所以迭代器变量必须声明为 `mut`。",
+    "example": "fn main() {\n    let nums = vec![10, 20];\n    let mut iter = nums.iter();\n\n    assert_eq!(iter.next(), Some(&10));\n    assert_eq!(iter.next(), Some(&20));\n    assert_eq!(iter.next(), None);\n}",
+    "note": "`next` 的接收者是 `&mut self`，变量没写 `mut` 会编译报错。`for` 循环和 `collect` 等内部都会不断调用 `next`，迭代器就是这样被消费的。",
+    "keywords": [
+      "next",
+      "Iterator::next",
+      "下一个",
+      "逐项取值",
+      "Option",
+      "mut",
+      "迭代器"
+    ],
+    "docs": "https://doc.rust-lang.org/std/iter/trait.Iterator.html#tymethod.next",
+    "related": [
+      "iterator-trait",
+      "iterator-map",
+      "iterator-collect",
+      "iterator-filter",
+      "option"
+    ],
+    "usedIn": [
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      },
+      {
+        "label": "10.3 生命周期与引用有效性",
+        "href": "ch10-03-生命周期与引用有效性.html"
+      },
+      {
+        "label": "13.2 用迭代器处理元素序列",
+        "href": "ch13-02-迭代器.html"
+      },
+      {
+        "label": "13.3 改进 I/O 项目",
+        "href": "ch13-03-改进我们的 IO 项目.html"
+      },
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ]
+  },
+  {
+    "id": "iterator-rev",
+    "name": "rev",
+    "fullName": "Iterator::rev",
+    "kind": "trait 方法",
+    "group": "方法与函数",
+    "owner": "Iterator",
+    "signature": "fn rev(self) -> Rev<Self>\nwhere\n    Self: Sized + DoubleEndedIterator",
+    "summary": "把能双向遍历的迭代器反过来：原来从前往后，现在从后往前。数组、`Vec` 的迭代器和范围都支持这样反着走。",
+    "example": "fn main() {\n    let nums = [1, 2, 3];\n    let backwards: Vec<i32> = nums.iter().copied().rev().collect();\n    assert_eq!(backwards, vec![3, 2, 1]);\n\n    let mut countdown = (1..=3).rev();\n    assert_eq!(countdown.next(), Some(3));\n    assert_eq!(countdown.next(), Some(2));\n    assert_eq!(countdown.next(), Some(1));\n    assert_eq!(countdown.next(), None);\n}",
+    "note": "`rev` 返回的是一个适配器，不会自己循环，要和 `for`、`collect` 等一起用。它要求迭代器实现 `DoubleEndedIterator`，不能双向遍历的迭代器（比如从 `stdin().lines()` 来的那种）没有 `rev` 方法，编译器会报错。",
+    "keywords": [
+      "rev",
+      "Iterator::rev",
+      "反转",
+      "逆序",
+      "DoubleEndedIterator",
+      "迭代器"
+    ],
+    "docs": "https://doc.rust-lang.org/std/iter/trait.Iterator.html#method.rev",
+    "related": [
+      "iterator-trait",
+      "iterator-next",
+      "iterator-map",
+      "vec"
+    ],
+    "usedIn": [
+      {
+        "label": "3.5 控制流",
+        "href": "ch03-05-控制流.html"
+      }
+    ]
+  },
+  {
+    "id": "iterator-take",
+    "name": "take",
+    "fullName": "Iterator::take",
+    "kind": "trait 方法",
+    "group": "方法与函数",
+    "owner": "Iterator",
+    "signature": "fn take(self, n: usize) -> Take<Self>\nwhere\n    Self: Sized",
+    "summary": "产生一个新的迭代器，最多只取前 `n` 个元素，取够就停。原来的迭代器被它接过去，新迭代器本身仍然是惰性的，要消费才会真正取元素。",
+    "example": "fn main() {\n    let first_three: Vec<i32> = (1..).take(3).collect();\n    assert_eq!(first_three, vec![1, 2, 3]);\n\n    let nums = [10, 20, 30, 40];\n    let head: Vec<i32> = nums.iter().copied().take(2).collect();\n    assert_eq!(head, vec![10, 20]);\n\n    let captured: Vec<i32> = [1, 2].into_iter().take(10).collect();\n    assert_eq!(captured, vec![1, 2]);\n\n    let none: Vec<i32> = nums.iter().copied().take(0).collect();\n    assert!(none.is_empty());\n}",
+    "note": "`Iterator::take(n)` 按个数截取前 `n` 个元素，和 `Option::take()` 不是一回事，后者是把选项里的值拿走并留下 `None`。`take` 是惰性适配器，要接 `collect` 或 `for` 才会开始取；它不看元素值，想按条件停用 `take_while`。",
+    "keywords": [
+      "take",
+      "Iterator::take",
+      "前n个",
+      "截取",
+      "惰性",
+      "迭代器"
+    ],
+    "docs": "https://doc.rust-lang.org/std/iter/trait.Iterator.html#method.take",
+    "related": [
+      "iterator-trait",
+      "iterator-take-while",
+      "iterator-next",
+      "option-take"
+    ],
+    "usedIn": [
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ]
+  },
+  {
+    "id": "iterator-take-while",
+    "name": "take_while",
+    "fullName": "Iterator::take_while",
+    "kind": "trait 方法",
+    "group": "方法与函数",
+    "owner": "Iterator",
+    "signature": "fn take_while<P>(self, predicate: P) -> TakeWhile<Self, P>\nwhere\n    Self: Sized,\n    P: FnMut(&Self::Item) -> bool",
+    "summary": "从迭代器开头一直取元素，只要闭包对当前元素返回 `true`；一旦遇到第一个返回 `false` 的元素就立刻停止，后面的元素即使满足条件也不会再取。",
+    "example": "fn main() {\n    let nums = [1, 2, 3, 10, 4];\n    let small: Vec<i32> = nums.iter().copied().take_while(|&n| n < 5).collect();\n    assert_eq!(small, vec![1, 2, 3]);\n\n    let words = [\"a\", \"bb\", \"\", \"ccc\"];\n    let non_empty: Vec<&str> = words.iter().copied().take_while(|s| !s.is_empty()).collect();\n    assert_eq!(non_empty, vec![\"a\", \"bb\"]);\n}",
+    "note": "`take_while` 遇到第一个 `false` 就停，不是把后面满足条件的再捡回来；上面的 `[1, 2, 3, 10, 4]` 结果里没有 `4`。想找出所有满足条件的元素用 `filter`；它和 `take_while` 都是惰性适配器，需要 `collect` 等消费才会执行。",
+    "keywords": [
+      "take_while",
+      "Iterator::take_while",
+      "条件截取",
+      "谓词",
+      "惰性",
+      "迭代器"
+    ],
+    "docs": "https://doc.rust-lang.org/std/iter/trait.Iterator.html#method.take_while",
+    "related": [
+      "iterator-trait",
+      "iterator-take",
+      "iterator-filter",
+      "iterator-map",
+      "iterator-collect"
+    ],
+    "usedIn": [
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      }
+    ]
+  },
+  {
+    "id": "iterator-last",
+    "name": "last",
+    "fullName": "Iterator::last",
+    "kind": "trait 方法",
+    "group": "方法与函数",
+    "owner": "Iterator",
+    "signature": "fn last(self) -> Option<Self::Item>\nwhere\n    Self: Sized",
+    "summary": "消费整个迭代器，返回最后一个元素，包在 `Some` 里；如果迭代器是空的，就返回 `None`。调用后迭代器就被消费掉了。",
+    "example": "fn main() {\n    let nums = [1, 2, 3];\n    assert_eq!(nums.iter().last(), Some(&3));\n    assert_eq!([1, 2, 3].into_iter().last(), Some(3));\n\n    let empty: Vec<i32> = Vec::new();\n    assert_eq!(empty.iter().last(), None);\n\n    let last_char = \"rust\".chars().last();\n    assert_eq!(last_char, Some('t'));\n}",
+    "note": "`last` 会把迭代器走完，开销和元素个数成正比。它返回 `Option`，空迭代器是 `None`，不要直接 `unwrap`，除非你确定一定有元素。想反复取 `Vec` 的最后一个元素，用 `Vec::last()` 更合适，它只借用而不消费。",
+    "keywords": [
+      "last",
+      "Iterator::last",
+      "最后一个",
+      "末尾",
+      "Option",
+      "消费",
+      "迭代器"
+    ],
+    "docs": "https://doc.rust-lang.org/std/iter/trait.Iterator.html#method.last",
+    "related": [
+      "iterator-trait",
+      "iterator-next",
+      "option",
+      "iterator-rev"
+    ],
+    "usedIn": [
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      }
+    ]
+  }
+]

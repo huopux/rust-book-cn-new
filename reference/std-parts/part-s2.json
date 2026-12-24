@@ -1,0 +1,643 @@
+[
+  {
+    "id": "vec",
+    "name": "Vec<T>",
+    "fullName": "Vec<T>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::vec",
+    "signature": "pub struct Vec<T, A = Global> where A: Allocator { /* private fields */ }",
+    "summary": "可增长的同类型元素列表，数据存在堆上。可以用 push 追加、pop 弹出、按下标或 get 读取；离开作用域时自动释放。",
+    "example": "fn main() {\n    let mut v: Vec<i32> = vec![1, 2, 3];\n    v.push(4);\n    assert_eq!(v.len(), 4);\n    assert_eq!(v[0], 1);\n    assert_eq!(v.get(2), Some(&3));\n    assert_eq!(v.pop(), Some(4));\n    assert_eq!(v, [1, 2, 3]);\n}",
+    "note": "Vec<T> 和固定长度的数组 [T; N] 不同：长度可以在运行时增长，内存由 Vec 自己管理。v[i] 越界会 panic，想安全访问用 v.get(i)，它返回 Option<&T>。",
+    "keywords": [
+      "动态数组",
+      "vector",
+      "可变长数组",
+      "集合",
+      "堆",
+      "Vec"
+    ],
+    "docs": "https://doc.rust-lang.org/std/vec/struct.Vec.html",
+    "usedIn": [
+      {
+        "label": "8.1 vector 用来储存一系列的值",
+        "href": "ch08-01-vector 用来储存一系列的值.html"
+      },
+      {
+        "label": "12.4 采用测试驱动开发完善库的功能",
+        "href": "ch12-04-测试库的功能.html"
+      },
+      {
+        "label": "13.2 用迭代器处理元素序列",
+        "href": "ch13-02-迭代器.html"
+      },
+      {
+        "label": "15.5 RefCell<T> 和内部可变性模式",
+        "href": "ch15-05-RefCell 与内部可变性.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "vec-new",
+      "vec-push",
+      "vec-get",
+      "vec-len",
+      "vec-macro"
+    ]
+  },
+  {
+    "id": "hashmap",
+    "name": "HashMap<K, V>",
+    "fullName": "HashMap<K, V>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::collections",
+    "signature": "pub struct HashMap<K, V, S = RandomState, A: Allocator = Global> { /* private fields */ }",
+    "summary": "用键值对存数据的哈希表：每个键对应一个值，按键查找很快。键必须能哈希并且可以比较相等，同一个键只对应一个值。",
+    "example": "use std::collections::HashMap;\n\nfn main() {\n    let mut scores = HashMap::new();\n    scores.insert(String::from(\"Blue\"), 10);\n    scores.insert(String::from(\"Yellow\"), 50);\n    assert_eq!(scores.get(\"Blue\"), Some(&10));\n    assert_eq!(scores.len(), 2);\n    assert_eq!(scores.insert(String::from(\"Blue\"), 25), Some(10));\n    assert_eq!(scores[\"Blue\"], 25);\n}",
+    "note": "HashMap 不在 prelude（预导入）里，要先写 use std::collections::HashMap;。键的类型得实现 Eq 和 Hash；遍历 map 的顺序不确定，不能依赖它。",
+    "keywords": [
+      "哈希表",
+      "哈希 map",
+      "字典",
+      "键值对",
+      "映射",
+      "集合",
+      "HashMap"
+    ],
+    "docs": "https://doc.rust-lang.org/std/collections/struct.HashMap.html",
+    "usedIn": [
+      {
+        "label": "8.3 哈希 map 储存键值对",
+        "href": "ch08-03-哈希 map 储存键值对.html"
+      },
+      {
+        "label": "7.4 使用 use 关键字将名称引入作用域",
+        "href": "ch07-04-使用 use 关键字将名称引入作用域.html"
+      },
+      {
+        "label": "附录 C：可派生的 trait",
+        "href": "appendix-03-可派生的 trait.html"
+      }
+    ],
+    "related": [
+      "hashmap-new",
+      "hashmap-insert",
+      "hashmap-get",
+      "hashmap-entry",
+      "entry-or-insert"
+    ]
+  },
+  {
+    "id": "entry",
+    "name": "Entry",
+    "fullName": "std::collections::hash_map::Entry",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::collections::hash_map",
+    "signature": "pub enum Entry<'a, K: 'a, V: 'a, A: Allocator = Global> {\n    Occupied(OccupiedEntry<'a, K, V, A>),\n    Vacant(VacantEntry<'a, K, V, A>),\n}",
+    "summary": "HashMap::entry 返回的枚举，表示一个键对应的位置：已经有值就是 Occupied，还没有就是 Vacant。配合 match 或 or_insert，可以在一次查找里决定要插入还是修改。",
+    "example": "use std::collections::HashMap;\nuse std::collections::hash_map::Entry;\n\nfn main() {\n    let mut map: HashMap<String, i32> = HashMap::new();\n    if let Entry::Vacant(slot) = map.entry(String::from(\"new\")) {\n        slot.insert(1);\n    }\n    if let Entry::Occupied(mut slot) = map.entry(String::from(\"new\")) {\n        *slot.get_mut() += 1;\n    }\n    assert_eq!(map.get(\"new\"), Some(&2));\n}",
+    "note": "Entry 只是一个借用 map 的“入口”视图，真正插入要调 VacantEntry::insert，修改要调 OccupiedEntry::get_mut。Entry 不在 prelude 里，用 match 时要写 use std::collections::hash_map::Entry;；不想写 match 可以直接用 or_insert。",
+    "keywords": [
+      "Entry",
+      "条目",
+      "Occupied",
+      "Vacant",
+      "entry",
+      "键值对",
+      "哈希 map"
+    ],
+    "docs": "https://doc.rust-lang.org/std/collections/hash_map/enum.Entry.html",
+    "usedIn": [
+      {
+        "label": "8.3 哈希 map 储存键值对",
+        "href": "ch08-03-哈希 map 储存键值对.html"
+      }
+    ],
+    "related": [
+      "hashmap-entry",
+      "entry-or-insert",
+      "hashmap"
+    ]
+  },
+  {
+    "id": "slice-sort-by-key",
+    "name": "sort_by_key",
+    "fullName": "[T]::sort_by_key",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "切片 [T]",
+    "signature": "pub fn sort_by_key<K, F>(&mut self, f: F) where F: FnMut(&T) -> K, K: Ord",
+    "summary": "按闭包算出的键给切片原地排序，直接修改原数据。比如按宽度给矩形排序，就不用自己写比较逻辑。",
+    "example": "fn main() {\n    let mut people = [(\"小明\", 30), (\"小红\", 25), (\"小刚\", 30)];\n    people.sort_by_key(|person| person.1);\n    assert_eq!(people, [(\"小红\", 25), (\"小明\", 30), (\"小刚\", 30)]);\n\n    let mut nums = vec![3, 1, 2];\n    nums.sort_by_key(|n| std::cmp::Reverse(*n));\n    assert_eq!(nums, [3, 2, 1]);\n}",
+    "note": "闭包拿到的是每个元素的 &T，所以示例里的 n 是 &i32，要写 *n 才能取到值。sort_by_key 是稳定排序，键相同的元素保持原来的先后顺序；想从大到小可以用 std::cmp::Reverse 把键反过来。",
+    "keywords": [
+      "排序",
+      "按关键字排序",
+      "闭包",
+      "切片",
+      "稳定排序",
+      "sort_by_key"
+    ],
+    "docs": "https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key",
+    "usedIn": [
+      {
+        "label": "13.1 闭包",
+        "href": "ch13-01-闭包.html"
+      }
+    ],
+    "related": [
+      "slice",
+      "vec",
+      "fnmut-trait"
+    ]
+  },
+  {
+    "id": "vec-new",
+    "name": "new",
+    "fullName": "Vec::new",
+    "kind": "关联函数",
+    "group": "方法与函数",
+    "owner": "Vec<T>",
+    "signature": "pub const fn new() -> Vec<T>",
+    "summary": "创建一个空的 Vec，里面还没有元素，也不分配元素存储空间。之后可以用 push 往里加；元素类型通常由后续用法推断，推断不出来时需要标注。",
+    "example": "fn main() {\n    let mut v: Vec<i32> = Vec::new();\n    assert!(v.is_empty());\n    v.push(10);\n    v.push(20);\n    assert_eq!(v, [10, 20]);\n\n    let words = Vec::<String>::new();\n    assert_eq!(words.len(), 0);\n}",
+    "note": "Vec::new 是关联函数，不接收 self，要用 Vec::new() 调用。空 Vec 的 len 是 0；如果事先知道大概要放多少元素，可以用 Vec::with_capacity 预留空间，减少扩容。",
+    "keywords": [
+      "创建 vector",
+      "空 Vec",
+      "新建",
+      "Vec::new",
+      "动态数组",
+      "关联函数"
+    ],
+    "docs": "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.new",
+    "usedIn": [
+      {
+        "label": "8.1 vector 用来储存一系列的值",
+        "href": "ch08-01-vector 用来储存一系列的值.html"
+      },
+      {
+        "label": "13.1 闭包",
+        "href": "ch13-01-闭包.html"
+      },
+      {
+        "label": "20.5 宏",
+        "href": "ch20-05-宏.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      }
+    ],
+    "related": [
+      "vec",
+      "vec-with-capacity",
+      "vec-push",
+      "vec-macro"
+    ]
+  },
+  {
+    "id": "vec-with-capacity",
+    "name": "with_capacity",
+    "fullName": "Vec::with_capacity",
+    "kind": "关联函数",
+    "group": "方法与函数",
+    "owner": "Vec<T>",
+    "signature": "pub fn with_capacity(capacity: usize) -> Vec<T>",
+    "summary": "创建一个空的 Vec，并预先分配至少能装 capacity 个元素的空间。已知数据量时用它，可以少做几次扩容和搬移。",
+    "example": "fn main() {\n    let mut v = Vec::with_capacity(4);\n    assert!(v.capacity() >= 4);\n    assert_eq!(v.len(), 0);\n    for n in 1..=3 {\n        v.push(n);\n    }\n    assert_eq!(v, [1, 2, 3]);\n}",
+    "note": "capacity（容量）是已经预留的空间，len（长度）才是实际元素个数，所以 with_capacity(4) 之后 len() 仍是 0。文档只保证容量至少是给定的数，实际可能更大，别断言 capacity() 恰好等于 4。",
+    "keywords": [
+      "预分配",
+      "容量",
+      "capacity",
+      "Vec::with_capacity",
+      "扩容",
+      "关联函数"
+    ],
+    "docs": "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.with_capacity",
+    "usedIn": [
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "vec",
+      "vec-new",
+      "vec-push",
+      "vec-len"
+    ]
+  },
+  {
+    "id": "vec-push",
+    "name": "push",
+    "fullName": "Vec::push",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Vec<T>",
+    "signature": "pub fn push(&mut self, value: T)",
+    "summary": "把一个值追加到 Vec 的末尾，长度加一。调用它的 Vec 必须是可变的；空间不够时 Vec 会自动扩容。",
+    "example": "fn main() {\n    let mut v: Vec<String> = Vec::new();\n    v.push(String::from(\"hello\"));\n    let word = String::from(\"world\");\n    v.push(word);\n    assert_eq!(v.len(), 2);\n    assert_eq!(v[0], \"hello\");\n    assert_eq!(v[1], \"world\");\n}",
+    "note": "push 的参数是值 T，传进去后所有权就移进 Vec 了，原来的 String 变量不能再用。它需要 &mut self，所以变量得声明成 mut；扩容时 Vec 可能重新分配内存，原来指向内部元素的引用会失效。",
+    "keywords": [
+      "追加",
+      "添加元素",
+      "push",
+      "末尾",
+      "vector",
+      "所有权"
+    ],
+    "docs": "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.push",
+    "usedIn": [
+      {
+        "label": "8.1 vector 用来储存一系列的值",
+        "href": "ch08-01-vector 用来储存一系列的值.html"
+      },
+      {
+        "label": "12.4 采用测试驱动开发完善库的功能",
+        "href": "ch12-04-测试库的功能.html"
+      },
+      {
+        "label": "13.1 闭包",
+        "href": "ch13-01-闭包.html"
+      },
+      {
+        "label": "15.5 RefCell<T> 和内部可变性模式",
+        "href": "ch15-05-RefCell 与内部可变性.html"
+      },
+      {
+        "label": "20.5 宏",
+        "href": "ch20-05-宏.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      }
+    ],
+    "related": [
+      "vec",
+      "vec-pop",
+      "vec-new",
+      "vec-len"
+    ]
+  },
+  {
+    "id": "vec-pop",
+    "name": "pop",
+    "fullName": "Vec::pop",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Vec<T>",
+    "signature": "pub fn pop(&mut self) -> Option<T>",
+    "summary": "移除并返回 Vec 的最后一个元素。有元素时得到 Some(值)，空 Vec 上调用得到 None，不会 panic。",
+    "example": "fn main() {\n    let mut v = vec![1, 2, 3];\n    assert_eq!(v.pop(), Some(3));\n    assert_eq!(v, [1, 2]);\n    assert_eq!(v.pop(), Some(2));\n    assert_eq!(v.pop(), Some(1));\n    assert_eq!(v.pop(), None);\n    assert!(v.is_empty());\n}",
+    "note": "pop 是从末尾弹出，顺序是后进先出，像栈一样。返回值是 Option<T>，空 Vec 上调用得到 None；想只读最后一个元素可以用 last，想按位置删除可以用 remove。",
+    "keywords": [
+      "弹出",
+      "删除末尾",
+      "栈",
+      "pop",
+      "Option",
+      "移除"
+    ],
+    "docs": "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.pop",
+    "usedIn": [
+      {
+        "label": "18.1 面向对象语言的特征",
+        "href": "ch18-01-什么是面向对象.html"
+      }
+    ],
+    "related": [
+      "vec",
+      "vec-push",
+      "option",
+      "vec-get"
+    ]
+  },
+  {
+    "id": "vec-get",
+    "name": "get",
+    "fullName": "Vec::get",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Vec<T>",
+    "signature": "pub fn get<I>(&self, index: I) -> Option<&<I as SliceIndex<[T]>>::Output> where I: SliceIndex<[T]>",
+    "summary": "按下标安全地读取 Vec 中的元素：下标存在就返回 Some(&元素)，越界就返回 None，不会像 v[i] 那样 panic。也可以传范围拿一段切片。",
+    "example": "fn main() {\n    let v = vec![10, 20, 30];\n    assert_eq!(v.get(1), Some(&20));\n    assert_eq!(v.get(99), None);\n    assert_eq!(v.get(1..3), Some(&[20, 30][..]));\n}",
+    "note": "v[1] 越界会 panic，v.get(1) 返回 Option<&T>，越界是 None，更安全。get 得到的引用只借用 Vec，借用期间不能修改它；想拿到可变引用用 get_mut。",
+    "keywords": [
+      "下标",
+      "索引",
+      "越界",
+      "安全访问",
+      "get",
+      "Option",
+      "切片"
+    ],
+    "docs": "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.get",
+    "usedIn": [
+      {
+        "label": "8.1 vector 用来储存一系列的值",
+        "href": "ch08-01-vector 用来储存一系列的值.html"
+      }
+    ],
+    "related": [
+      "vec",
+      "vec-len",
+      "vec-pop",
+      "option"
+    ]
+  },
+  {
+    "id": "vec-len",
+    "name": "len",
+    "fullName": "Vec::len",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Vec<T>",
+    "signature": "pub const fn len(&self) -> usize",
+    "summary": "返回 Vec 当前包含的元素个数，类型是 usize。空 Vec 是 0，push 一次加一，pop 一次减一。",
+    "example": "fn main() {\n    let mut v: Vec<&str> = Vec::new();\n    assert_eq!(v.len(), 0);\n    v.push(\"a\");\n    v.push(\"b\");\n    assert_eq!(v.len(), 2);\n    assert_eq!(v.pop(), Some(\"b\"));\n    assert_eq!(v.len(), 1);\n\n    let s = String::from(\"你好\");\n    assert_eq!(s.len(), 6);\n}",
+    "note": "Vec::len 数的是元素个数，不是字节数；String::len 返回的才是 UTF-8 字节数（“你好”是 6 字节）。判断是否为空可以用 is_empty()；len 返回的 usize 不会为负。",
+    "keywords": [
+      "长度",
+      "元素个数",
+      "len",
+      "is_empty",
+      "Vec",
+      "usize"
+    ],
+    "docs": "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.len",
+    "usedIn": [
+      {
+        "label": "15.5 RefCell<T> 和内部可变性模式",
+        "href": "ch15-05-RefCell 与内部可变性.html"
+      },
+      {
+        "label": "18.1 面向对象语言的特征",
+        "href": "ch18-01-什么是面向对象.html"
+      }
+    ],
+    "related": [
+      "vec",
+      "vec-push",
+      "vec-pop",
+      "string-len"
+    ]
+  },
+  {
+    "id": "vec-drain",
+    "name": "drain",
+    "fullName": "Vec::drain",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Vec<T>",
+    "signature": "pub fn drain<R>(&mut self, range: R) -> Drain<'_, T, A> where R: RangeBounds<usize>",
+    "summary": "移除 Vec 中指定范围的元素，并返回一个迭代器，把被移除的值按顺序交给你。范围写 .. 就表示全部元素。",
+    "example": "fn main() {\n    let mut v = vec![1, 2, 3, 4, 5];\n    let removed: Vec<i32> = v.drain(1..4).collect();\n    assert_eq!(removed, [2, 3, 4]);\n    assert_eq!(v, [1, 5]);\n\n    let mut v = vec![\"a\", \"b\"];\n    let all: Vec<&str> = v.drain(..).collect();\n    assert_eq!(all, [\"a\", \"b\"]);\n    assert!(v.is_empty());\n}",
+    "note": "drain 会真的把范围内的元素从 Vec 里移除，不是只读一遍；返回的 Drain 迭代器会借用 Vec，等迭代器用完（或被丢弃）后才能再次使用 Vec。它只处理指定范围，剩下的元素还留在原 Vec 里；into_iter 则会把整个 Vec 消耗掉。",
+    "keywords": [
+      "删除范围",
+      "清空",
+      "drain",
+      "迭代器",
+      "移除",
+      "Vec"
+    ],
+    "docs": "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.drain",
+    "usedIn": [
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "vec",
+      "vec-into-iter",
+      "vec-pop",
+      "iterator-trait"
+    ]
+  },
+  {
+    "id": "vec-into-iter",
+    "name": "into_iter",
+    "fullName": "Vec::into_iter",
+    "kind": "trait 方法",
+    "group": "方法与函数",
+    "owner": "IntoIterator for Vec<T, A>",
+    "signature": "fn into_iter(self) -> <Vec<T, A> as IntoIterator>::IntoIter",
+    "summary": "把 Vec 转成按值取走元素的迭代器，Vec 的所有权交给迭代器。通常不用显式写：for x in v 和 v.into_iter() 是一回事，之后可以用 map、filter、collect 继续处理。",
+    "example": "fn main() {\n    let names = vec![String::from(\"Ferris\"), String::from(\"Rust\")];\n    let mut it = names.into_iter();\n    assert_eq!(it.next(), Some(String::from(\"Ferris\")));\n    assert_eq!(it.next(), Some(String::from(\"Rust\")));\n    assert_eq!(it.next(), None);\n    // names 已经移进迭代器，后面不能再使用\n}",
+    "note": "for x in names 会自动调用 names.into_iter()，把 names 消耗掉；如果之后还想保留 names，就用 for x in &names 或 names.iter()，这时元素是 &T。into_iter 产出的元素是 T 本身，不是引用。",
+    "keywords": [
+      "into_iter",
+      "按值迭代",
+      "所有权",
+      "消耗",
+      "迭代器",
+      "Vec"
+    ],
+    "docs": "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.into_iter",
+    "usedIn": [
+      {
+        "label": "13.2 用迭代器处理元素序列",
+        "href": "ch13-02-迭代器.html"
+      }
+    ],
+    "related": [
+      "vec",
+      "iterator-trait",
+      "into-iterator-trait",
+      "slice-iter"
+    ]
+  },
+  {
+    "id": "hashmap-new",
+    "name": "new",
+    "fullName": "HashMap::new",
+    "kind": "关联函数",
+    "group": "方法与函数",
+    "owner": "HashMap<K, V>",
+    "signature": "pub fn new() -> HashMap<K, V, RandomState>",
+    "summary": "创建一个空的 HashMap，里面还没有任何键值对。之后用 insert 放入数据，键和值的类型可以靠后续用法推断。",
+    "example": "use std::collections::HashMap;\n\nfn main() {\n    let mut scores = HashMap::new();\n    assert!(scores.is_empty());\n    scores.insert(String::from(\"Blue\"), 10);\n    scores.insert(String::from(\"Yellow\"), 50);\n    assert_eq!(scores.len(), 2);\n    assert_eq!(scores.get(\"Blue\"), Some(&10));\n}",
+    "note": "HashMap 不在 prelude（预导入）里，要先 use std::collections::HashMap;。只写 HashMap::new() 却没有任何使用、也没标类型时，编译器猜不出键值类型。",
+    "keywords": [
+      "创建哈希表",
+      "空 HashMap",
+      "HashMap::new",
+      "键值对",
+      "集合",
+      "关联函数"
+    ],
+    "docs": "https://doc.rust-lang.org/std/collections/struct.HashMap.html#method.new",
+    "usedIn": [
+      {
+        "label": "8.3 哈希 map 储存键值对",
+        "href": "ch08-03-哈希 map 储存键值对.html"
+      },
+      {
+        "label": "7.4 使用 use 关键字将名称引入作用域",
+        "href": "ch07-04-使用 use 关键字将名称引入作用域.html"
+      }
+    ],
+    "related": [
+      "hashmap",
+      "hashmap-insert",
+      "hashmap-get",
+      "hashmap-entry"
+    ]
+  },
+  {
+    "id": "hashmap-insert",
+    "name": "insert",
+    "fullName": "HashMap::insert",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "HashMap<K, V>",
+    "signature": "pub fn insert(&mut self, k: K, v: V) -> Option<V>",
+    "summary": "把键和值放进 HashMap。键原来不存在时返回 None；键已经存在时用新值覆盖旧值，并把旧值作为 Some(旧值) 返回。",
+    "example": "use std::collections::HashMap;\n\nfn main() {\n    let mut scores = HashMap::new();\n    assert_eq!(scores.insert(String::from(\"Blue\"), 10), None);\n    assert_eq!(scores.insert(String::from(\"Blue\"), 25), Some(10));\n    assert_eq!(scores.get(\"Blue\"), Some(&25));\n    assert_eq!(scores.len(), 1);\n}",
+    "note": "insert 对同一个键会覆盖旧值，并把它作为 Some(旧值) 返回，所以可以用返回值判断之前有没有这个键。只想在键不存在时插入，用 entry(key).or_insert(value)；键和值都会移进 map，原来的变量不能再用。",
+    "keywords": [
+      "插入",
+      "覆盖",
+      "insert",
+      "HashMap",
+      "键值对",
+      "旧值",
+      "所有权"
+    ],
+    "docs": "https://doc.rust-lang.org/std/collections/struct.HashMap.html#method.insert",
+    "usedIn": [
+      {
+        "label": "8.3 哈希 map 储存键值对",
+        "href": "ch08-03-哈希 map 储存键值对.html"
+      },
+      {
+        "label": "7.4 使用 use 关键字将名称引入作用域",
+        "href": "ch07-04-使用 use 关键字将名称引入作用域.html"
+      }
+    ],
+    "related": [
+      "hashmap",
+      "hashmap-get",
+      "hashmap-entry",
+      "entry-or-insert"
+    ]
+  },
+  {
+    "id": "hashmap-get",
+    "name": "get",
+    "fullName": "HashMap::get",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "HashMap<K, V>",
+    "signature": "pub fn get<Q>(&self, k: &Q) -> Option<&V> where K: Borrow<Q>, Q: Hash + Eq + ?Sized",
+    "summary": "按键查询值：找到返回 Some(&值) 的不可变引用，找不到返回 None。它不会插入新项，也不会 panic。",
+    "example": "use std::collections::HashMap;\n\nfn main() {\n    let mut scores = HashMap::new();\n    scores.insert(String::from(\"Blue\"), 10);\n    assert_eq!(scores.get(\"Blue\"), Some(&10));\n    assert_eq!(scores.get(\"Green\"), None);\n    assert_eq!(scores.get(\"Green\").copied().unwrap_or(0), 0);\n}",
+    "note": "get 的参数是 &Q，所以 String 键可以直接用字符串字面量 &str 来查，因为 String 实现了 Borrow<str>。它只返回不可变引用，要改值用 get_mut；查不到时想插入默认值，用 entry 更合适。",
+    "keywords": [
+      "查询",
+      "查找",
+      "get",
+      "HashMap",
+      "Option",
+      "不可变引用"
+    ],
+    "docs": "https://doc.rust-lang.org/std/collections/struct.HashMap.html#method.get",
+    "usedIn": [
+      {
+        "label": "8.3 哈希 map 储存键值对",
+        "href": "ch08-03-哈希 map 储存键值对.html"
+      }
+    ],
+    "related": [
+      "hashmap",
+      "hashmap-insert",
+      "hashmap-entry",
+      "option"
+    ]
+  },
+  {
+    "id": "hashmap-entry",
+    "name": "entry",
+    "fullName": "HashMap::entry",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "HashMap<K, V>",
+    "signature": "pub fn entry(&mut self, key: K) -> Entry<'_, K, V, A>",
+    "summary": "为给定的键取得一个 Entry，用它判断键在不在，并可以选择插入、修改或什么都不做。最常接 or_insert 使用。",
+    "example": "use std::collections::HashMap;\n\nfn main() {\n    let mut scores: HashMap<String, i32> = HashMap::new();\n    let count = scores.entry(String::from(\"Blue\")).or_insert(0);\n    *count += 1;\n    assert_eq!(scores.get(\"Blue\"), Some(&1));\n    let count = scores.entry(String::from(\"Blue\")).or_insert(0);\n    *count += 1;\n    assert_eq!(scores.get(\"Blue\"), Some(&2));\n}",
+    "note": "entry 接收键本身（这里是 String），不是 &K；它只查找一次，之后 or_insert、or_insert_with 或 match 都基于这次结果操作。只需要读值、不打算插入时，用 get 更直接。",
+    "keywords": [
+      "entry",
+      "条目",
+      "不存在时插入",
+      "Entry",
+      "查找或插入",
+      "HashMap"
+    ],
+    "docs": "https://doc.rust-lang.org/std/collections/struct.HashMap.html#method.entry",
+    "usedIn": [
+      {
+        "label": "8.3 哈希 map 储存键值对",
+        "href": "ch08-03-哈希 map 储存键值对.html"
+      }
+    ],
+    "related": [
+      "entry",
+      "entry-or-insert",
+      "hashmap",
+      "hashmap-insert"
+    ]
+  },
+  {
+    "id": "entry-or-insert",
+    "name": "or_insert",
+    "fullName": "Entry::or_insert",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Entry",
+    "signature": "pub fn or_insert(self, default: V) -> &'a mut V",
+    "summary": "Entry 上的方法：键不存在时把 default 插入，键已存在时不动旧值，然后两种情况都返回对应值的可变引用。",
+    "example": "use std::collections::HashMap;\n\nfn main() {\n    let mut scores: HashMap<String, i32> = HashMap::new();\n    scores.insert(String::from(\"Blue\"), 10);\n\n    let value = scores.entry(String::from(\"Blue\")).or_insert(50);\n    assert_eq!(*value, 10);\n    *value += 5;\n\n    let value = scores.entry(String::from(\"Yellow\")).or_insert(50);\n    assert_eq!(*value, 50);\n\n    assert_eq!(scores.get(\"Blue\"), Some(&15));\n    assert_eq!(scores.get(\"Yellow\"), Some(&50));\n}",
+    "note": "or_insert 的返回值是 &mut V，不是 V，也不是 Option；要改值就解引用，例如 *value += 1。键已存在时旧值不会被 default 覆盖；default 参数在调用前就会求值，想让它在键不存在时才计算，可以用 or_insert_with(|| ...)。",
+    "keywords": [
+      "不存在就插入",
+      "or_insert",
+      "Entry",
+      "计数",
+      "可变引用",
+      "默认值"
+    ],
+    "docs": "https://doc.rust-lang.org/std/collections/hash_map/enum.Entry.html#method.or_insert",
+    "usedIn": [
+      {
+        "label": "8.3 哈希 map 储存键值对",
+        "href": "ch08-03-哈希 map 储存键值对.html"
+      }
+    ],
+    "related": [
+      "entry",
+      "hashmap-entry",
+      "hashmap-insert",
+      "hashmap-get"
+    ]
+  }
+]

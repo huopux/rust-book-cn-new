@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h1 id="一个-io-项目构建命令行程序"><a id="an-io-project-building-a-command-line-program"></a>一个 I/O 项目：构建命令行程序</h1>
 <p>本章既是对你到目前为止学到的许多技能的回顾，也是对另外一些标准库功能的探索。我们会构建一个与文件和命令行输入/输出交互的命令行工具，来练习你现在已经掌握的一些 Rust 概念。</p>
 <p>Rust 的运行速度、安全性、单一二进制文件输出和跨平台支持，使它成为创建命令行工具的理想语言。所以我们的项目会做一个自己版本的经典命令行搜索工具 <code>grep</code>（<strong>g</strong>lobally search a <strong>r</strong>egular <strong>e</strong>xpression and <strong>p</strong>rint）。最简单的用法中，<code>grep</code> 会在指定的文件里搜索指定的字符串。为此，<code>grep</code> 接收一个文件路径和一个字符串作为参数，接着读取该文件，找出其中包含这个字符串参数的行，再把这些行打印出来。</p>
@@ -226,4 +227,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

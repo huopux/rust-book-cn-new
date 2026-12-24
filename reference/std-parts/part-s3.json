@@ -1,0 +1,1028 @@
+[
+  {
+    "id": "box",
+    "name": "Box",
+    "fullName": "Box<T>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::boxed",
+    "signature": "pub struct Box<T, A = Global>(/* private fields */)\nwhere\n    A: Allocator,\n    T: ?Sized;",
+    "summary": "把值放到堆上，栈上只留一个指向它的指针。递归类型（比如链表节点里再放一个同类型的值）必须靠它断开无限大小；想让大块数据换到堆上、或者需要固定大小的指针时，也用它。Box 独占所有权，离开作用域时堆上的值跟着释放。",
+    "example": "#[derive(Debug)]\nenum List {\n    Cons(i32, Box<List>),\n    Nil,\n}\n\nfn main() {\n    use List::{Cons, Nil};\n\n    // 递归类型里的 Box 让它的大小在编译期就能算出来\n    let list = Cons(1, Box::new(Cons(2, Box::new(Nil))));\n    assert_eq!(format!(\"{:?}\", list), \"Cons(1, Cons(2, Nil))\");\n\n    let x = Box::new(5);\n    assert_eq!(*x, 5);\n}",
+    "note": "Box 独占堆上的数据，clone 时会连里面的值一起克隆（要求 T: Clone）。取里面的值用 *box 解引用，访问字段或调用方法会自动解引用。递归类型不能直接包含自身，要用 Box 之类有固定大小的间接层。",
+    "keywords": [
+      "Box",
+      "装箱",
+      "堆",
+      "智能指针",
+      "递归类型",
+      "独占所有权",
+      "boxed"
+    ],
+    "docs": "https://doc.rust-lang.org/std/boxed/struct.Box.html",
+    "usedIn": [
+      {
+        "label": "15.1 使用 Box<T> 指向堆上的数据",
+        "href": "ch15-01-使用 Box 指向堆上数据.html"
+      },
+      {
+        "label": "15.2 把智能指针当作常规引用使用",
+        "href": "ch15-02-通过 Deref 实现自动解引用.html"
+      },
+      {
+        "label": "18.2 用 trait 对象抽象共享行为",
+        "href": "ch18-02-trait 对象.html"
+      },
+      {
+        "label": "18.3 实现面向对象的设计模式",
+        "href": "ch18-03-面向对象设计模式.html"
+      },
+      {
+        "label": "20.3 高级类型",
+        "href": "ch20-03-高级类型.html"
+      },
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      }
+    ],
+    "related": [
+      "rc",
+      "box-new",
+      "deref-trait",
+      "pin"
+    ]
+  },
+  {
+    "id": "rc",
+    "name": "Rc",
+    "fullName": "Rc<T>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::rc",
+    "signature": "pub struct Rc<T, A = Global>\nwhere\n    A: Allocator,\n    T: ?Sized,\n{ /* private fields */ }",
+    "summary": "单线程里的引用计数智能指针：同一份堆上数据可以有多个所有者。每次调用 Rc::clone 只是把计数加一，不是复制数据；等最后一个所有者被丢弃、计数归零，数据才真正释放。适合图、树这类需要从多处只读共享的结构。",
+    "example": "use std::rc::Rc;\n\nfn main() {\n    let a = Rc::new(vec![1, 2, 3]);\n    assert_eq!(Rc::strong_count(&a), 1);\n\n    let b = Rc::clone(&a);\n    assert_eq!(Rc::strong_count(&a), 2);\n    assert_eq!(b.len(), 3);\n\n    drop(b);\n    assert_eq!(Rc::strong_count(&a), 1);\n\n    let c = a.clone();\n    assert_eq!(Rc::strong_count(&a), 2);\n    assert_eq!(*c, vec![1, 2, 3]);\n}",
+    "note": "Rc 只能共享不可变读取；想在共享数据里改东西，要配 RefCell（Rc<RefCell<T>>）。Rc 不实现 Send，不能把克隆出来的 Rc 送进 thread::spawn，多线程共享用 Arc。Rc::clone 只增加计数，不复制里面的数据。",
+    "keywords": [
+      "Rc",
+      "引用计数",
+      "智能指针",
+      "共享所有权",
+      "单线程",
+      "strong_count",
+      "rc"
+    ],
+    "docs": "https://doc.rust-lang.org/std/rc/struct.Rc.html",
+    "usedIn": [
+      {
+        "label": "15.4 Rc<T> 引用计数智能指针",
+        "href": "ch15-04-Rc 与引用计数.html"
+      },
+      {
+        "label": "15.5 RefCell<T> 和内部可变性模式",
+        "href": "ch15-05-RefCell 与内部可变性.html"
+      },
+      {
+        "label": "15.6 引用循环可能造成内存泄漏",
+        "href": "ch15-06-引用循环与内存泄漏.html"
+      },
+      {
+        "label": "16.3 共享状态并发",
+        "href": "ch16-03-共享状态并发.html"
+      },
+      {
+        "label": "16.4 使用 Send 和 Sync 的可扩展并发",
+        "href": "ch16-04-可扩展的并发.html"
+      }
+    ],
+    "related": [
+      "rc-new",
+      "rc-clone",
+      "weak",
+      "refcell",
+      "arc"
+    ]
+  },
+  {
+    "id": "weak",
+    "name": "Weak",
+    "fullName": "Weak<T>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::rc",
+    "signature": "pub struct Weak<T, A = Global>\nwhere\n    A: Allocator,\n    T: ?Sized,\n{ /* private fields */ }",
+    "summary": "Rc<T> 的弱引用版本：它指向同一份数据，却不拥有所有权，也不会增加强引用计数。常用来打破父子节点互相持有强引用造成的循环；用 upgrade() 试着把它变回 Rc，数据还在就得到 Some，否则是 None。",
+    "example": "use std::rc::{Rc, Weak};\n\nfn main() {\n    let strong = Rc::new(String::from(\"hello\"));\n    let weak: Weak<String> = Rc::downgrade(&strong);\n\n    assert_eq!(Rc::strong_count(&strong), 1);\n    assert_eq!(Rc::weak_count(&strong), 1);\n\n    assert_eq!(weak.upgrade().unwrap().as_str(), \"hello\");\n\n    drop(strong);\n    assert!(weak.upgrade().is_none());\n}",
+    "note": "Weak 不拥有值，所以不能直接解引用，必须先 upgrade() 拿到 Option<Rc<T>>。升级出来的 Rc 只在这个 Option 活着的期间有效。树结构里常见父节点对子节点持有强引用，子节点用 Weak 指回父节点，避免引用循环。",
+    "keywords": [
+      "Weak",
+      "弱引用",
+      "循环引用",
+      "内存泄漏",
+      "downgrade",
+      "upgrade",
+      "Rc"
+    ],
+    "docs": "https://doc.rust-lang.org/std/rc/struct.Weak.html",
+    "usedIn": [
+      {
+        "label": "15.6 引用循环可能造成内存泄漏",
+        "href": "ch15-06-引用循环与内存泄漏.html"
+      },
+      {
+        "label": "15.4 Rc<T> 引用计数智能指针",
+        "href": "ch15-04-Rc 与引用计数.html"
+      }
+    ],
+    "related": [
+      "rc",
+      "rc-downgrade",
+      "weak-upgrade",
+      "rc-weak-count"
+    ]
+  },
+  {
+    "id": "arc",
+    "name": "Arc",
+    "fullName": "Arc<T>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::sync",
+    "signature": "pub struct Arc<T, A = Global>\nwhere\n    A: Allocator,\n    T: ?Sized,\n{ /* private fields */ }",
+    "summary": "多线程版的 Rc<T>：引用计数用原子操作维护，所以克隆出来的 Arc 可以安全地移动进别的线程。多个线程想共同拥有一份数据时用它；里面的值默认仍然只能共享读，要修改就配 Mutex<T>。",
+    "example": "use std::sync::Arc;\nuse std::thread;\n\nfn main() {\n    let data = Arc::new(vec![1, 2, 3]);\n    let shared = Arc::clone(&data);\n\n    let handle = thread::spawn(move || {\n        assert_eq!(*shared, vec![1, 2, 3]);\n        shared.len()\n    });\n\n    let len = handle.join().unwrap();\n    assert_eq!(len, 3);\n    assert_eq!(Arc::strong_count(&data), 1);\n}",
+    "note": "Arc 的原子计数比 Rc 略慢，而且它不提供内部可变性：改共享数据要用 Arc<Mutex<T>> 或 Arc<RwLock<T>>。Arc::clone 同样只增加计数；要克隆里面的值得写 (*arc).clone()。",
+    "keywords": [
+      "Arc",
+      "原子引用计数",
+      "多线程",
+      "共享所有权",
+      "thread",
+      "智能指针"
+    ],
+    "docs": "https://doc.rust-lang.org/std/sync/struct.Arc.html",
+    "usedIn": [
+      {
+        "label": "16.3 共享状态并发",
+        "href": "ch16-03-共享状态并发.html"
+      },
+      {
+        "label": "16.4 使用 Send 和 Sync 的可扩展并发",
+        "href": "ch16-04-可扩展的并发.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "rc",
+      "mutex",
+      "arc-new",
+      "arc-clone",
+      "mutex-lock"
+    ]
+  },
+  {
+    "id": "refcell",
+    "name": "RefCell",
+    "fullName": "RefCell<T>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::cell",
+    "signature": "pub struct RefCell<T>\nwhere\n    T: ?Sized,\n{ /* private fields */ }",
+    "summary": "把借用检查从编译期挪到运行时：用 borrow() 拿不可变引用，用 borrow_mut() 拿可变引用。哪怕手里的 RefCell 只是不可变绑定，也能改里面的值，这就是内部可变性；代价是违反借用规则时会在运行时 panic。",
+    "example": "use std::cell::RefCell;\n\nfn main() {\n    let cell = RefCell::new(vec![1, 2]);\n    {\n        let mut v = cell.borrow_mut();\n        v.push(3);\n    }\n    assert_eq!(*cell.borrow(), vec![1, 2, 3]);\n\n    {\n        let a = cell.borrow();\n        let b = cell.borrow();\n        assert_eq!(a.len(), b.len());\n        // 还有不可变借用时，try_borrow_mut 返回 Err；borrow_mut 则直接 panic\n        assert!(cell.try_borrow_mut().is_err());\n    }\n\n    assert_eq!(cell.borrow_mut().pop(), Some(3));\n    assert_eq!(*cell.borrow(), vec![1, 2]);\n}",
+    "note": "borrow() 和 borrow_mut() 返回 Ref/RefMut 借用守卫，守卫离开作用域才释放借用；还拿着不可变守卫又去 borrow_mut() 会 panic。RefCell 只适合单线程，它不实现 Sync，不能跨线程共享。常见的组合是 Rc<RefCell<T>>。",
+    "keywords": [
+      "RefCell",
+      "内部可变性",
+      "运行时借用检查",
+      "borrow",
+      "borrow_mut",
+      "单线程",
+      "interior mutability"
+    ],
+    "docs": "https://doc.rust-lang.org/std/cell/struct.RefCell.html",
+    "usedIn": [
+      {
+        "label": "15.5 RefCell<T> 和内部可变性模式",
+        "href": "ch15-05-RefCell 与内部可变性.html"
+      },
+      {
+        "label": "15.6 引用循环可能造成内存泄漏",
+        "href": "ch15-06-引用循环与内存泄漏.html"
+      },
+      {
+        "label": "16.3 共享状态并发",
+        "href": "ch16-03-共享状态并发.html"
+      },
+      {
+        "label": "16.4 使用 Send 和 Sync 的可扩展并发",
+        "href": "ch16-04-可扩展的并发.html"
+      }
+    ],
+    "related": [
+      "rc",
+      "refcell-new",
+      "refcell-borrow",
+      "refcell-borrow-mut",
+      "mutex"
+    ]
+  },
+  {
+    "id": "mutex",
+    "name": "Mutex",
+    "fullName": "Mutex<T>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::sync",
+    "signature": "pub struct Mutex<T: ?Sized> { /* private fields */ }",
+    "summary": "互斥锁：同一时间只让一个线程访问里面的数据。调用 lock() 拿到 MutexGuard，像带锁的引用一样可以读也可以改；守卫离开作用域时自动解锁。它让不可变绑定里的数据也能被修改，常和 Arc 搭配做多线程共享状态。",
+    "example": "use std::sync::{Arc, Mutex};\nuse std::thread;\n\nfn main() {\n    let counter = Arc::new(Mutex::new(0));\n    let mut handles = Vec::new();\n\n    for _ in 0..10 {\n        let counter = Arc::clone(&counter);\n        handles.push(thread::spawn(move || {\n            let mut num = counter.lock().unwrap();\n            *num += 1;\n        }));\n    }\n\n    for handle in handles {\n        handle.join().unwrap();\n    }\n\n    assert_eq!(*counter.lock().unwrap(), 10);\n}",
+    "note": "lock() 返回 Result：如果持锁的线程 panic 了，锁会被标记为“已中毒”（poisoned），再 lock 会拿到 Err。示例里的 unwrap() 是最简写法，正式代码应该处理它。在同一个线程里守卫还没释放就再次 lock 同一个锁，会卡住自己。",
+    "keywords": [
+      "Mutex",
+      "互斥锁",
+      "锁",
+      "并发",
+      "MutexGuard",
+      "lock",
+      "多线程"
+    ],
+    "docs": "https://doc.rust-lang.org/std/sync/struct.Mutex.html",
+    "usedIn": [
+      {
+        "label": "16.3 共享状态并发",
+        "href": "ch16-03-共享状态并发.html"
+      },
+      {
+        "label": "16.4 使用 Send 和 Sync 的可扩展并发",
+        "href": "ch16-04-可扩展的并发.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "arc",
+      "mutex-new",
+      "mutex-lock",
+      "refcell"
+    ]
+  },
+  {
+    "id": "duration",
+    "name": "Duration",
+    "fullName": "Duration",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::time",
+    "signature": "pub struct Duration { /* private fields */ }",
+    "summary": "表示一段非负的时间长度（注意不是“时刻”），内部用秒和纳秒记录。用 from_secs、from_millis 等构造；thread::sleep 接收它，让当前线程暂停指定的时长。",
+    "example": "use std::thread;\nuse std::time::Duration;\n\nfn main() {\n    let d = Duration::from_millis(1500);\n    assert_eq!(d.as_secs(), 1);\n    assert_eq!(d.subsec_millis(), 500);\n    assert_eq!(Duration::from_secs(2).as_secs(), 2);\n\n    thread::sleep(Duration::from_millis(10));\n    assert!(Duration::from_secs(1) > Duration::from_millis(999));\n}",
+    "note": "Duration 只表示时间间隔，不记录“现在几点”；要取当前时刻用 Instant 或 SystemTime。它不能为负。thread::sleep 至少睡够指定时长，但可能因为调度多睡一会儿，不会提前醒。",
+    "keywords": [
+      "Duration",
+      "时长",
+      "时间间隔",
+      "睡眠",
+      "sleep",
+      "from_secs",
+      "from_millis"
+    ],
+    "docs": "https://doc.rust-lang.org/std/time/struct.Duration.html",
+    "usedIn": [
+      {
+        "label": "13.1 闭包",
+        "href": "ch13-01-闭包.html"
+      },
+      {
+        "label": "16.1 使用线程同时运行代码",
+        "href": "ch16-01-使用线程同时运行代码.html"
+      },
+      {
+        "label": "16.2 使用消息传递在线程间传送数据",
+        "href": "ch16-02-使用消息传递在线程间传送数据.html"
+      },
+      {
+        "label": "17.2 用 async 处理并发",
+        "href": "ch17-02-使用 async 处理并发.html"
+      },
+      {
+        "label": "17.3 使用 Future 的更多方式",
+        "href": "ch17-03-使用 Future 的更多方式.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      }
+    ],
+    "related": [
+      "thread-sleep",
+      "duration-from-secs",
+      "duration-from-millis",
+      "duration-as-secs"
+    ]
+  },
+  {
+    "id": "file",
+    "name": "File",
+    "fullName": "File",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::fs",
+    "signature": "pub struct File { /* private fields */ }",
+    "summary": "表示一个已经打开的磁盘文件，可以从中读、往里写，也能查元数据。用 File::open 以只读方式打开已有文件，用 File::create 新建文件（或清空已有文件）。打开或创建失败时返回 io::Result<File>。",
+    "example": "use std::fs::File;\nuse std::io::{Read, Write};\n\nfn main() {\n    let path = std::env::temp_dir().join(format!(\"rust_book_s3_file_{}.tmp\", std::process::id()));\n\n    let mut file = File::create(&path).unwrap();\n    file.write_all(b\"hello, File\").unwrap();\n    drop(file);\n\n    let mut file = File::open(&path).unwrap();\n    let mut contents = String::new();\n    file.read_to_string(&mut contents).unwrap();\n\n    let _ = std::fs::remove_file(&path);\n\n    assert_eq!(contents, \"hello, File\");\n}",
+    "note": "File 本身不带缓冲，频繁的小块读写会反复进操作系统内核，通常配 BufReader 或 BufWriter 用。File::create 会截断同名文件，把原内容清空。示例用了临时目录并在最后删掉文件；实际程序里这些 unwrap() 要换成错误处理。",
+    "keywords": [
+      "File",
+      "文件",
+      "文件句柄",
+      "open",
+      "create",
+      "std::fs",
+      "I/O"
+    ],
+    "docs": "https://doc.rust-lang.org/std/fs/struct.File.html",
+    "usedIn": [
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      },
+      {
+        "label": "10.1 泛型数据类型",
+        "href": "ch10-01-泛型数据类型.html"
+      }
+    ],
+    "related": [
+      "file-open",
+      "file-create",
+      "bufreader",
+      "io-result",
+      "io-error"
+    ]
+  },
+  {
+    "id": "bufreader",
+    "name": "BufReader",
+    "fullName": "BufReader<R>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::io",
+    "signature": "pub struct BufReader<R>\nwhere\n    R: ?Sized,\n{ /* private fields */ }",
+    "summary": "给任意实现 Read 的读取器套一层内存缓冲：一次从底层读一大块，之后的小批量读取先看缓冲区，少跑很多次系统调用。常用来包住 File 或 TcpStream 按行读取；被包裹的 R 需要实现 Read。",
+    "example": "use std::io::{BufRead, BufReader, Cursor};\n\nfn main() {\n    let data = b\"first line\\nsecond line\\n\";\n    let reader = BufReader::new(Cursor::new(&data[..]));\n    let lines: Vec<String> = reader.lines().map(|line| line.unwrap()).collect();\n    assert_eq!(lines, vec![\"first line\", \"second line\"]);\n\n    // 也可以直接包住 &[u8]，不必依赖文件\n    let mut reader = BufReader::new(&b\"hello\\nworld\\n\"[..]);\n    let mut first = String::new();\n    reader.read_line(&mut first).unwrap();\n    assert_eq!(first, \"hello\\n\");\n}",
+    "note": "lines() 会把每行末尾的换行符去掉；想保留换行符用 read_line。BufReader 只负责读缓冲，写缓冲在 BufWriter 里。别在 BufReader 外面再套一层多余的缓冲，也不要以为它拿到了整段数据就一定比直接读快——数据很少时开销差不多。",
+    "keywords": [
+      "BufReader",
+      "缓冲",
+      "按行读取",
+      "BufRead",
+      "lines",
+      "read_line",
+      "I/O"
+    ],
+    "docs": "https://doc.rust-lang.org/std/io/struct.BufReader.html",
+    "usedIn": [
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "bufreader-new",
+      "bufread-lines",
+      "read-trait",
+      "file",
+      "tcp-stream"
+    ]
+  },
+  {
+    "id": "tcp-listener",
+    "name": "TcpListener",
+    "fullName": "TcpListener",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::net",
+    "signature": "pub struct TcpListener(/* private fields */);",
+    "summary": "TCP 服务器端的监听套接字。绑定一个本地地址后，用 accept() 等待客户端连接；有连接进来时它返回一个 (TcpStream, SocketAddr)，前者用来收发数据，后者是对方地址。",
+    "example": "use std::io::{Read, Write};\nuse std::net::{TcpListener, TcpStream};\nuse std::thread;\n\nfn main() {\n    let listener = TcpListener::bind(\"127.0.0.1:0\").unwrap();\n    let addr = listener.local_addr().unwrap();\n\n    let client = thread::spawn(move || {\n        let mut stream = TcpStream::connect(addr).unwrap();\n        stream.write_all(b\"ping\").unwrap();\n    });\n\n    let (mut stream, peer) = listener.accept().unwrap();\n    let mut buf = [0u8; 4];\n    stream.read_exact(&mut buf).unwrap();\n\n    client.join().unwrap();\n\n    assert_eq!(&buf, b\"ping\");\n    assert_eq!(peer.ip().to_string(), \"127.0.0.1\");\n}",
+    "note": "端口写 0 表示让操作系统挑一个空闲端口，再用 local_addr() 查实际端口。绑 127.0.0.1 只有本机能连，对外服务才绑 0.0.0.0。accept() 没有连接时会一直阻塞；端口被占用时 bind() 会返回 Err。",
+    "keywords": [
+      "TcpListener",
+      "TCP",
+      "服务器",
+      "监听",
+      "accept",
+      "bind",
+      "套接字"
+    ],
+    "docs": "https://doc.rust-lang.org/std/net/struct.TcpListener.html",
+    "usedIn": [
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "tcp-stream",
+      "ip-addr",
+      "read-trait",
+      "write-trait"
+    ]
+  },
+  {
+    "id": "tcp-stream",
+    "name": "TcpStream",
+    "fullName": "TcpStream",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::net",
+    "signature": "pub struct TcpStream(/* private fields */);",
+    "summary": "一条已经建立好的 TCP 连接的两端都用它来收发字节。客户端用 TcpStream::connect 主动连接，服务器端从 TcpListener::accept() 得到；它实现了 Read 和 Write，所以能直接 write_all、read_to_string。",
+    "example": "use std::io::{Read, Write};\nuse std::net::{TcpListener, TcpStream};\nuse std::thread;\n\nfn main() {\n    let listener = TcpListener::bind(\"127.0.0.1:0\").unwrap();\n    let addr = listener.local_addr().unwrap();\n\n    let server = thread::spawn(move || {\n        let (mut stream, _) = listener.accept().unwrap();\n        let mut buf = [0u8; 5];\n        stream.read_exact(&mut buf).unwrap();\n        assert_eq!(&buf, b\"hello\");\n        stream.write_all(b\"ok\").unwrap();\n    });\n\n    let mut stream = TcpStream::connect(addr).unwrap();\n    stream.write_all(b\"hello\").unwrap();\n\n    let mut reply = String::new();\n    stream.read_to_string(&mut reply).unwrap();\n\n    server.join().unwrap();\n    assert_eq!(reply, \"ok\");\n}",
+    "note": "TcpStream 是同步阻塞 I/O：没有数据时 read 会等着。read_to_string 会一直读到对端关闭连接才返回，知道要收多少字节就用 read_exact。要一个线程同时收发，或者服务很多连接，得配线程、非阻塞模式或异步运行时。",
+    "keywords": [
+      "TcpStream",
+      "TCP",
+      "客户端",
+      "连接",
+      "读写",
+      "connect",
+      "套接字"
+    ],
+    "docs": "https://doc.rust-lang.org/std/net/struct.TcpStream.html",
+    "usedIn": [
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "tcp-listener",
+      "ip-addr",
+      "read-trait",
+      "write-trait",
+      "bufreader"
+    ]
+  },
+  {
+    "id": "join-handle",
+    "name": "JoinHandle",
+    "fullName": "JoinHandle<T>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::thread",
+    "signature": "pub struct JoinHandle<T>(/* private fields */);",
+    "summary": "thread::spawn 启动线程后返回的句柄，代表那个线程。调用 join() 会等它跑完并拿到返回值；T 是线程闭包的返回类型。主线程需要等子线程结束、或者要收它的计算结果时，就靠这个句柄。",
+    "example": "use std::thread;\n\nfn main() {\n    let handle = thread::spawn(|| {\n        let mut sum = 0;\n        for i in 1..=10 {\n            sum += i;\n        }\n        sum\n    });\n\n    assert_eq!(handle.join().unwrap(), 55);\n}",
+    "note": "join() 返回 Result<T, Box<dyn Any + Send>>：线程里 panic 了就会得到 Err，所以示例要 unwrap()。不 join 也能跑，但主线程结束会直接终止整个程序，子线程可能还没跑完。join 会夺走句柄的所有权，所以每个句柄只能 join 一次。",
+    "keywords": [
+      "JoinHandle",
+      "线程",
+      "join",
+      "thread::spawn",
+      "句柄",
+      "并发"
+    ],
+    "docs": "https://doc.rust-lang.org/std/thread/struct.JoinHandle.html",
+    "usedIn": [
+      {
+        "label": "16.1 使用线程同时运行代码",
+        "href": "ch16-01-使用线程同时运行代码.html"
+      },
+      {
+        "label": "17.2 用 async 处理并发",
+        "href": "ch17-02-使用 async 处理并发.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "thread-spawn",
+      "join-handle-join",
+      "thread-sleep",
+      "arc"
+    ]
+  },
+  {
+    "id": "mpsc-sender",
+    "name": "Sender",
+    "fullName": "mpsc::Sender<T>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::sync::mpsc",
+    "signature": "pub struct Sender<T> { /* private fields */ }",
+    "summary": "mpsc 通道的发送端：调用 send(value) 把值从当前线程送进通道，交给接收端。Sender 可以克隆出多个，分别移动到不同线程，这就是“多个生产者”。T 必须实现 Send，因为值要跨线程传。",
+    "example": "use std::sync::mpsc;\nuse std::thread;\n\nfn main() {\n    let (tx, rx) = mpsc::channel::<String>();\n\n    let tx2 = tx.clone();\n    let handle = thread::spawn(move || {\n        tx2.send(String::from(\"from thread\")).unwrap();\n    });\n\n    tx.send(String::from(\"from main\")).unwrap();\n    drop(tx);\n    handle.join().unwrap();\n\n    let mut received: Vec<String> = rx.iter().collect();\n    received.sort();\n    assert_eq!(received, vec![\"from main\", \"from thread\"]);\n}",
+    "note": "send 失败说明接收端已经被丢弃，这时返回的 SendError 里还带着你试图发送的值。Sender 不是 Copy，要多个生产者就 clone 后 move 进线程。所有 Sender 都 drop 之后，接收端的 recv() 才不会再等新消息。",
+    "keywords": [
+      "Sender",
+      "mpsc",
+      "通道",
+      "发送端",
+      "多生产者",
+      "send",
+      "消息传递"
+    ],
+    "docs": "https://doc.rust-lang.org/std/sync/mpsc/struct.Sender.html",
+    "usedIn": [
+      {
+        "label": "16.2 使用消息传递在线程间传送数据",
+        "href": "ch16-02-使用消息传递在线程间传送数据.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "mpsc-receiver",
+      "mpsc-channel",
+      "sender-send",
+      "receiver-recv",
+      "thread-spawn"
+    ]
+  },
+  {
+    "id": "mpsc-receiver",
+    "name": "Receiver",
+    "fullName": "mpsc::Receiver<T>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::sync::mpsc",
+    "signature": "pub struct Receiver<T> { /* private fields */ }",
+    "summary": "mpsc 通道的接收端：recv() 阻塞等待一个值，try_recv() 不等待、立刻返回 Result；它也能当迭代器用。一个通道只有一个 Receiver，所有发送端都丢掉后，recv() 会返回 Err。",
+    "example": "use std::sync::mpsc;\nuse std::thread;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n\n    thread::spawn(move || {\n        for i in 1..=3 {\n            tx.send(i).unwrap();\n        }\n    });\n\n    let mut received = Vec::new();\n    while let Ok(n) = rx.recv() {\n        received.push(n);\n    }\n\n    assert_eq!(received, vec![1, 2, 3]);\n}",
+    "note": "recv() 在没消息、且发送端还活着时会一直阻塞当前线程。不想等就用 try_recv()，要限时就 recv_timeout()。一个通道只有一个 Receiver，不能像 Sender 那样 clone；多个线程都要收消息的话，标准库的 mpsc 不直接支持。",
+    "keywords": [
+      "Receiver",
+      "mpsc",
+      "通道",
+      "接收端",
+      "recv",
+      "try_recv",
+      "消息传递"
+    ],
+    "docs": "https://doc.rust-lang.org/std/sync/mpsc/struct.Receiver.html",
+    "usedIn": [
+      {
+        "label": "16.2 使用消息传递在线程间传送数据",
+        "href": "ch16-02-使用消息传递在线程间传送数据.html"
+      },
+      {
+        "label": "17.2 用 async 处理并发",
+        "href": "ch17-02-使用 async 处理并发.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "mpsc-sender",
+      "mpsc-channel",
+      "sender-send",
+      "receiver-recv",
+      "thread-spawn"
+    ]
+  },
+  {
+    "id": "ordering",
+    "name": "Ordering",
+    "fullName": "Ordering",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::cmp",
+    "signature": "#[repr(i8)]\npub enum Ordering {\n    Less = -1,\n    Equal = 0,\n    Greater = 1,\n}",
+    "summary": "比较两个值得到的三种结果：小于（Less）、等于（Equal）、大于（Greater）。a.cmp(&b) 这样的比较方法就返回它，最常见的用法是 match 分支分别处理。",
+    "example": "use std::cmp::Ordering;\n\nfn main() {\n    assert_eq!(2.cmp(&5), Ordering::Less);\n    assert_eq!(5.cmp(&5), Ordering::Equal);\n    assert_eq!(9.cmp(&5), Ordering::Greater);\n\n    let label = match 2.cmp(&5) {\n        Ordering::Less => \"小于\",\n        Ordering::Equal => \"等于\",\n        Ordering::Greater => \"大于\",\n    };\n    assert_eq!(label, \"小于\");\n}",
+    "note": "cmp 来自 Ord trait，返回确定的 Ordering；浮点数没有实现 Ord，partial_cmp 返回 Option<Ordering>，因为 NaN 和谁比都是 None。Ordering 本身也实现了 PartialOrd 和 Ord，可以直接比较大小。",
+    "keywords": [
+      "Ordering",
+      "比较",
+      "排序",
+      "Less",
+      "Equal",
+      "Greater",
+      "cmp"
+    ],
+    "docs": "https://doc.rust-lang.org/std/cmp/enum.Ordering.html",
+    "usedIn": [
+      {
+        "label": "第 2 章 编写猜数字游戏",
+        "href": "ch02-00-编写猜数字游戏.html"
+      },
+      {
+        "label": "7.4 使用 use 关键字将名称引入作用域",
+        "href": "ch07-04-使用 use 关键字将名称引入作用域.html"
+      },
+      {
+        "label": "9.3 使用 panic! 还是不用 panic",
+        "href": "ch09-03-使用 panic 还是不用 panic.html"
+      },
+      {
+        "label": "20.3 高级类型",
+        "href": "ch20-03-高级类型.html"
+      },
+      {
+        "label": "附录 C：可派生的 trait",
+        "href": "appendix-03-可派生的 trait.html"
+      }
+    ],
+    "related": [
+      "ord-trait",
+      "partial-ord-trait",
+      "ord-cmp",
+      "partial-eq-trait"
+    ]
+  },
+  {
+    "id": "io-error",
+    "name": "Error",
+    "fullName": "std::io::Error",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::io",
+    "signature": "pub struct Error { /* private fields */ }",
+    "summary": "标准库 I/O 操作统一的错误类型：文件打不开、读写出错、连接断开等，都会以 std::io::Error 返回。它实现了 Error、Display 和 Debug，可以用 kind() 看大致类别，也可以用 raw_os_error() 看操作系统给的错误码。",
+    "example": "use std::fs;\nuse std::io;\n\nfn main() {\n    let missing = std::env::temp_dir()\n        .join(format!(\"rust_book_s3_missing_{}.txt\", std::process::id()));\n    let err: io::Error = fs::read_to_string(&missing).unwrap_err();\n    assert_eq!(err.kind(), io::ErrorKind::NotFound);\n    assert!(!err.to_string().is_empty());\n\n    let custom = io::Error::new(io::ErrorKind::InvalidInput, \"bad input\");\n    assert_eq!(custom.kind(), io::ErrorKind::InvalidInput);\n}",
+    "note": "io::Error 不只是一个字符串：kind() 返回可匹配的 ErrorKind，具体信息看 Display 或 raw_os_error()。它实现了 std::error::Error，所以能放进 Box<dyn Error> 返回，也能用 ? 在返回 io::Result 的函数里传播。",
+    "keywords": [
+      "io::Error",
+      "I/O 错误",
+      "ErrorKind",
+      "错误处理",
+      "std::io",
+      "Error"
+    ],
+    "docs": "https://doc.rust-lang.org/std/io/struct.Error.html",
+    "usedIn": [
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      },
+      {
+        "label": "10.1 泛型数据类型",
+        "href": "ch10-01-泛型数据类型.html"
+      },
+      {
+        "label": "20.3 高级类型",
+        "href": "ch20-03-高级类型.html"
+      },
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      }
+    ],
+    "related": [
+      "error-kind",
+      "io-result",
+      "error-trait",
+      "io-error-kind",
+      "file"
+    ]
+  },
+  {
+    "id": "error-kind",
+    "name": "ErrorKind",
+    "fullName": "std::io::ErrorKind",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::io",
+    "signature": "#[non_exhaustive]\npub enum ErrorKind {\n    NotFound,\n    PermissionDenied,\n    ConnectionRefused,\n    ConnectionReset,\n    HostUnreachable,\n    NetworkUnreachable,\n    ConnectionAborted,\n    NotConnected,\n    AddrInUse,\n    AddrNotAvailable,\n    NetworkDown,\n    BrokenPipe,\n    AlreadyExists,\n    WouldBlock,\n    NotADirectory,\n    IsADirectory,\n    DirectoryNotEmpty,\n    ReadOnlyFilesystem,\n    FilesystemLoop,\n    StaleNetworkFileHandle,\n    InvalidInput,\n    InvalidData,\n    TimedOut,\n    WriteZero,\n    StorageFull,\n    NotSeekable,\n    QuotaExceeded,\n    FileTooLarge,\n    ResourceBusy,\n    ExecutableFileBusy,\n    Deadlock,\n    CrossesDevices,\n    TooManyLinks,\n    InvalidFilename,\n    ArgumentListTooLong,\n    Interrupted,\n    Unsupported,\n    UnexpectedEof,\n    OutOfMemory,\n    InProgress,\n    TooManyOpenFiles,\n    InputOutputError,\n    Other,\n}",
+    "summary": "io::Error 的类别枚举，用 error.kind() 拿到。常见的有 NotFound（文件或路径不存在）、PermissionDenied（没权限）、ConnectionRefused（连接被拒绝）等，可以 match 它来针对不同情况处理。",
+    "example": "use std::fs;\nuse std::io::{self, ErrorKind};\n\nfn describe(err: &io::Error) -> &'static str {\n    match err.kind() {\n        ErrorKind::NotFound => \"文件或路径不存在\",\n        ErrorKind::PermissionDenied => \"没有权限\",\n        ErrorKind::AlreadyExists => \"已经存在\",\n        _ => \"其他 I/O 错误\",\n    }\n}\n\nfn main() {\n    let missing = std::env::temp_dir()\n        .join(format!(\"rust_book_s3_kind_{}.txt\", std::process::id()));\n    let err = fs::read_to_string(&missing).unwrap_err();\n    assert_eq!(err.kind(), ErrorKind::NotFound);\n    assert_eq!(describe(&err), \"文件或路径不存在\");\n\n    let custom = io::Error::new(ErrorKind::InvalidInput, \"bad\");\n    assert_eq!(describe(&custom), \"其他 I/O 错误\");\n}",
+    "note": "ErrorKind 标了 #[non_exhaustive]，match 时必须留 _ 分支，否则将来标准库加新变体时旧代码会编译不过。它只是错误分类，不是错误本身；具体说明要看 io::Error 的 Display。有些平台特有的错误会落到 Other。",
+    "keywords": [
+      "ErrorKind",
+      "错误类型",
+      "io::Error",
+      "NotFound",
+      "PermissionDenied",
+      "错误分类",
+      "kind"
+    ],
+    "docs": "https://doc.rust-lang.org/std/io/enum.ErrorKind.html",
+    "usedIn": [
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      }
+    ],
+    "related": [
+      "io-error",
+      "io-result",
+      "io-error-kind",
+      "error-trait"
+    ]
+  },
+  {
+    "id": "poll",
+    "name": "Poll",
+    "fullName": "std::task::Poll<T>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::task",
+    "signature": "pub enum Poll<T> {\n    Ready(T),\n    Pending,\n}",
+    "summary": "Future 被轮询一次后的返回结果：Ready(T) 表示已经完成，带着输出值；Pending 表示还没好，以后得再 poll 一次。手动实现 Future 的 poll 方法时，返回值就是 Poll<Self::Output>。",
+    "example": "use std::future::Future;\nuse std::pin::Pin;\nuse std::task::{Context, Poll, Waker};\n\nstruct SimpleFuture(bool);\n\nimpl Future for SimpleFuture {\n    type Output = i32;\n\n    fn poll(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<Self::Output> {\n        if self.0 {\n            Poll::Ready(42)\n        } else {\n            Poll::Pending\n        }\n    }\n}\n\nfn main() {\n    let waker = Waker::noop();\n    let mut cx = Context::from_waker(waker);\n\n    let mut ready = SimpleFuture(true);\n    assert!(matches!(Pin::new(&mut ready).poll(&mut cx), Poll::Ready(42)));\n\n    let mut pending = SimpleFuture(false);\n    assert!(matches!(Pin::new(&mut pending).poll(&mut cx), Poll::Pending));\n}",
+    "note": "Pending 表示“还没好”，不是出错；它是在告诉运行时，稍后还要再 poll 这个 Future。真正异步的 Future 会把传入的 waker 存下来，等 I/O 就绪或定时器到点时调用它，不然运行时不知道该回头再问。Waker::noop() 只是给这种简单演示用的。",
+    "keywords": [
+      "Poll",
+      "Future",
+      "异步",
+      "Ready",
+      "Pending",
+      "poll",
+      "任务"
+    ],
+    "docs": "https://doc.rust-lang.org/std/task/enum.Poll.html",
+    "usedIn": [
+      {
+        "label": "17.5 深入看看 async 相关的 trait",
+        "href": "ch17-05-async trait.html"
+      }
+    ],
+    "related": [
+      "future-trait",
+      "context",
+      "pin",
+      "unpin-trait"
+    ]
+  },
+  {
+    "id": "context",
+    "name": "Context",
+    "fullName": "std::task::Context<'a>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::task",
+    "signature": "pub struct Context<'a> { /* private fields */ }",
+    "summary": "传给 Future::poll 的上下文，里面装着 Waker（任务可以再次被轮询的凭据）。手写 Future 时不用自己造，只需要在 poll 里用 cx.waker() 拿到它；测试或演示时可以用 Context::from_waker 配合 Waker::noop() 构造一个。",
+    "example": "use std::future::Future;\nuse std::pin::Pin;\nuse std::task::{Context, Poll, Waker};\n\nstruct ReadyFuture;\n\nimpl Future for ReadyFuture {\n    type Output = &'static str;\n\n    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {\n        // 真实的 Future 往往先把 cx.waker() 存起来，等就绪时再唤醒任务\n        let _waker = cx.waker();\n        Poll::Ready(\"done\")\n    }\n}\n\nfn main() {\n    let waker = Waker::noop();\n    let mut cx = Context::from_waker(waker);\n\n    let mut future = ReadyFuture;\n    let output = match Pin::new(&mut future).poll(&mut cx) {\n        Poll::Ready(value) => value,\n        Poll::Pending => unreachable!(),\n    };\n    assert_eq!(output, \"done\");\n}",
+    "note": "Context 的生命周期 'a 说的是里面借用的 Waker 能活多久；它只在这次 poll 调用期间有效，别把它或 waker 的借用存进自己的结构体。标准库没有暴露 Context 的字段，平时用 Context::from_waker 创建；这通常是运行时或测试代码要做的事。",
+    "keywords": [
+      "Context",
+      "Future",
+      "异步",
+      "Waker",
+      "poll",
+      "任务上下文",
+      "context"
+    ],
+    "docs": "https://doc.rust-lang.org/std/task/struct.Context.html",
+    "usedIn": [
+      {
+        "label": "17.5 深入看看 async 相关的 trait",
+        "href": "ch17-05-async trait.html"
+      }
+    ],
+    "related": [
+      "poll",
+      "future-trait",
+      "pin",
+      "unpin-trait"
+    ]
+  },
+  {
+    "id": "pin",
+    "name": "Pin",
+    "fullName": "std::pin::Pin<Ptr>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::pin",
+    "signature": "pub struct Pin<Ptr> { /* private fields */ }",
+    "summary": "把指针“钉住”的包装：Pin<Ptr> 承诺它指向的值在内存里的地址不会被移动，直到这个值被丢弃。自引用的类型（比如编译器生成的 async Future）靠这个保证才安全；普通类型用起来没什么负担，因为它实现了 Unpin。",
+    "example": "use std::pin::Pin;\n\nfn main() {\n    let mut value = String::from(\"hello\");\n    let mut pinned: Pin<&mut String> = Pin::new(&mut value);\n    pinned.push_str(\", pin\");\n    assert_eq!(value, \"hello, pin\");\n\n    let boxed: Pin<Box<i32>> = Box::pin(7);\n    assert_eq!(*boxed, 7);\n}",
+    "note": "Pin 约束的是“被指向的值之后不能移动”，不是禁止移动 Pin 这个指针变量本身。Pin::new 要求指向的类型实现了 Unpin；遇到 !Unpin 类型得用 Box::pin 或 unsafe 的 Pin::new_unchecked。Pin 只是这个保证，不是“更安全的 Box”。",
+    "keywords": [
+      "Pin",
+      "固定",
+      "地址不移动",
+      "Unpin",
+      "Future",
+      "自引用",
+      "pin"
+    ],
+    "docs": "https://doc.rust-lang.org/std/pin/struct.Pin.html",
+    "usedIn": [
+      {
+        "label": "17.5 深入看看 async 相关的 trait",
+        "href": "ch17-05-async trait.html"
+      },
+      {
+        "label": "20.4 高级函数和闭包",
+        "href": "ch20-04-高级函数和闭包.html"
+      }
+    ],
+    "related": [
+      "unpin-trait",
+      "pin-macro",
+      "poll",
+      "context",
+      "future-trait"
+    ]
+  },
+  {
+    "id": "ip-addr",
+    "name": "IpAddr",
+    "fullName": "std::net::IpAddr",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::net",
+    "signature": "pub enum IpAddr {\n    V4(Ipv4Addr),\n    V6(Ipv6Addr),\n}",
+    "summary": "一个 IP 地址，可能是 IPv4（如 127.0.0.1），也可能是 IPv6（如 ::1）。常把字符串 .parse::<IpAddr>() 转成它，再用来判断地址类型、是否回环，或者当作网络连接的地址。",
+    "example": "use std::net::IpAddr;\n\nfn main() {\n    let local: IpAddr = \"127.0.0.1\".parse().unwrap();\n    let loopback: IpAddr = \"::1\".parse().unwrap();\n\n    assert!(local.is_ipv4());\n    assert!(loopback.is_ipv6());\n    assert!(local.is_loopback());\n    assert_eq!(local.to_string(), \"127.0.0.1\");\n    assert_ne!(local, loopback);\n}",
+    "note": "IpAddr 只存地址，不包含端口；地址加端口用 SocketAddr。解析可能失败，parse 返回 Result，所以示例里有 unwrap()，正式代码要处理 Err。第 6 章示例里自己定义的 IpAddr 是教学用的同名结构体，不是这个标准库类型。",
+    "keywords": [
+      "IpAddr",
+      "IP 地址",
+      "IPv4",
+      "IPv6",
+      "parse",
+      "地址",
+      "网络"
+    ],
+    "docs": "https://doc.rust-lang.org/std/net/enum.IpAddr.html",
+    "usedIn": [
+      {
+        "label": "9.3 使用 panic! 还是不用 panic",
+        "href": "ch09-03-使用 panic 还是不用 panic.html"
+      }
+    ],
+    "related": [
+      "tcp-listener",
+      "tcp-stream",
+      "str-parse",
+      "result"
+    ]
+  },
+  {
+    "id": "io-result",
+    "name": "Result",
+    "fullName": "std::io::Result<T>",
+    "kind": "类型别名",
+    "group": "类型",
+    "owner": "std::io",
+    "signature": "pub type Result<T> = Result<T, Error>;",
+    "summary": "std::io 模块里的 Result 类型别名，等价于 std::result::Result<T, std::io::Error>：成功时拿到 T，失败时错误类型固定为 io::Error。I/O 函数大量返回它，写起来比完整的 Result<T, io::Error> 短。",
+    "example": "use std::io;\n\nfn greet(name: &str) -> io::Result<String> {\n    if name.is_empty() {\n        return Err(io::Error::new(io::ErrorKind::InvalidInput, \"名字不能为空\"));\n    }\n    Ok(format!(\"你好，{name}\"))\n}\n\nfn main() {\n    assert_eq!(greet(\"Rust\").unwrap(), \"你好，Rust\");\n    let err = greet(\"\").unwrap_err();\n    assert_eq!(err.kind(), io::ErrorKind::InvalidInput);\n}",
+    "note": "io::Result 只固定了错误类型 E 是 io::Error，成功类型 T 仍要自己写（它只有 T 一个泛型参数）。它和 std::result::Result<T, io::Error> 是同一个类型的别名；use std::io::Result 之后，就不要再同时用未加限定的 Result<T, E> 引起混淆。",
+    "keywords": [
+      "io::Result",
+      "Result",
+      "类型别名",
+      "I/O",
+      "错误处理",
+      "std::io",
+      "io-result"
+    ],
+    "docs": "https://doc.rust-lang.org/std/io/type.Result.html",
+    "usedIn": [
+      {
+        "label": "7.4 使用 use 关键字将名称引入作用域",
+        "href": "ch07-04-使用 use 关键字将名称引入作用域.html"
+      },
+      {
+        "label": "12.2 读取文件",
+        "href": "ch12-02-读取文件.html"
+      },
+      {
+        "label": "20.3 高级类型",
+        "href": "ch20-03-高级类型.html"
+      }
+    ],
+    "related": [
+      "io-error",
+      "result",
+      "error-kind",
+      "read-to-string",
+      "fs-read-to-string"
+    ]
+  },
+  {
+    "id": "fmt-formatter",
+    "name": "Formatter",
+    "fullName": "std::fmt::Formatter<'a>",
+    "kind": "类型",
+    "group": "类型",
+    "owner": "std::fmt",
+    "signature": "pub struct Formatter<'a> { /* private fields */ }",
+    "summary": "实现 Display 或 Debug 时，fmt 方法收到的参数：它代表“往哪儿写、按什么格式写”。用 write!(f, ...)、f.write_str(...) 把文字交给格式化系统，通常只在实现自己的格式化 trait 时见到它。",
+    "example": "use std::fmt;\n\nstruct Point {\n    x: i32,\n    y: i32,\n}\n\nimpl fmt::Display for Point {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        write!(f, \"({}, {})\", self.x, self.y)\n    }\n}\n\nfn main() {\n    let p = Point { x: 2, y: -3 };\n    assert_eq!(format!(\"{p}\"), \"(2, -3)\");\n    assert_eq!(p.to_string(), \"(2, -3)\");\n}",
+    "note": "fmt 方法里的 f 是格式化器，不是标准输出；别在 Display::fmt 里用 println!，那会绕过格式化系统。写内容用 write!(f, ...) 或 f.write_str(...)，返回类型是 std::fmt::Result。format!、println! 这些宏会负责创建 Formatter。",
+    "keywords": [
+      "Formatter",
+      "格式化",
+      "Display",
+      "Debug",
+      "fmt",
+      "write!",
+      "格式选项"
+    ],
+    "docs": "https://doc.rust-lang.org/std/fmt/struct.Formatter.html",
+    "usedIn": [
+      {
+        "label": "20.2 高级 trait",
+        "href": "ch20-02-高级 trait.html"
+      }
+    ],
+    "related": [
+      "fmt-result",
+      "display-trait",
+      "debug-trait",
+      "write-macro",
+      "format-macro"
+    ]
+  },
+  {
+    "id": "fmt-result",
+    "name": "Result",
+    "fullName": "std::fmt::Result",
+    "kind": "类型别名",
+    "group": "类型",
+    "owner": "std::fmt",
+    "signature": "pub type Result = Result<(), Error>;",
+    "summary": "std::fmt 模块里的 Result 类型别名，等价于 std::result::Result<(), std::fmt::Error>：格式化成功时是 Ok(())，失败时错误是 fmt::Error。实现 Display、Debug 的 fmt 方法时，返回类型就写它。",
+    "example": "use std::fmt;\n\nstruct Label(&'static str);\n\nimpl fmt::Display for Label {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        f.write_str(self.0)\n    }\n}\n\nfn main() {\n    assert_eq!(format!(\"{}\", Label(\"rust\")), \"rust\");\n}",
+    "note": "fmt::Result 没有泛型参数，只表示“写入格式化器的成功或失败”，别把它和带泛型的 std::result::Result<T, E> 混在一起。自己实现 fmt 时用 write! 宏最省事，宏的返回值就是这个类型。",
+    "keywords": [
+      "fmt::Result",
+      "Result",
+      "类型别名",
+      "格式化",
+      "格式化错误",
+      "Display",
+      "fmt"
+    ],
+    "docs": "https://doc.rust-lang.org/std/fmt/type.Result.html",
+    "usedIn": [
+      {
+        "label": "7.4 使用 use 关键字将名称引入作用域",
+        "href": "ch07-04-使用 use 关键字将名称引入作用域.html"
+      },
+      {
+        "label": "20.2 高级 trait",
+        "href": "ch20-02-高级 trait.html"
+      }
+    ],
+    "related": [
+      "fmt-formatter",
+      "result",
+      "display-trait",
+      "debug-trait",
+      "write-macro"
+    ]
+  }
+]

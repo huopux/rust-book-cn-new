@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="附录-e版本"><a id="appendix-e-editions"></a>附录 E：版本</h2>
 <p>在第 1 章中，你见过 <code>cargo new</code> 会向 <em>Cargo.toml</em> 文件里添加一点关于版本（edition）的元数据。本附录就来聊聊这意味着什么！</p>
 <p>Rust 语言和编译器采用六周一次的发布周期，这意味着用户能持续不断地获得新功能。其他编程语言往往隔更久才发布一次更大的变更；Rust 发布的是更小、但更频繁的更新。过上一段时间，所有这些细微的改动就会积少成多。不过从一个版本到下一个版本，你很难回头感叹：“哇，从 Rust 1.10 到 Rust 1.31，Rust 变了这么多啊！”</p>
@@ -228,4 +229,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

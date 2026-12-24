@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="引用循环可能造成内存泄漏"><a id="reference-cycles-can-leak-memory"></a>引用循环可能造成内存泄漏</h2>
 <p>Rust 的内存安全保证使得意外创建永远不会被清理的内存（称为<strong>内存泄漏</strong>（<em>memory leak</em>））变得困难，但并非不可能。完全避免内存泄漏并不是 Rust 的保证之一，这意味着在 Rust 中内存泄漏是内存安全的。通过使用 <code>Rc&lt;T&gt;</code> 和 <code>RefCell&lt;T&gt;</code>，我们可以看到 Rust 允许内存泄漏：可以构造出这样的引用，让其中的各项以循环的方式彼此指向对方。这会造成内存泄漏，因为循环中每一项的引用计数永远不会降到 0，相应的值也就永远不会被丢弃。</p>
 <h3 id="制造引用循环"><a id="creating-a-reference-cycle"></a>制造引用循环</h3>
@@ -533,4 +534,5 @@ children: RefCell { value: [] } }] } })
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

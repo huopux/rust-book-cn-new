@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="可反驳性模式是否会匹配失败"><a id="refutability-whether-a-pattern-might-fail-to-match"></a>可反驳性：模式是否会匹配失败</h2>
 <p>模式有两种形式：可反驳的（refutable）和不可反驳的（irrefutable）。能匹配传给它的任何可能值的模式是<strong>不可反驳的</strong>（<em>irrefutable</em>）。一个例子就是 <code>let x = 5;</code> 语句中的 <code>x</code>，因为 <code>x</code> 可以匹配任何值，所以不可能失败。对某些可能值会匹配失败的模式是<strong>可反驳的</strong>（<em>refutable</em>）。一个这样的例子是 <code>if let Some(x) = a_value</code> 表达式中的 <code>Some(x)</code>：如果变量 <code>a_value</code> 里的值是 <code>None</code> 而不是 <code>Some</code>，<code>Some(x)</code> 模式就不会匹配。</p>
 <p>函数参数、<code>let</code> 语句和 <code>for</code> 循环只能接受不可反驳的模式，因为值不匹配时，程序没法做什么有意义的事。<code>if let</code>、<code>while let</code> 表达式和 <code>let...else</code> 语句既接受可反驳的模式，也接受不可反驳的模式；不过编译器会对不可反驳的模式发出警告，因为从定义上讲，这些结构就是用来处理可能失败的：条件结构的功能，就在于它能根据成功还是失败采取不同的行为。</p>
@@ -289,4 +290,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

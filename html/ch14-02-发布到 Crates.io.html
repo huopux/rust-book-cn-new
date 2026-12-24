@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="将-crate-发布到-cratesio"><a id="publishing-a-crate-to-cratesio"></a>将 crate 发布到 Crates.io</h2>
 <p>我们曾经在项目中使用 <a href="https://crates.io/">crates.io</a><!-- ignore --> 上的包作为依赖，不过你也可以通过发布自己的包来向别人分享代码。<a href="https://crates.io/">crates.io</a><!-- ignore --> 上的 crate 注册表分发你包的源代码，所以它主要托管的是开源代码。</p>
 <p>Rust 和 Cargo 有一些功能，能让别人更容易找到并使用你发布的包。接下来我们会介绍其中一些功能，然后说明如何发布一个包。</p>
@@ -513,4 +514,5 @@ license = &quot;MIT OR Apache-2.0&quot;
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

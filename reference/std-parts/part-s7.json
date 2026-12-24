@@ -1,0 +1,780 @@
+[
+  {
+    "id": "io-stdin",
+    "name": "stdin",
+    "fullName": "std::io::stdin",
+    "kind": "函数",
+    "group": "方法与函数",
+    "owner": "std::io",
+    "signature": "pub fn stdin() -> Stdin",
+    "summary": "返回当前进程标准输入的句柄。想从终端或管道读取用户输入时，先用它拿到 Stdin，再调用 read_line 等方法读取内容。",
+    "example": "use std::io;\n\nfn main() {\n    let stdin = io::stdin();\n    assert!(std::any::type_name_of_val(&stdin).ends_with(\"Stdin\"));\n    // 只拿到句柄和锁，不调用读取方法，所以不会等用户敲键盘。\n    let _locked = stdin.lock();\n}",
+    "note": "std::io::stdin() 本身不会读取任何东西，真正等待输入的是 read_line 之类的调用。Stdin 内部共享一块带锁的全局缓冲区，连续读取时可以先把句柄存起来复用，或者用 stdin.lock() 加锁避免反复加锁。",
+    "keywords": [
+      "标准输入",
+      "stdin",
+      "Stdin",
+      "io::stdin",
+      "控制台输入",
+      "终端输入"
+    ],
+    "docs": "https://doc.rust-lang.org/std/io/fn.stdin.html",
+    "usedIn": [
+      {
+        "label": "第 2 章 编写猜数字游戏",
+        "href": "ch02-00-编写猜数字游戏.html"
+      },
+      {
+        "label": "3.2 数据类型",
+        "href": "ch03-02-数据类型.html"
+      },
+      {
+        "label": "7.4 使用 use 关键字将名称引入作用域",
+        "href": "ch07-04-使用 use 关键字将名称引入作用域.html"
+      }
+    ],
+    "related": [
+      "stdin-read-line",
+      "bufread-lines",
+      "io-error",
+      "read-trait"
+    ]
+  },
+  {
+    "id": "stdin-read-line",
+    "name": "read_line",
+    "fullName": "Stdin::read_line",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "std::io::Stdin",
+    "signature": "pub fn read_line(&self, buf: &mut String) -> Result<usize>",
+    "summary": "从标准输入读取一行，追加到传入的 String 末尾，并返回读到的字节数。读到的内容会连同行尾的换行符一起保留下来。",
+    "example": "use std::io::{self, Stdin};\nuse std::process::{Command, Stdio};\n\nfn main() {\n    if std::env::args().nth(1).as_deref() == Some(\"--child\") {\n        let stdin: Stdin = io::stdin();\n        let mut line = String::new();\n        // 父进程把子进程的标准输入接到了空设备，这里会立刻读到 EOF，不会卡住。\n        let n = stdin.read_line(&mut line).expect(\"read_line failed\");\n        assert_eq!(n, 0);\n        assert!(line.is_empty());\n        return;\n    }\n\n    let exe = std::env::current_exe().expect(\"failed to locate current exe\");\n    let status = Command::new(exe)\n        .arg(\"--child\")\n        .stdin(Stdio::null())\n        .status()\n        .expect(\"failed to run child process\");\n    assert!(status.success());\n}",
+    "note": "实际用法是 let mut line = String::new(); let n = stdin.read_line(&mut line)?;。它会一直等用户输入一行并按下回车，或者等到输入结束（EOF）；交互程序里没有输入时别调用。buf 原有内容不会清空，想覆盖请先 line.clear()；返回值是字节数，不是字符个数。示例把子进程的标准输入接到空设备，所以能安全地演示读到 EOF 的情况。",
+    "keywords": [
+      "read_line",
+      "读取一行",
+      "标准输入",
+      "Stdin",
+      "换行符",
+      "字节数"
+    ],
+    "docs": "https://doc.rust-lang.org/std/io/struct.Stdin.html#method.read_line",
+    "usedIn": [
+      {
+        "label": "第 2 章 编写猜数字游戏",
+        "href": "ch02-00-编写猜数字游戏.html"
+      },
+      {
+        "label": "3.2 数据类型",
+        "href": "ch03-02-数据类型.html"
+      },
+      {
+        "label": "7.4 使用 use 关键字将名称引入作用域",
+        "href": "ch07-04-使用 use 关键字将名称引入作用域.html"
+      }
+    ],
+    "related": [
+      "io-stdin",
+      "bufread-lines",
+      "bufreader-new",
+      "io-error"
+    ]
+  },
+  {
+    "id": "fs-read-to-string",
+    "name": "read_to_string",
+    "fullName": "std::fs::read_to_string",
+    "kind": "函数",
+    "group": "方法与函数",
+    "owner": "std::fs",
+    "signature": "pub fn read_to_string<P: AsRef<Path>>(path: P) -> Result<String>",
+    "summary": "打开一个文件并把它的全部内容读成一个 String。它把“打开文件、创建字符串、读完、关闭文件”合成一步，适合一次性读取文本文件。",
+    "example": "use std::fs;\n\nfn main() {\n    let path = std::env::temp_dir().join(format!(\n        \"rust_s7_fs_read_to_string_{}.txt\",\n        std::process::id()\n    ));\n    fs::write(&path, \"你好，Rust！\\nline 2\").expect(\"failed to write temp file\");\n\n    let contents = fs::read_to_string(&path).expect(\"failed to read temp file\");\n    assert_eq!(contents, \"你好，Rust！\\nline 2\");\n\n    fs::remove_file(&path).expect(\"failed to remove temp file\");\n}",
+    "note": "文件内容必须是合法的 UTF-8，否则返回错误；二进制文件请改用 std::fs::read。文件不存在、没有权限等都会通过 Result 返回，本身不会 panic，调用 .unwrap() 才会在出错时 panic。示例在系统临时目录里建了唯一命名的文件，读完就删掉。",
+    "keywords": [
+      "read_to_string",
+      "读取文件",
+      "整个文件",
+      "fs::read_to_string",
+      "字符串",
+      "UTF-8"
+    ],
+    "docs": "https://doc.rust-lang.org/std/fs/fn.read_to_string.html",
+    "usedIn": [
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      },
+      {
+        "label": "12.2 读取文件",
+        "href": "ch12-02-读取文件.html"
+      },
+      {
+        "label": "12.3 重构改进模块性和错误处理",
+        "href": "ch12-03-改进错误处理与模块化.html"
+      },
+      {
+        "label": "12.5 处理环境变量",
+        "href": "ch12-05-使用环境变量.html"
+      },
+      {
+        "label": "13.3 改进 I/O 项目",
+        "href": "ch13-03-改进我们的 IO 项目.html"
+      },
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      }
+    ],
+    "related": [
+      "file-open",
+      "read-to-string",
+      "io-result",
+      "result-unwrap"
+    ]
+  },
+  {
+    "id": "file-open",
+    "name": "open",
+    "fullName": "File::open",
+    "kind": "关联函数",
+    "group": "方法与函数",
+    "owner": "std::fs::File",
+    "signature": "pub fn open<P: AsRef<Path>>(path: P) -> Result<File>",
+    "summary": "以只读方式打开 path 指定的文件。成功时返回 File，可以继续用 Read 的方法读取内容；文件不存在或没有权限时返回 io::Error。",
+    "example": "use std::fs::{self, File};\nuse std::io::Read;\n\nfn main() {\n    let path = std::env::temp_dir().join(format!(\n        \"rust_s7_file_open_{}.txt\",\n        std::process::id()\n    ));\n    fs::write(&path, b\"hello from File::open\").expect(\"failed to write temp file\");\n\n    let mut file = File::open(&path).expect(\"failed to open temp file\");\n    let mut contents = String::new();\n    file.read_to_string(&mut contents).expect(\"failed to read temp file\");\n    assert_eq!(contents, \"hello from File::open\");\n\n    fs::remove_file(&path).expect(\"failed to remove temp file\");\n    assert_eq!(\n        File::open(&path).unwrap_err().kind(),\n        std::io::ErrorKind::NotFound\n    );\n}",
+    "note": "File::open 只是打开文件，不会顺便读出内容；要读字符串得再调 read_to_string，或者直接用 fs::read_to_string。文件在 File 被 drop 时关闭。它要求文件已经存在，想新建文件用 File::create（注意它会清空已有内容）。",
+    "keywords": [
+      "open",
+      "File::open",
+      "打开文件",
+      "只读",
+      "File",
+      "文件不存在"
+    ],
+    "docs": "https://doc.rust-lang.org/std/fs/struct.File.html#method.open",
+    "usedIn": [
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      }
+    ],
+    "related": [
+      "file-create",
+      "fs-read-to-string",
+      "read-to-string",
+      "io-error-kind"
+    ]
+  },
+  {
+    "id": "file-create",
+    "name": "create",
+    "fullName": "File::create",
+    "kind": "关联函数",
+    "group": "方法与函数",
+    "owner": "std::fs::File",
+    "signature": "pub fn create<P: AsRef<Path>>(path: P) -> Result<File>",
+    "summary": "以只写方式打开文件：不存在就新建，已存在就把原来的内容清空（截断）。要往里面写数据，还得用 Write 的方法，比如 write_all。",
+    "example": "use std::fs::{self, File};\nuse std::io::Write;\n\nfn main() {\n    let path = std::env::temp_dir().join(format!(\n        \"rust_s7_file_create_{}.txt\",\n        std::process::id()\n    ));\n    fs::write(&path, \"old and longer content\").expect(\"failed to prepare temp file\");\n\n    let mut file = File::create(&path).expect(\"failed to create temp file\");\n    file.write_all(b\"new\").expect(\"failed to write temp file\");\n    drop(file);\n\n    assert_eq!(fs::read_to_string(&path).expect(\"failed to read temp file\"), \"new\");\n    fs::remove_file(&path).expect(\"failed to remove temp file\");\n}",
+    "note": "File::create 返回的 File 只有写权限，不能用来读；想同时读写要用 OpenOptions 自己配置。注意同名文件一打开就被清空，原来的内容不会保留。写完可以 drop(file) 提前关闭文件，不必等到作用域结束。",
+    "keywords": [
+      "create",
+      "File::create",
+      "创建文件",
+      "截断",
+      "只写",
+      "清空"
+    ],
+    "docs": "https://doc.rust-lang.org/std/fs/struct.File.html#method.create",
+    "usedIn": [
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      }
+    ],
+    "related": [
+      "file-open",
+      "write-all",
+      "fs-read-to-string",
+      "io-error-kind"
+    ]
+  },
+  {
+    "id": "env-args",
+    "name": "args",
+    "fullName": "std::env::args",
+    "kind": "函数",
+    "group": "方法与函数",
+    "owner": "std::env",
+    "signature": "pub fn args() -> Args",
+    "summary": "返回一个迭代器，按顺序给出启动程序时的命令行参数。第一个元素通常是程序自身的路径，后面才是用户传入的参数；想直接拿到 Vec<String> 可以调用 .collect()。",
+    "example": "fn main() {\n    let args: Vec<String> = std::env::args().collect();\n    assert!(!args.is_empty());\n    assert!(!args[0].is_empty());\n}",
+    "note": "如果命令行参数里有不是合法 Unicode 的内容，env::args 会 panic；要处理这种情况请用 env::args_os，它产出 OsString。第一个元素不保证真的存在或可执行，不要拿它做安全判断。运行这个示例时额外传入的参数会出现在 args 的后面。",
+    "keywords": [
+      "args",
+      "env::args",
+      "命令行参数",
+      "argv",
+      "迭代器",
+      "Args"
+    ],
+    "docs": "https://doc.rust-lang.org/std/env/fn.args.html",
+    "usedIn": [
+      {
+        "label": "12.1 接受命令行参数",
+        "href": "ch12-01-接受命令行参数.html"
+      },
+      {
+        "label": "12.2 读取文件",
+        "href": "ch12-02-读取文件.html"
+      },
+      {
+        "label": "12.3 重构改进模块性和错误处理",
+        "href": "ch12-03-改进错误处理与模块化.html"
+      },
+      {
+        "label": "12.5 处理环境变量",
+        "href": "ch12-05-使用环境变量.html"
+      },
+      {
+        "label": "13.3 改进 I/O 项目",
+        "href": "ch13-03-改进我们的 IO 项目.html"
+      },
+      {
+        "label": "17.1 Future 与 async 语法",
+        "href": "ch17-01-Future 与 async-await 语法.html"
+      }
+    ],
+    "related": [
+      "env-var",
+      "iterator-collect",
+      "process-exit"
+    ]
+  },
+  {
+    "id": "env-var",
+    "name": "var",
+    "fullName": "std::env::var",
+    "kind": "函数",
+    "group": "方法与函数",
+    "owner": "std::env",
+    "signature": "pub fn var<K: AsRef<OsStr>>(key: K) -> Result<String, VarError>",
+    "summary": "读取名为 key 的环境变量。找到了返回 Ok，里面是字符串值；没设置返回 Err(VarError::NotPresent)，值不是合法 Unicode 返回 Err(VarError::NotUnicode)。",
+    "example": "fn main() {\n    // 名字里带上进程号，保证这个变量没有被设置，演示“变量不存在”时的返回值。\n    let key = format!(\"RUST_STD_PART_S7_VAR_THAT_SHOULD_NOT_EXIST_{}\", std::process::id());\n    let result = std::env::var(&key);\n    assert!(matches!(result, Err(std::env::VarError::NotPresent)));\n}",
+    "note": "环境变量是进程启动时继承的一组“名字=值”配置，常用来放开关或路径。它可能根本没设置，所以返回的是 Result，不要随手 unwrap；真实代码里通常用 match、unwrap_or 或 is_ok() 分别处理。Rust 2024 中修改变量（set_var）是 unsafe 的，测试时一般不要改它。",
+    "keywords": [
+      "var",
+      "env::var",
+      "环境变量",
+      "VarError",
+      "NotPresent",
+      "读取配置"
+    ],
+    "docs": "https://doc.rust-lang.org/std/env/fn.var.html",
+    "usedIn": [
+      {
+        "label": "12.5 处理环境变量",
+        "href": "ch12-05-使用环境变量.html"
+      },
+      {
+        "label": "12.6 将错误信息重定向到标准错误",
+        "href": "ch12-06-将错误输出到标准错误.html"
+      },
+      {
+        "label": "13.3 改进 I/O 项目",
+        "href": "ch13-03-改进我们的 IO 项目.html"
+      }
+    ],
+    "related": [
+      "env-args",
+      "result-is-ok",
+      "result-unwrap"
+    ]
+  },
+  {
+    "id": "process-exit",
+    "name": "exit",
+    "fullName": "std::process::exit",
+    "kind": "函数",
+    "group": "方法与函数",
+    "owner": "std::process",
+    "signature": "pub fn exit(code: i32) -> !",
+    "summary": "立刻结束当前进程，并把 code 作为退出状态码交给操作系统。它永不返回，所以 main 里后面的代码不会再执行。",
+    "example": "use std::process::{self, Command};\n\nfn main() {\n    if std::env::args().nth(1).as_deref() == Some(\"--child\") {\n        process::exit(7);\n    }\n\n    let exe = std::env::current_exe().expect(\"failed to locate current exe\");\n    let status = Command::new(exe)\n        .arg(\"--child\")\n        .status()\n        .expect(\"failed to run child process\");\n    assert_eq!(status.code(), Some(7));\n}",
+    "note": "exit 不会运行当前线程或其他线程栈上的析构函数（Drop），所以别在还有资源需要清理时随手调用，比如缓冲区里还没 flush 的数据会丢。正常结束更推荐让 main 返回 ExitCode，或用 ? 把错误传出去。示例让子进程 exit(7)，父进程断言退出码是 7，这样不会影响示例自己的断言。",
+    "keywords": [
+      "exit",
+      "process::exit",
+      "退出进程",
+      "退出码",
+      "exit code",
+      "终止程序"
+    ],
+    "docs": "https://doc.rust-lang.org/std/process/fn.exit.html",
+    "usedIn": [
+      {
+        "label": "12.3 重构改进模块性和错误处理",
+        "href": "ch12-03-改进错误处理与模块化.html"
+      },
+      {
+        "label": "12.5 处理环境变量",
+        "href": "ch12-05-使用环境变量.html"
+      },
+      {
+        "label": "12.6 将错误信息重定向到标准错误",
+        "href": "ch12-06-将错误输出到标准错误.html"
+      },
+      {
+        "label": "13.3 改进 I/O 项目",
+        "href": "ch13-03-改进我们的 IO 项目.html"
+      }
+    ],
+    "related": [
+      "env-args",
+      "result-unwrap",
+      "panic-macro"
+    ]
+  },
+  {
+    "id": "read-to-string",
+    "name": "read_to_string",
+    "fullName": "Read::read_to_string",
+    "kind": "trait 方法",
+    "group": "方法与函数",
+    "owner": "Read",
+    "signature": "fn read_to_string(&mut self, buf: &mut String) -> Result<usize, Error>",
+    "summary": "Read trait 的方法：从数据源一直读到末尾（EOF），把读到的 UTF-8 文本追加到 buf 后面，并返回追加进去的字节数。",
+    "example": "use std::io::{Cursor, Read};\n\nfn main() {\n    let mut cursor = Cursor::new(b\"hello \".to_vec());\n    let mut buf = String::from(\"say: \");\n    let n = cursor.read_to_string(&mut buf).expect(\"failed to read\");\n    assert_eq!(n, 6);\n    assert_eq!(buf, \"say: hello \");\n}",
+    "note": "buf 里原来的内容会保留，新内容追加在后面；只想保留这次读到的内容，请先 buf.clear()。数据不是合法 UTF-8 时返回错误，并且 buf 不变。标准输入、网络连接这类可能一直等不到 EOF 的流会让它一直阻塞，交互输入别直接用它；一次性读文件可以用更省事的 fs::read_to_string。",
+    "keywords": [
+      "read_to_string",
+      "Read",
+      "读取全部",
+      "字符串",
+      "EOF",
+      "追加"
+    ],
+    "docs": "https://doc.rust-lang.org/std/io/trait.Read.html#method.read_to_string",
+    "usedIn": [
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      }
+    ],
+    "related": [
+      "read-trait",
+      "fs-read-to-string",
+      "file-open",
+      "bufread-lines"
+    ]
+  },
+  {
+    "id": "bufread-lines",
+    "name": "lines",
+    "fullName": "BufRead::lines",
+    "kind": "trait 方法",
+    "group": "方法与函数",
+    "owner": "BufRead",
+    "signature": "fn lines(self) -> Lines<Self>\nwhere\n    Self: Sized",
+    "summary": "BufRead trait 的方法：返回一个迭代器，逐行产出 io::Result<String>，每行末尾的 \\n 或 \\r\\n 已经被去掉。适合一行一行处理文本流。",
+    "example": "use std::io::{BufRead, Cursor};\n\nfn main() {\n    let cursor = Cursor::new(b\"alpha\\r\\nbeta\\ngamma\".to_vec());\n    let lines: Vec<String> = cursor\n        .lines()\n        .map(|line| line.expect(\"failed to read line\"))\n        .collect();\n    assert_eq!(lines, [\"alpha\", \"beta\", \"gamma\"]);\n}",
+    "note": "每个元素都是 Result：可能是 IO 错误，也可能是这一行不是合法 UTF-8，需要 unwrap 或 ? 处理。lines 按值拿走 reader（参数是 self），调用之后不能再用原来的 reader。示例用内存里的 Cursor 演示，对 BufReader 也可以写 buf_reader.lines()。",
+    "keywords": [
+      "lines",
+      "BufRead::lines",
+      "逐行读取",
+      "按行",
+      "迭代器",
+      "BufReader"
+    ],
+    "docs": "https://doc.rust-lang.org/std/io/trait.BufRead.html#method.lines",
+    "usedIn": [
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "bufread-trait",
+      "bufreader-new",
+      "read-to-string",
+      "iterator-collect"
+    ]
+  },
+  {
+    "id": "bufreader-new",
+    "name": "new",
+    "fullName": "BufReader::new",
+    "kind": "关联函数",
+    "group": "方法与函数",
+    "owner": "std::io::BufReader",
+    "signature": "pub fn new(inner: R) -> BufReader<R>",
+    "summary": "把一个实现了 Read 的 reader 包成带缓冲的 BufReader。之后读取会先经过内存缓冲区，减少频繁的底层读取调用，逐行读取时尤其方便。",
+    "example": "use std::io::{BufReader, Cursor, Read};\n\nfn main() {\n    let inner = Cursor::new(b\"hello, buffered reader\".to_vec());\n    let mut reader = BufReader::new(inner);\n    let mut contents = String::new();\n    reader.read_to_string(&mut contents).expect(\"failed to read\");\n    assert_eq!(contents, \"hello, buffered reader\");\n}",
+    "note": "BufReader::new 没有 self，是关联函数，不用先创建对象。默认缓冲区目前是 8 KiB，将来可能调整；想指定大小可以用 BufReader::with_capacity。它只是包装器，读取仍然走被包住的 reader：传一个 &mut file 就能保留原文件的所有权。",
+    "keywords": [
+      "new",
+      "BufReader::new",
+      "BufReader",
+      "缓冲读取",
+      "缓冲区",
+      "Read"
+    ],
+    "docs": "https://doc.rust-lang.org/std/io/struct.BufReader.html#method.new",
+    "usedIn": [
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "bufreader",
+      "bufread-lines",
+      "read-trait",
+      "file-open"
+    ]
+  },
+  {
+    "id": "write-all",
+    "name": "write_all",
+    "fullName": "Write::write_all",
+    "kind": "trait 方法",
+    "group": "方法与函数",
+    "owner": "Write",
+    "signature": "fn write_all(&mut self, buf: &[u8]) -> Result<(), Error>",
+    "summary": "Write trait 的方法：把 buf 里的所有字节写出去，全部写完才返回 Ok(())，否则返回遇到的第一个错误。它内部会反复调用 write，处理“一次没写完”的情况。",
+    "example": "use std::io::Write;\n\nfn main() {\n    let mut out = Vec::new();\n    out.write_all(b\"hello \").expect(\"failed to write\");\n    out.write_all(\"世界\".as_bytes()).expect(\"failed to write\");\n    assert_eq!(out.as_slice(), \"hello 世界\".as_bytes());\n    assert_eq!(String::from_utf8(out).expect(\"invalid UTF-8\"), \"hello 世界\");\n}",
+    "note": "单次 write 不保证写完整个缓冲区，所以日常写入更常用 write_all。它接收字节切片 &[u8]，写字符串要先 .as_bytes()。内存里的 Vec<u8> 也实现了 Write，示例就是往 Vec 里写；写文件时记得 flush 或 drop 文件。传入空切片时它什么也不做，直接返回 Ok(()) 。",
+    "keywords": [
+      "write_all",
+      "Write",
+      "写入全部",
+      "字节切片",
+      "写文件",
+      "输出"
+    ],
+    "docs": "https://doc.rust-lang.org/std/io/trait.Write.html#method.write_all",
+    "usedIn": [
+      {
+        "label": "20.3 高级类型",
+        "href": "ch20-03-高级类型.html"
+      },
+      {
+        "label": "21.1 构建单线程 Web 服务器",
+        "href": "ch21-01-单线程 Web 服务器.html"
+      },
+      {
+        "label": "21.2 从单线程服务器到多线程服务器",
+        "href": "ch21-02-多线程 Web 服务器.html"
+      },
+      {
+        "label": "21.3 优雅停机与清理",
+        "href": "ch21-03-优雅停机与清理.html"
+      }
+    ],
+    "related": [
+      "write-trait",
+      "write-macro",
+      "file-create",
+      "io-error"
+    ]
+  },
+  {
+    "id": "io-error-kind",
+    "name": "kind",
+    "fullName": "Error::kind",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "std::io::Error",
+    "signature": "pub fn kind(&self) -> ErrorKind",
+    "summary": "返回这个 io::Error 对应的 ErrorKind 枚举值，用来区分错误的类别，比如 NotFound、PermissionDenied、AlreadyExists。想根据错误类型走不同分支时就用它。",
+    "example": "use std::io::ErrorKind;\n\nfn main() {\n    let path = std::env::temp_dir().join(format!(\n        \"rust_s7_missing_{}.txt\",\n        std::process::id()\n    ));\n    assert!(!path.exists());\n\n    let err = std::fs::File::open(&path).unwrap_err();\n    assert_eq!(err.kind(), ErrorKind::NotFound);\n}",
+    "note": "ErrorKind 标了 #[non_exhaustive]，match 时通常要加一个 _ => 分支，否则平台或未来版本新增的种类会让编译失败。kind 只给出大类，拿不到具体错误文本；要显示信息就打印 Error 本身（{} 或 {:?}）。示例打开的是一个不存在的临时路径，所以拿到 NotFound，也没有文件需要清理。",
+    "keywords": [
+      "kind",
+      "Error::kind",
+      "ErrorKind",
+      "错误类型",
+      "NotFound",
+      "错误处理"
+    ],
+    "docs": "https://doc.rust-lang.org/std/io/struct.Error.html#method.kind",
+    "usedIn": [
+      {
+        "label": "9.2 Result 与可恢复的错误",
+        "href": "ch09-02-Result 与可恢复的错误.html"
+      }
+    ],
+    "related": [
+      "io-error",
+      "error-kind",
+      "io-result",
+      "file-open"
+    ]
+  },
+  {
+    "id": "f64-powi",
+    "name": "powi",
+    "fullName": "f64::powi",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "f64",
+    "signature": "pub fn powi(self, n: i32) -> f64",
+    "summary": "把 f64 数值自乘 n 次，n 是 i32，返回结果。n 为负数时求倒数，比如 2.0_f64.powi(-1) 得到 0.5。",
+    "example": "fn main() {\n    let x = 2.0_f64;\n    assert!((x.powi(10) - 1024.0).abs() < 1e-9);\n    assert!((x.powi(-1) - 0.5).abs() < 1e-12);\n    assert_eq!(0.0_f64.powi(0), 1.0);\n}",
+    "note": "名字里的 i 指整数指数（integer），它一般比 powf 快，但舍入步骤可能和 powf 不同，所以浮点结果要用误差范围比较，别直接写 ==。按 IEEE 约定，0 次幂是 1.0，连 f64::NAN.powi(0) 也返回 1.0。",
+    "keywords": [
+      "powi",
+      "乘方",
+      "整数次幂",
+      "次方",
+      "f64",
+      "浮点数"
+    ],
+    "docs": "https://doc.rust-lang.org/std/primitive.f64.html#method.powi",
+    "usedIn": [
+      {
+        "label": "5.3 方法",
+        "href": "ch05-03-方法.html"
+      },
+      {
+        "label": "10.1 泛型数据类型",
+        "href": "ch10-01-泛型数据类型.html"
+      }
+    ],
+    "related": [
+      "f64-sqrt",
+      "f64-consts-pi",
+      "partial-ord-trait"
+    ]
+  },
+  {
+    "id": "f64-sqrt",
+    "name": "sqrt",
+    "fullName": "f64::sqrt",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "f64",
+    "signature": "pub fn sqrt(self) -> f64",
+    "summary": "返回一个 f64 的平方根。比如 9.0_f64.sqrt() 是 3.0；传入负数（负零除外）会得到 NaN。",
+    "example": "fn main() {\n    assert_eq!(9.0_f64.sqrt(), 3.0);\n    assert_eq!(2.25_f64.sqrt(), 1.5);\n    assert!((-4.0_f64).sqrt().is_nan());\n}",
+    "note": "sqrt 是浮点数的方法，整数要先写成 9.0_f64.sqrt() 或 (9 as f64).sqrt()，不能写 9.sqrt()。开方不会替你把负数变合法：(-4.0_f64).sqrt() 是 NaN，喂数据前要自己确认不是负数。",
+    "keywords": [
+      "sqrt",
+      "平方根",
+      "开方",
+      "f64",
+      "浮点数",
+      "NaN"
+    ],
+    "docs": "https://doc.rust-lang.org/std/primitive.f64.html#method.sqrt",
+    "usedIn": [
+      {
+        "label": "5.3 方法",
+        "href": "ch05-03-方法.html"
+      },
+      {
+        "label": "10.1 泛型数据类型",
+        "href": "ch10-01-泛型数据类型.html"
+      }
+    ],
+    "related": [
+      "f64-powi",
+      "f64-consts-pi",
+      "partial-ord-trait"
+    ]
+  },
+  {
+    "id": "f64-consts-pi",
+    "name": "PI",
+    "fullName": "std::f64::consts::PI",
+    "kind": "常量",
+    "group": "方法与函数",
+    "owner": "std::f64::consts",
+    "signature": "pub const PI: f64 = 3.14159265358979323846264338327950288_f64; // 3.1415926535897931f64",
+    "summary": "标准库提供的 π（圆周率）常量，类型是 f64，值约为 3.141592653589793。算圆周长、圆面积或三角函数时直接用它，比手写小数更准也更清楚。",
+    "example": "fn main() {\n    let r = 2.0_f64;\n    let circumference = 2.0 * std::f64::consts::PI * r;\n    assert!((circumference - 12.566370614359172).abs() < 1e-12);\n    assert_eq!(std::f64::consts::PI, 3.141592653589793_f64);\n}",
+    "note": "完整路径是 std::f64::consts::PI，f32 的对应常量在 std::f32::consts::PI。常量名全大写，不用自己再定义；别写 let pi = 3.14;，精度差得比较多。它和字面量 3.141592653589793_f64 是同一个 f64 值。",
+    "keywords": [
+      "PI",
+      "π",
+      "圆周率",
+      "f64::consts::PI",
+      "常量",
+      "consts"
+    ],
+    "docs": "https://doc.rust-lang.org/std/f64/consts/constant.PI.html",
+    "usedIn": [
+      {
+        "label": "附录 D：实用开发工具",
+        "href": "appendix-04-实用开发工具.html"
+      }
+    ],
+    "related": [
+      "f64-sqrt",
+      "f64-powi",
+      "partial-ord-trait"
+    ]
+  },
+  {
+    "id": "from-raw-parts-mut",
+    "name": "from_raw_parts_mut",
+    "fullName": "std::slice::from_raw_parts_mut",
+    "kind": "函数",
+    "group": "方法与函数",
+    "owner": "std::slice",
+    "signature": "pub const unsafe fn from_raw_parts_mut<'a, T>(\n    data: *mut T,\n    len: usize,\n) -> &'a mut [T]",
+    "summary": "用裸指针和长度拼出一个可变的切片 &mut [T]，不复制数据。它是 unsafe 函数：调用者必须保证指针有效、内存已初始化、长度和生命周期都正确，否则属于未定义行为。",
+    "example": "fn main() {\n    let mut v = vec![1u32, 2, 3];\n    let len = v.len();\n    let ptr = v.as_mut_ptr();\n    let s = unsafe { std::slice::from_raw_parts_mut(ptr, len) };\n    s[0] = 10;\n    assert_eq!(v, [10, 2, 3]);\n}",
+    "note": "常见用途是 FFI 或底层代码里把一段内存当成切片，普通 Rust 代码直接用 &mut v[..] 更安全。安全条件包括：data 对齐、非空（长度 0 也要求对齐），指向同一块分配里连续 len 个已初始化的 T，总字节数不超过 isize::MAX，并且返回的切片存活期间不能用别的指针访问这块内存。示例里 v 在整个使用期间都活着，长度也没越界。",
+    "keywords": [
+      "from_raw_parts_mut",
+      "slice::from_raw_parts_mut",
+      "裸指针",
+      "可变切片",
+      "unsafe",
+      "slice"
+    ],
+    "docs": "https://doc.rust-lang.org/std/slice/fn.from_raw_parts_mut.html",
+    "usedIn": [
+      {
+        "label": "20.1 不安全 Rust",
+        "href": "ch20-01-不安全的 Rust.html"
+      }
+    ],
+    "related": [
+      "vec-as-mut-ptr",
+      "pointer-add",
+      "slice",
+      "slice-iter"
+    ]
+  },
+  {
+    "id": "vec-as-mut-ptr",
+    "name": "as_mut_ptr",
+    "fullName": "Vec::as_mut_ptr",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "Vec<T>",
+    "signature": "pub const fn as_mut_ptr(&mut self) -> *mut T",
+    "summary": "返回指向 Vec 内部缓冲区首元素的可变裸指针；Vec 没有分配内存时，返回一个悬垂但可用于零大小读取的指针。常和 unsafe 代码、slice::from_raw_parts_mut 一起用。",
+    "example": "fn main() {\n    let mut v = vec![1, 2, 3];\n    let p = v.as_mut_ptr();\n    unsafe {\n        *p = 9;\n    }\n    assert_eq!(v, [9, 2, 3]);\n}",
+    "note": "裸指针不受借用检查器约束：Vec 离开作用域、扩容（比如 push）或被别的引用访问，都可能让指针失效，继续解引用就是未定义行为。空 Vec 的指针不能解引用。示例只在 Vec 不变动且一直存活时改写第一个元素；能用安全检查的 v[0] = 9 时没必要用裸指针。",
+    "keywords": [
+      "as_mut_ptr",
+      "Vec::as_mut_ptr",
+      "裸指针",
+      "可变指针",
+      "unsafe",
+      "vec"
+    ],
+    "docs": "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.as_mut_ptr",
+    "usedIn": [
+      {
+        "label": "20.1 不安全 Rust",
+        "href": "ch20-01-不安全的 Rust.html"
+      }
+    ],
+    "related": [
+      "vec",
+      "pointer-add",
+      "from-raw-parts-mut",
+      "vec-push"
+    ]
+  },
+  {
+    "id": "pointer-add",
+    "name": "add",
+    "fullName": "*mut T::add",
+    "kind": "固有方法",
+    "group": "方法与函数",
+    "owner": "*mut T",
+    "signature": "pub const unsafe fn add(self, count: usize) -> *mut T\nwhere\n    T: Sized",
+    "summary": "把裸指针往后移动 count 个元素，返回偏移后的指针。count 的单位是元素 T 的大小，不是字节数；对 *mut T 返回 *mut T，对 *const T 返回 *const T。",
+    "example": "fn main() {\n    let mut arr = [1, 2, 3];\n    let p = arr.as_mut_ptr();\n    unsafe {\n        *p.add(2) = 30;\n    }\n    assert_eq!(arr, [1, 2, 30]);\n}",
+    "note": "这是 unsafe 方法：偏移后的整个地址范围必须仍在同一个已分配对象内，不能越过分配的末尾；传错 count 或对空指针偏移都是未定义行为，即使不立刻解引用也一样。示例只对长度为 3 的数组调用 p.add(2)，索引没有越界。想按字节偏移，可先转成 *const u8；需要向后移动则用接受有符号偏移的 offset。",
+    "keywords": [
+      "add",
+      "指针偏移",
+      "裸指针",
+      "指针运算",
+      "unsafe",
+      "pointer"
+    ],
+    "docs": "https://doc.rust-lang.org/std/primitive.pointer.html#method.add",
+    "usedIn": [
+      {
+        "label": "20.1 不安全 Rust",
+        "href": "ch20-01-不安全的 Rust.html"
+      }
+    ],
+    "related": [
+      "vec-as-mut-ptr",
+      "from-raw-parts-mut",
+      "slice",
+      "slice-iter"
+    ]
+  },
+  {
+    "id": "ord-cmp",
+    "name": "cmp",
+    "fullName": "Ord::cmp",
+    "kind": "trait 方法",
+    "group": "方法与函数",
+    "owner": "Ord",
+    "signature": "fn cmp(&self, other: &Self) -> Ordering",
+    "summary": "Ord trait 的比较方法：比较 self 和 other，返回 Ordering 的 Less、Equal 或 Greater。实现了 Ord 的类型都能用 cmp，排序和用 match 比较大小都靠它。",
+    "example": "use std::cmp::Ordering;\n\nfn main() {\n    assert_eq!(2.cmp(&5), Ordering::Less);\n    assert_eq!(5.cmp(&2), Ordering::Greater);\n    assert_eq!(5.cmp(&5), Ordering::Equal);\n}",
+    "note": "a.cmp(&b) 要求 a 的类型实现了 Ord（全序），比较的是两个值的整体顺序。浮点数 f64 没实现 Ord（NaN 没法排进全序），只能用 partial_cmp 得到 Option<Ordering>。给自己的类型实现 Ord，必须同时实现 Eq 和 PartialOrd，并保证比较规则一致；常见写法是逐个比较字段。",
+    "keywords": [
+      "cmp",
+      "Ord::cmp",
+      "比较",
+      "Ordering",
+      "大小关系",
+      "排序"
+    ],
+    "docs": "https://doc.rust-lang.org/std/cmp/trait.Ord.html#tymethod.cmp",
+    "usedIn": [
+      {
+        "label": "第 2 章 编写猜数字游戏",
+        "href": "ch02-00-编写猜数字游戏.html"
+      },
+      {
+        "label": "7.4 使用 use 关键字将名称引入作用域",
+        "href": "ch07-04-使用 use 关键字将名称引入作用域.html"
+      },
+      {
+        "label": "9.3 使用 panic! 还是不用 panic",
+        "href": "ch09-03-使用 panic 还是不用 panic.html"
+      },
+      {
+        "label": "20.3 高级类型",
+        "href": "ch20-03-高级类型.html"
+      }
+    ],
+    "related": [
+      "ord-trait",
+      "partial-ord-trait",
+      "ordering",
+      "partial-eq-trait"
+    ]
+  }
+]

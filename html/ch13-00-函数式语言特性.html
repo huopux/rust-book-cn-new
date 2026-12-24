@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h1 id="rust-中的函数式语言特性迭代器与闭包"><a id="functional-language-features-iterators-and-closures"></a>Rust 中的函数式语言特性：迭代器与闭包</h1>
 <p>Rust 的设计灵感来源于许多现存的语言和技术。其中一个显著的影响就是<strong>函数式编程</strong>（<em>functional programming</em>）。函数式编程风格通常包括把函数当作值来使用：把它们作为参数传进去，从其他函数里返回，赋给变量留待以后调用，等等。</p>
 <p>本章我们不会去争论函数式编程到底是什么、或者不是什么，而是讨论 Rust 的一些特性，它们和许多通常被称为函数式的语言中的特性很像。</p>
@@ -223,4 +224,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

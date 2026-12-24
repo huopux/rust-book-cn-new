@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="优雅停机与清理"><a id="graceful-shutdown-and-cleanup"></a>优雅停机与清理</h2>
 <p>示例 21-20 中的代码正如我们期望的那样，借助线程池异步地响应请求。我们得到了一些关于 <code>workers</code>、<code>id</code> 和 <code>thread</code> 字段没有被直接使用的警告，这提醒我们还没有做任何清理工作。当我们用不那么优雅的 <kbd>ctrl</kbd>-<kbd>C</kbd> 方式终止主线程时，其他所有线程也会立刻停止，即使它们正在处理某个请求。</p>
 <p>接下来，我们会为 <code>ThreadPool</code> 实现 <code>Drop</code> trait，对池中的每个线程调用 <code>join</code>，让它们能在关闭之前完成正在处理的请求。然后，我们会实现一种方式，告诉这些线程应该停止接收新请求并关闭。为了实际看看这段代码的效果，我们会修改服务器，让它在优雅地关闭线程池之前只接受两个请求。</p>
@@ -826,4 +827,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

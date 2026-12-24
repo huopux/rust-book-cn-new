@@ -1,0 +1,698 @@
+{
+  "meta": {
+    "title": "标准库速查 · 全书版",
+    "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "edition": "2024",
+    "updated": "2026-12-24",
+    "scope": "覆盖全书各章常见的标准库条目",
+    "notice": "这是按本书内容整理的速查，不是完整标准库手册；每个条目都链回官方文档，官方文档才是最终参考。"
+  },
+  "entries": [
+    {
+      "id": "string",
+      "name": "String",
+      "fullName": "String",
+      "kind": "类型",
+      "group": "类型",
+      "owner": "std::string",
+      "signature": "pub struct String { /* private fields */ }",
+      "summary": "可增长、可修改、拥有所有权的 UTF-8 字符串。文本内容放在堆上，String 自己负责管理这块内存，离开作用域时会自动释放。",
+      "example": "fn main() {\n    let mut s = String::from(\"hello\");\n    s.push_str(\", world!\");\n    assert_eq!(s, \"hello, world!\");\n}",
+      "note": "字符串字面量（如 \"hello\"）是 &str，不是 String。String 没有实现 Copy，所以 let b = a; 会把所有权从 a 移到 b；想留副本得显式调用 .clone()。",
+      "keywords": [
+        "字符串",
+        "可增长",
+        "堆",
+        "所有权",
+        "owned",
+        "文本",
+        "string"
+      ],
+      "docs": "https://doc.rust-lang.org/std/string/struct.String.html",
+      "usedIn": [
+        {
+          "label": "4.1 什么是所有权",
+          "href": "ch04-01-什么是所有权.html"
+        },
+        {
+          "label": "4.3 切片 Slice 类型",
+          "href": "ch04-03-切片 Slice 类型.html"
+        },
+        {
+          "label": "8.2 使用字符串存储 UTF-8 编码的文本",
+          "href": "ch08-02-使用字符串存储 UTF-8 编码的文本.html"
+        },
+        {
+          "label": "12.2 读取文件",
+          "href": "ch12-02-读取文件.html"
+        }
+      ],
+      "related": [
+        "str",
+        "string-push-str",
+        "string-clone",
+        "string-from"
+      ]
+    },
+    {
+      "id": "str",
+      "name": "&str",
+      "fullName": "&str",
+      "kind": "类型",
+      "group": "类型",
+      "owner": "原始类型 str",
+      "signature": "&str",
+      "summary": "字符串切片，是对某段 UTF-8 文本的不可变借用。它不拥有底层数据，通常来自字符串字面量，或者从 String 上切出来。",
+      "example": "fn main() {\n    let owned = String::from(\"hello\");\n    let borrowed: &str = &owned[1..];\n    assert_eq!(borrowed, \"ello\");\n    let literal: &str = \"hi\";\n    assert_eq!(literal, \"hi\");\n}",
+      "note": "&str 是借用；只要它还活着，背后的 String 就不能被可变借用。一个中文字符在 UTF-8 中占多个字节，切 &s[..] 时下标必须落在字符边界上，否则运行时 panic。",
+      "keywords": [
+        "字符串切片",
+        "借用",
+        "字面量",
+        "不可变",
+        "文本",
+        "string slice",
+        "str"
+      ],
+      "docs": "https://doc.rust-lang.org/std/primitive.str.html",
+      "usedIn": [
+        {
+          "label": "4.3 切片 Slice 类型",
+          "href": "ch04-03-切片 Slice 类型.html"
+        },
+        {
+          "label": "8.2 使用字符串存储 UTF-8 编码的文本",
+          "href": "ch08-02-使用字符串存储 UTF-8 编码的文本.html"
+        },
+        {
+          "label": "10.3 生命周期与引用有效性",
+          "href": "ch10-03-生命周期与引用有效性.html"
+        }
+      ],
+      "related": [
+        "string",
+        "slice",
+        "string-as-bytes",
+        "deref-trait"
+      ]
+    },
+    {
+      "id": "slice",
+      "name": "切片",
+      "fullName": "&[T] 切片",
+      "kind": "类型",
+      "group": "类型",
+      "owner": "原始类型 [T]",
+      "signature": "&[T]",
+      "summary": "对一个连续元素序列的借用，不拥有数据。&[T] 是只读切片，元素类型为 T；数组和 Vec 都能借出切片。",
+      "example": "fn main() {\n    let a = [10, 20, 30, 40];\n    let slice: &[i32] = &a[1..3];\n    assert_eq!(slice, &[20, 30]);\n    assert_eq!(slice.len(), 2);\n}",
+      "note": "切片包含指向第一个元素的指针和长度，长度是运行时才知道的。&a[1..3] 的右端不包含；切片借用期间原数组不能再被可变借用。",
+      "keywords": [
+        "切片",
+        "Slice",
+        "数组",
+        "连续",
+        "引用",
+        "范围",
+        "借用"
+      ],
+      "docs": "https://doc.rust-lang.org/std/primitive.slice.html",
+      "usedIn": [
+        {
+          "label": "4.3 切片 Slice 类型",
+          "href": "ch04-03-切片 Slice 类型.html"
+        },
+        {
+          "label": "10.3 生命周期与引用有效性",
+          "href": "ch10-03-生命周期与引用有效性.html"
+        },
+        {
+          "label": "13.2 用迭代器处理元素序列",
+          "href": "ch13-02-迭代器.html"
+        }
+      ],
+      "related": [
+        "str",
+        "slice-iter"
+      ]
+    },
+    {
+      "id": "string-from",
+      "name": "from",
+      "fullName": "String::from",
+      "kind": "trait 方法",
+      "group": "方法与函数",
+      "owner": "From<&str> for String",
+      "signature": "fn from(s: &str) -> String",
+      "summary": "用一段 &str 创建一个拥有所有权的 String：文本被复制到新的堆内存里，结果不借用原来的文本。String::from(\"hello\") 就是调用 From<&str> 为 String 实现的 from。",
+      "example": "fn main() {\n    let s = String::from(\"hello\");\n    assert_eq!(s, \"hello\");\n    assert_eq!(s.len(), 5);\n}",
+      "note": "它是通过 From trait 提供的关联函数，用双冒号 String::from(...) 调用，不是 s.from(...)。和 \"hi\".to_string() 一样都得到 String，选熟悉的写法就行。",
+      "keywords": [
+        "创建",
+        "构造",
+        "转换",
+        "字面量",
+        "拥有",
+        "from",
+        "字符串"
+      ],
+      "docs": "https://doc.rust-lang.org/std/string/struct.String.html#impl-From%3C%26str%3E-for-String",
+      "usedIn": [
+        {
+          "label": "4.1 什么是所有权",
+          "href": "ch04-01-什么是所有权.html"
+        },
+        {
+          "label": "4.2 引用与借用",
+          "href": "ch04-02-引用与借用.html"
+        },
+        {
+          "label": "4.3 切片 Slice 类型",
+          "href": "ch04-03-切片 Slice 类型.html"
+        },
+        {
+          "label": "8.2 使用字符串存储 UTF-8 编码的文本",
+          "href": "ch08-02-使用字符串存储 UTF-8 编码的文本.html"
+        }
+      ],
+      "related": [
+        "from-trait",
+        "string"
+      ]
+    },
+    {
+      "id": "string-push-str",
+      "name": "push_str",
+      "fullName": "String::push_str",
+      "kind": "固有方法",
+      "group": "方法与函数",
+      "owner": "String",
+      "signature": "pub fn push_str(&mut self, string: &str)",
+      "summary": "把一段 &str 追加到 String 末尾。调用需要 String 是可变的（let mut s），参数字符串只是被借用，不会被拿走。",
+      "example": "fn main() {\n    let mut s = String::from(\"hello\");\n    s.push_str(\", world!\");\n    assert_eq!(s, \"hello, world!\");\n}",
+      "note": "参数是 &str，不要传 String 本身；s.push_str(&other) 会借用 other。它和 push 不一样：push 一次追加一个 char。字符串变长时可能需要重新分配内存，但变量 s 本身不变。",
+      "keywords": [
+        "追加",
+        "拼接",
+        "添加",
+        "末尾",
+        "字符串",
+        "push",
+        "append"
+      ],
+      "docs": "https://doc.rust-lang.org/std/string/struct.String.html#method.push_str",
+      "usedIn": [
+        {
+          "label": "4.1 什么是所有权",
+          "href": "ch04-01-什么是所有权.html"
+        },
+        {
+          "label": "4.2 引用与借用",
+          "href": "ch04-02-引用与借用.html"
+        },
+        {
+          "label": "8.2 使用字符串存储 UTF-8 编码的文本",
+          "href": "ch08-02-使用字符串存储 UTF-8 编码的文本.html"
+        }
+      ],
+      "related": [
+        "string",
+        "string-clone"
+      ]
+    },
+    {
+      "id": "string-len",
+      "name": "len",
+      "fullName": "String::len",
+      "kind": "固有方法",
+      "group": "方法与函数",
+      "owner": "String",
+      "signature": "pub const fn len(&self) -> usize",
+      "summary": "返回 String 当前内容的长度，单位是字节（usize）。它不等于字符个数，也不等于屏幕上占的宽度。",
+      "example": "fn main() {\n    let s = String::from(\"你好\");\n    assert_eq!(s.len(), 6); // 两个汉字，每个占 3 个 UTF-8 字节\n    assert_eq!(\"\".len(), 0);\n}",
+      "note": "想知道有几个字符，用 s.chars().count()；要按字节查看用 s.as_bytes()。str 和切片也有同名 len()，含义是各自的字节数或元素数。",
+      "keywords": [
+        "长度",
+        "字节",
+        "字节数",
+        "字符数",
+        "length",
+        "size"
+      ],
+      "docs": "https://doc.rust-lang.org/std/string/struct.String.html#method.len",
+      "usedIn": [
+        {
+          "label": "4.2 引用与借用",
+          "href": "ch04-02-引用与借用.html"
+        },
+        {
+          "label": "4.3 切片 Slice 类型",
+          "href": "ch04-03-切片 Slice 类型.html"
+        },
+        {
+          "label": "8.2 使用字符串存储 UTF-8 编码的文本",
+          "href": "ch08-02-使用字符串存储 UTF-8 编码的文本.html"
+        }
+      ],
+      "related": [
+        "string-as-bytes",
+        "str"
+      ]
+    },
+    {
+      "id": "string-clear",
+      "name": "clear",
+      "fullName": "String::clear",
+      "kind": "固有方法",
+      "group": "方法与函数",
+      "owner": "String",
+      "signature": "pub fn clear(&mut self)",
+      "summary": "清空 String 的内容，让它变成空字符串 \"\"。它保留已经分配的内存，之后还可以继续往里追加内容。",
+      "example": "fn main() {\n    let mut s = String::from(\"hello\");\n    s.clear();\n    assert_eq!(s, \"\");\n    s.push_str(\"again\");\n    assert_eq!(s, \"again\");\n}",
+      "note": "clear 是普通方法，不会结束变量 s 的生命周期，也不一定把内存还给系统。如果之前创建过指向 s 的借用，clear 需要可变借用，借用检查会拦住这种用法。",
+      "keywords": [
+        "清空",
+        "清除",
+        "清空字符串",
+        "clear",
+        "空字符串"
+      ],
+      "docs": "https://doc.rust-lang.org/std/string/struct.String.html#method.clear",
+      "usedIn": [
+        {
+          "label": "4.3 切片 Slice 类型",
+          "href": "ch04-03-切片 Slice 类型.html"
+        }
+      ],
+      "related": [
+        "string",
+        "drop-fn"
+      ]
+    },
+    {
+      "id": "string-as-bytes",
+      "name": "as_bytes",
+      "fullName": "String::as_bytes",
+      "kind": "固有方法",
+      "group": "方法与函数",
+      "owner": "String",
+      "signature": "pub const fn as_bytes(&self) -> &[u8]",
+      "summary": "把 String 的底层 UTF-8 编码按字节借出来，返回 &[u8]。不复制数据，也不取得所有权。",
+      "example": "fn main() {\n    let s = String::from(\"hi\");\n    let bytes = s.as_bytes();\n    assert_eq!(bytes, &[104, 105]);\n    assert_eq!(s.len(), bytes.len());\n}",
+      "note": "拿到的是借用视图：只要 bytes 还活着，s 就不能被可变借用。字节数不等于字符数；中文在 UTF-8 中通常占 3 个字节。str 也有同名 as_bytes()。",
+      "keywords": [
+        "字节",
+        "u8",
+        "UTF-8",
+        "视图",
+        "bytes",
+        "字节切片"
+      ],
+      "docs": "https://doc.rust-lang.org/std/string/struct.String.html#method.as_bytes",
+      "usedIn": [
+        {
+          "label": "4.3 切片 Slice 类型",
+          "href": "ch04-03-切片 Slice 类型.html"
+        },
+        {
+          "label": "21.1 构建单线程 Web 服务器",
+          "href": "ch21-01-单线程 Web 服务器.html"
+        }
+      ],
+      "related": [
+        "str",
+        "string-len",
+        "slice-iter"
+      ]
+    },
+    {
+      "id": "string-clone",
+      "name": "clone",
+      "fullName": "String::clone",
+      "kind": "trait 方法",
+      "group": "方法与函数",
+      "owner": "Clone for String",
+      "signature": "fn clone(&self) -> String",
+      "summary": "复制一份独立的 String，包括堆上的文本内容。调用后原来的变量和新变量都能继续使用。",
+      "example": "fn main() {\n    let s1 = String::from(\"hello\");\n    let s2 = s1.clone();\n    assert_eq!(s1, s2);\n    assert_eq!(s1, \"hello\");\n}",
+      "note": "String 没有实现 Copy，所以 let s2 = s1; 是移动，之后不能再用 s1；s1.clone() 才是这里得到副本的写法。clone 会分配并复制数据，大字符串要留意成本。",
+      "keywords": [
+        "克隆",
+        "复制",
+        "副本",
+        "深拷贝",
+        "clone",
+        "复制字符串"
+      ],
+      "docs": "https://doc.rust-lang.org/std/string/struct.String.html#method.clone",
+      "usedIn": [
+        {
+          "label": "4.1 什么是所有权",
+          "href": "ch04-01-什么是所有权.html"
+        }
+      ],
+      "related": [
+        "clone-trait",
+        "copy-trait",
+        "string"
+      ]
+    },
+    {
+      "id": "drop-fn",
+      "name": "drop",
+      "fullName": "std::mem::drop",
+      "kind": "函数",
+      "group": "方法与函数",
+      "owner": "std::mem",
+      "signature": "pub fn drop<T>(_x: T)",
+      "summary": "把所有权的参数接过来，然后让它在函数返回时离开作用域、立即触发清理。想提前释放一个值、不等它自然离开作用域时用它。",
+      "example": "fn main() {\n    let s = String::from(\"hello\");\n    drop(s);\n    // s 已经被移动进 drop，此后不能再用\n}",
+      "note": "drop(s) 是普通函数调用，会把 s 移动进去。别手动调用 s.drop() 或 Drop::drop 来析构，编译器会禁止；自动清理是值离开作用域时编译器做的。",
+      "keywords": [
+        "释放",
+        "丢弃",
+        "提前析构",
+        "销毁",
+        "析构",
+        "drop",
+        "mem::drop"
+      ],
+      "docs": "https://doc.rust-lang.org/std/mem/fn.drop.html",
+      "usedIn": [
+        {
+          "label": "4.1 什么是所有权",
+          "href": "ch04-01-什么是所有权.html"
+        },
+        {
+          "label": "15.3 使用 Drop Trait 运行清理代码",
+          "href": "ch15-03-Drop 与清理.html"
+        }
+      ],
+      "related": [
+        "drop-trait",
+        "string"
+      ]
+    },
+    {
+      "id": "slice-iter",
+      "name": "iter",
+      "fullName": "[T]::iter",
+      "kind": "固有方法",
+      "group": "方法与函数",
+      "owner": "切片 [T]",
+      "signature": "pub fn iter(&self) -> Iter<'_, T>",
+      "summary": "返回一个遍历切片元素的迭代器，每一项是元素的只读引用 &T。它借用切片，不会把元素移走。",
+      "example": "fn main() {\n    let nums = [10, 20, 30];\n    for n in nums.iter() {\n        println!(\"{n}\");\n    }\n}",
+      "note": "nums.iter() 里的 n 是 &i32，不是 i32。第 4 章写成 bytes.iter().enumerate() 得到 (下标, &u8)，所以用 (i, &item) 解构出 u8。Vec 也有同名 iter()。",
+      "keywords": [
+        "迭代",
+        "遍历",
+        "迭代器",
+        "借用",
+        "iter",
+        "遍历切片"
+      ],
+      "docs": "https://doc.rust-lang.org/std/primitive.slice.html#method.iter",
+      "usedIn": [
+        {
+          "label": "4.3 切片 Slice 类型",
+          "href": "ch04-03-切片 Slice 类型.html"
+        },
+        {
+          "label": "13.2 用迭代器处理元素序列",
+          "href": "ch13-02-迭代器.html"
+        }
+      ],
+      "related": [
+        "slice",
+        "iterator-trait",
+        "iterator-enumerate"
+      ]
+    },
+    {
+      "id": "iterator-enumerate",
+      "name": "enumerate",
+      "fullName": "Iterator::enumerate",
+      "kind": "trait 方法",
+      "group": "方法与函数",
+      "owner": "Iterator",
+      "signature": "fn enumerate(self) -> Enumerate<Self>\nwhere\n    Self: Sized",
+      "summary": "给迭代器的每一项配一个从 0 开始的序号，产出 (序号, 元素) 元组。序号是 usize。",
+      "example": "fn main() {\n    let names = [\"a\", \"b\"];\n    for (i, &name) in names.iter().enumerate() {\n        println!(\"{i}: {name}\");\n    }\n}",
+      "note": "enumerate 消耗迭代器本身并返回新的迭代器；如果原迭代器是借用集合得到的，集合本身不受影响。第 4 章的 bytes.iter().enumerate() 中 item 是 &u8，模式里的 &item 把引用解开拿到 u8。",
+      "keywords": [
+        "下标",
+        "索引",
+        "序号",
+        "计数",
+        "enumerate",
+        "带下标",
+        "遍历"
+      ],
+      "docs": "https://doc.rust-lang.org/std/iter/trait.Iterator.html#method.enumerate",
+      "usedIn": [
+        {
+          "label": "4.3 切片 Slice 类型",
+          "href": "ch04-03-切片 Slice 类型.html"
+        },
+        {
+          "label": "10.3 生命周期与引用有效性",
+          "href": "ch10-03-生命周期与引用有效性.html"
+        },
+        {
+          "label": "19.1 所有使用模式的位置",
+          "href": "ch19-01-所有使用模式的位置.html"
+        }
+      ],
+      "related": [
+        "iterator-trait",
+        "slice-iter"
+      ]
+    },
+    {
+      "id": "clone-trait",
+      "name": "Clone",
+      "fullName": "Clone",
+      "kind": "trait",
+      "group": "trait",
+      "owner": "std::clone",
+      "signature": "fn clone(&self) -> Self",
+      "summary": "约定“可以显式复制自己”的 trait。实现后可以调用 .clone() 得到一个新值；String、Vec 都实现了它。很多自定义类型可以用 #[derive(Clone)] 自动实现。",
+      "example": "#[derive(Clone)]\nstruct Point { x: i32, y: i32 }\n\nfn main() {\n    let s1 = String::from(\"hello\");\n    let s2 = s1.clone();\n    assert_eq!(s1, s2);\n\n    let p1 = Point { x: 1, y: 2 };\n    let p2 = p1.clone();\n    assert_eq!(p1.x, p2.x);\n    assert_eq!(p1.y, p2.y);\n}",
+      "note": "要显式写 .clone()，它不会在普通赋值时自动发生。Copy 类型必须同时实现 Clone，但反过来不成立（例如 String: Clone，却不是 Copy）。自定义类型若持有共享资源，clone 的含义要自己按需求设计。",
+      "keywords": [
+        "克隆",
+        "复制",
+        "derive",
+        "clone",
+        "trait",
+        "副本"
+      ],
+      "docs": "https://doc.rust-lang.org/std/clone/trait.Clone.html",
+      "usedIn": [
+        {
+          "label": "4.1 什么是所有权",
+          "href": "ch04-01-什么是所有权.html"
+        },
+        {
+          "label": "15.4 Rc<T> 引用计数智能指针",
+          "href": "ch15-04-Rc 与引用计数.html"
+        }
+      ],
+      "related": [
+        "string-clone",
+        "copy-trait"
+      ]
+    },
+    {
+      "id": "copy-trait",
+      "name": "Copy",
+      "fullName": "Copy",
+      "kind": "trait",
+      "group": "trait",
+      "owner": "std::marker",
+      "signature": "pub trait Copy: Clone { }",
+      "summary": "标记 trait，表示“赋值时按位复制就行，不需要移动所有权”。实现了 Copy 的类型在赋值、传参后，原变量仍然可以使用。它自己没有任何方法。",
+      "example": "#[derive(Clone, Copy)]\nstruct Point { x: i32, y: i32 }\n\nfn main() {\n    let x = 5;\n    let y = x;\n    println!(\"{x} {y}\");\n\n    let p1 = Point { x: 1, y: 2 };\n    let p2 = p1;\n    println!(\"{} {} {} {}\", p1.x, p1.y, p2.x, p2.y);\n}",
+      "note": "基本标量类型（整数、浮点数、bool、char）是 Copy；String、Vec 不是。实现了 Drop 的类型不能实现 Copy；自定义类型要 derive(Copy) 时，所有字段也必须是 Copy，而且还得同时实现 Clone。",
+      "keywords": [
+        "复制",
+        "拷贝",
+        "移动",
+        "copy",
+        "标记",
+        "隐式复制",
+        "derive"
+      ],
+      "docs": "https://doc.rust-lang.org/std/marker/trait.Copy.html",
+      "usedIn": [
+        {
+          "label": "4.1 什么是所有权",
+          "href": "ch04-01-什么是所有权.html"
+        },
+        {
+          "label": "附录 C：可派生的 trait",
+          "href": "appendix-03-可派生的 trait.html"
+        }
+      ],
+      "related": [
+        "clone-trait",
+        "string",
+        "drop-trait"
+      ]
+    },
+    {
+      "id": "drop-trait",
+      "name": "Drop",
+      "fullName": "Drop",
+      "kind": "trait",
+      "group": "trait",
+      "owner": "std::ops",
+      "signature": "fn drop(&mut self)",
+      "summary": "定义值离开作用域时要做的清理工作的 trait。实现了 Drop 的类型，在离开作用域时由编译器自动调用清理代码；String 就是靠它释放堆内存的。",
+      "example": "struct Noisy;\n\nimpl Drop for Noisy {\n    fn drop(&mut self) {\n        println!(\"cleanup\");\n    }\n}\n\nfn main() {\n    let _x = Noisy;\n    println!(\"before end\");\n}",
+      "note": "不要直接调用 x.drop()；Rust 不允许显式调用析构函数。要提前触发清理，用 std::mem::drop(x) 把 x 移进去。实现 Drop 的类型不能再实现 Copy。",
+      "keywords": [
+        "析构",
+        "释放",
+        "清理",
+        "离开作用域",
+        "销毁",
+        "drop",
+        "trait"
+      ],
+      "docs": "https://doc.rust-lang.org/std/ops/trait.Drop.html",
+      "usedIn": [
+        {
+          "label": "4.1 什么是所有权",
+          "href": "ch04-01-什么是所有权.html"
+        },
+        {
+          "label": "15.3 使用 Drop Trait 运行清理代码",
+          "href": "ch15-03-Drop 与清理.html"
+        }
+      ],
+      "related": [
+        "drop-fn",
+        "copy-trait"
+      ]
+    },
+    {
+      "id": "deref-trait",
+      "name": "Deref",
+      "fullName": "Deref",
+      "kind": "trait",
+      "group": "trait",
+      "owner": "std::ops",
+      "signature": "type Target: ?Sized;\nfn deref(&self) -> &Self::Target",
+      "summary": "让一个类型能“解引用”成另一个类型。String 实现了 Deref<Target = str>，所以 &String 在需要 &str 的地方能自动转换；这种自动转换叫解引用强制转换（deref coercion）。",
+      "example": "fn first_word(s: &str) -> &str {\n    &s[..1]\n}\n\nfn main() {\n    let owned = String::from(\"hello\");\n    let word = first_word(&owned); // &String -> &str\n    assert_eq!(word, \"h\");\n}",
+      "note": "deref() 方法返回的是引用 &Self::Target，不是把值本身搬过去。Deref 主要给智能指针和包装类型用，别为了让自定义类型“像”另一种类型就随便实现。可变解引用另由 DerefMut 提供。",
+      "keywords": [
+        "解引用",
+        "强制转换",
+        "deref",
+        "&String",
+        "&str",
+        "智能指针",
+        "解引用强制转换"
+      ],
+      "docs": "https://doc.rust-lang.org/std/ops/trait.Deref.html",
+      "usedIn": [
+        {
+          "label": "4.3 切片 Slice 类型",
+          "href": "ch04-03-切片 Slice 类型.html"
+        },
+        {
+          "label": "15.2 把智能指针当作常规引用使用",
+          "href": "ch15-02-通过 Deref 实现自动解引用.html"
+        }
+      ],
+      "related": [
+        "str",
+        "string"
+      ]
+    },
+    {
+      "id": "from-trait",
+      "name": "From",
+      "fullName": "From",
+      "kind": "trait",
+      "group": "trait",
+      "owner": "std::convert",
+      "signature": "fn from(value: T) -> Self",
+      "summary": "定义从一个类型转换为另一个类型的方法，用于不会失败的转换。实现了 From<T> for U 后，就能用 U::from(value) 构造 U；同时还会自动获得对应的 Into<U> for T。",
+      "example": "struct Meters(u32);\n\nimpl From<u32> for Meters {\n    fn from(n: u32) -> Self {\n        Meters(n)\n    }\n}\n\nfn main() {\n    let m = Meters::from(3);\n    let also: Meters = 4u32.into();\n    assert_eq!(m.0, 3);\n    assert_eq!(also.0, 4);\n}",
+      "note": "转换可能失败时用 TryFrom（返回 Result），不要硬写成 From。String::from(\"hello\") 就是标准库里的 From<&str> for String。",
+      "keywords": [
+        "转换",
+        "构造",
+        "from",
+        "into",
+        "类型转换",
+        "trait"
+      ],
+      "docs": "https://doc.rust-lang.org/std/convert/trait.From.html",
+      "usedIn": [
+        {
+          "label": "4.1 什么是所有权",
+          "href": "ch04-01-什么是所有权.html"
+        },
+        {
+          "label": "8.2 使用字符串存储 UTF-8 编码的文本",
+          "href": "ch08-02-使用字符串存储 UTF-8 编码的文本.html"
+        },
+        {
+          "label": "9.2 Result 与可恢复的错误",
+          "href": "ch09-02-Result 与可恢复的错误.html"
+        }
+      ],
+      "related": [
+        "string-from",
+        "to-string"
+      ]
+    },
+    {
+      "id": "iterator-trait",
+      "name": "Iterator",
+      "fullName": "Iterator",
+      "kind": "trait",
+      "group": "trait",
+      "owner": "std::iter",
+      "signature": "fn next(&mut self) -> Option<Self::Item>",
+      "summary": "约定“能一项一项产出值”的 trait。实现它的类型要提供 next()：拿到下一项返回 Some(...)，结束后返回 None。map、filter、enumerate、collect 等方法都由它默认提供。",
+      "example": "fn main() {\n    let nums = [1, 2, 3];\n    let mut it = nums.iter();\n    assert_eq!(it.next(), Some(&1));\n    assert_eq!(it.next(), Some(&2));\n    assert_eq!(it.next(), Some(&3));\n    assert_eq!(it.next(), None);\n}",
+      "note": "迭代器变量通常要声明成 mut，因为 next() 需要可变借用并会推进内部位置。调用 nums.iter() 得到的迭代器只是借用 nums，nums 本身还归你所有。",
+      "keywords": [
+        "迭代器",
+        "迭代",
+        "next",
+        "map",
+        "filter",
+        "collect",
+        "enumerate",
+        "遍历",
+        "trait"
+      ],
+      "docs": "https://doc.rust-lang.org/std/iter/trait.Iterator.html",
+      "usedIn": [
+        {
+          "label": "4.3 切片 Slice 类型",
+          "href": "ch04-03-切片 Slice 类型.html"
+        },
+        {
+          "label": "13.2 用迭代器处理元素序列",
+          "href": "ch13-02-迭代器.html"
+        },
+        {
+          "label": "13.3 改进 I/O 项目",
+          "href": "ch13-03-改进我们的 IO 项目.html"
+        }
+      ],
+      "related": [
+        "slice-iter",
+        "iterator-enumerate"
+      ]
+    }
+  ]
+}

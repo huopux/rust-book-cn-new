@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="rct-引用计数智能指针"><a id="rct-the-reference-counted-smart-pointer"></a><code>Rc&lt;T&gt;</code> 引用计数智能指针</h2>
 <p>大部分情况下，所有权是清楚的：你确切知道哪个变量拥有某个值。然而有些情况下，一个值可能有多个所有者。例如，在图数据结构中，多条边可能指向同一个节点，而这个节点从概念上说归所有指向它的边共同拥有。一个节点除非没有任何边指向它、因而没有所有者，否则不应该被清理。</p>
 <p>你必须使用 Rust 类型 <code>Rc&lt;T&gt;</code> 来显式启用多重所有权，<code>Rc</code> 是<strong>引用计数</strong>（<em>reference counting</em>）的缩写。<code>Rc&lt;T&gt;</code> 类型会记录指向一个值的引用数量，以判断这个值是否仍在使用。如果一个值的引用数为零，这个值就可以被清理，而不会让任何引用变得无效。</p>
@@ -340,4 +341,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

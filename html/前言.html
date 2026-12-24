@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h1 id="前言"><a id="foreword"></a>前言</h1>
 <p>短短几年时间，Rust 编程语言已经走了很长一段路：从一小群早期爱好者创建并培育它，到现在成为世界上最受喜爱、需求最旺盛的编程语言之一。回头看，Rust 的能力与前景引起人们关注、并在系统编程领域站稳脚跟，几乎是必然的。真正谈不上必然的，是它在开源社区里扩散开的兴趣与创新，以及由此推动的各行业的大规模采用。</p>
 <p>到如今，想解释这种兴趣和采用的爆发，随手就能举出 Rust 提供的种种出色特性。谁不想要内存安全、<em>又</em>要快、<em>又</em>要有友好的编译器、<em>又</em>要有好用的工具链呢？如今你看到的 Rust，是系统编程领域多年研究，加上一个充满活力与热情的社区的实践经验，两者结合的结果。这门语言是有目的地设计出来的，也是用心打磨出来的，它为开发者提供的工具，让编写安全、快速、可靠的代码变得更容易。</p>
@@ -220,4 +221,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

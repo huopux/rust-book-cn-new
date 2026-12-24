@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="实现面向对象的设计模式"><a id="implementing-an-object-oriented-design-pattern"></a>实现面向对象的设计模式</h2>
 <p><em>状态模式</em>（state pattern）是一种面向对象的设计模式。这种模式的要点在于，我们定义一组值在内部可能处于的状态。这些状态由一组 <em>状态对象</em>（state object）来表示，值的行为会随它当前的状态而变化。我们将通过一个博文结构体的例子逐步走一遍：它有一个字段用来保存自己的状态，这个状态会是“草稿”“待审核”或“已发布”这组状态对象当中的一个。</p>
 <p>状态对象共享功能：当然，在 Rust 中我们使用结构体和 trait，而不是对象和继承。每个状态对象负责自己的行为，并负责决定自己何时应该转变成另一个状态。持有状态对象的值，对于各个状态的不同行为以及何时在状态之间转换一无所知。</p>
@@ -847,4 +848,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>

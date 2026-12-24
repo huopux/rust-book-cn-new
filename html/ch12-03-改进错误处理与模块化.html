@@ -191,10 +191,11 @@ html.dark .codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
 html.dark .codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
 html.dark .codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
 html.dark .codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style></head>
+html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</style>
+<link rel="stylesheet" href="std-lookup.css"></head>
 <body><div class="wrap">
-<div class="topbar"><a href="index.html">← 目录</a><span>Rust 程序设计语言（2024 edition 中文版）</span>
-<span class="sp"></span><button id="theme">🌙 夜间</button></div>
+<div class="topbar"><a href="index.html">← 目录</a><span class="btitle">Rust 程序设计语言（2024 edition 中文版）</span>
+<span class="sp"></span><button id="std-open" type="button" title="查标准库（Ctrl+K）" aria-haspopup="dialog" aria-expanded="false">查标准库 <kbd>Ctrl K</kbd></button><button id="theme">🌙 夜间</button></div>
 <h2 id="重构改进模块性和错误处理"><a id="refactoring-to-improve-modularity-and-error-handling"></a>重构改进模块性和错误处理</h2>
 <p>为了改进我们的程序，我们要修复与程序结构和潜在错误处理方式有关的四个问题。第一，<code>main</code> 函数现在要完成两项任务：解析参数和读取文件。随着程序增长，<code>main</code> 函数承担的独立任务会越来越多。一个函数承担的责任越多，就越难理清它的逻辑，越难测试，也越容易在修改时弄坏其中的某一部分。最好把功能分开，让每个函数只负责一项任务。</p>
 <p>这个问题也和第二个问题有关：<code>query</code> 和 <code>file_path</code> 属于程序的配置变量，而像 <code>contents</code> 这样的变量是用来执行程序逻辑的。<code>main</code> 越长，我们需要引入作用域的变量就越多；作用域里的变量越多，就越难记住每一个的用途。最好把配置变量归到一个结构体里，让它们的用途一目了然。</p>
@@ -823,4 +824,5 @@ html.dark .codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */</
   });
 })();
 </script>
-</body></html>
+<script src="std-index.js"></script>
+<script src="std-lookup.js"></script></body></html>
