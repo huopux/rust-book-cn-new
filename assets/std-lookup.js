@@ -43,46 +43,57 @@
   overlay.className = 'std-overlay';
   overlay.hidden = true;
   overlay.innerHTML = [
-    '<div class="std-dialog" role="dialog" aria-modal="true" aria-labelledby="std-title">',
-    '  <div class="std-head">',
-    '    <div>',
+    '<div class="std-dialog" role="dialog" aria-modal="false" aria-labelledby="std-title" aria-describedby="std-kicker">',
+    '  <div class="std-head" tabindex="0" aria-label="标题栏：拖动可移动窗口，方向键也可移动">',
+    '    <span class="std-grip" aria-hidden="true">⋮⋮</span>',
+    '    <div class="std-head-text">',
     '      <h2 id="std-title">标准库速查</h2>',
-    '      <div class="std-kicker"></div>',
+    '      <div class="std-kicker" id="std-kicker"></div>',
     '    </div>',
-    '    <button type="button" class="std-close" aria-label="关闭标准库速查">×</button>',
-    '  </div>',
-    '  <div class="std-search">',
-    '    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">',
-    '      <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>',
-    '    </svg>',
-    '    <label for="std-search" class="std-sr">搜索标准库条目</label>',
-    '    <input id="std-search" type="search" placeholder="搜方法名或 trait 名，如 push_str、Copy"',
-    '      autocomplete="off" spellcheck="false" enterkeyhint="search">',
-    '    <span class="std-shortcut" aria-hidden="true">Ctrl K</span>',
-    '  </div>',
-    '  <div class="std-filters">',
-    '    <div class="std-scope" role="group" aria-label="搜索范围">',
-    '      <button type="button" class="std-filter-btn is-active" data-scope="all" aria-pressed="true">全书 <span class="std-scope-count" id="std-all-count"></span></button>',
-    '      <button type="button" class="std-filter-btn" data-scope="chapter" aria-pressed="false">本章相关 <span class="std-scope-count" id="std-chapter-count"></span></button>',
+    '    <div class="std-win-actions">',
+    '      <button type="button" class="std-collapse" aria-label="收起标准库速查面板" title="收起面板" aria-expanded="true">−</button>',
+    '      <button type="button" class="std-close" aria-label="关闭标准库速查" title="关闭">×</button>',
     '    </div>',
-    '    <label class="std-kind-wrap" for="std-kind-filter"><span>类型</span>',
-    '      <select id="std-kind-filter"><option value="">全部</option></select>',
-    '    </label>',
     '  </div>',
-    '  <div class="std-body">',
-    '    <div class="std-results-pane">',
-    '      <div class="std-count" id="std-count" aria-live="polite"></div>',
-    '      <ul class="std-results" id="std-results"></ul>',
+    '  <div class="std-panel">',
+    '    <div class="std-search">',
+    '      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">',
+    '        <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>',
+    '      </svg>',
+    '      <label for="std-search" class="std-sr">搜索标准库条目</label>',
+    '      <input id="std-search" type="search" placeholder="搜方法名或 trait 名，如 push_str、Copy"',
+    '        autocomplete="off" spellcheck="false" enterkeyhint="search">',
+    '      <span class="std-shortcut" aria-hidden="true">Ctrl K</span>',
     '    </div>',
-    '    <div class="std-detail-pane" id="std-detail"></div>',
+    '    <div class="std-filters">',
+    '      <div class="std-scope" role="group" aria-label="搜索范围">',
+    '        <button type="button" class="std-filter-btn is-active" data-scope="all" aria-pressed="true">全书 <span class="std-scope-count" id="std-all-count"></span></button>',
+    '        <button type="button" class="std-filter-btn" data-scope="chapter" aria-pressed="false">本章相关 <span class="std-scope-count" id="std-chapter-count"></span></button>',
+    '      </div>',
+    '      <label class="std-kind-wrap" for="std-kind-filter"><span>类型</span>',
+    '        <select id="std-kind-filter"><option value="">全部</option></select>',
+    '      </label>',
+    '    </div>',
+    '    <div class="std-body">',
+    '      <div class="std-results-pane">',
+    '        <div class="std-count" id="std-count" aria-live="polite"></div>',
+    '        <ul class="std-results" id="std-results"></ul>',
+    '      </div>',
+    '      <div class="std-detail-pane" id="std-detail"></div>',
+    '    </div>',
+    '    <div class="std-foot"><span id="std-foot-note"></span><span id="std-foot-tool"></span></div>',
     '  </div>',
-    '  <div class="std-foot"><span id="std-foot-note"></span><span id="std-foot-tool"></span></div>',
+    '  <div class="std-resize" role="button" tabindex="0" aria-label="调整标准库速查窗口大小，方向键调整，按住 Shift 加快" title="拖动调整窗口大小"></div>',
     '</div>'
   ].join('\n');
   document.body.appendChild(overlay);
 
   var dialog = overlay.querySelector('.std-dialog');
+  var head = overlay.querySelector('.std-head');
   var closeBtn = overlay.querySelector('.std-close');
+  var collapseBtn = overlay.querySelector('.std-collapse');
+  var panel = overlay.querySelector('.std-panel');
+  var resizeHandle = overlay.querySelector('.std-resize');
   var searchInput = overlay.querySelector('#std-search');
   var listEl = overlay.querySelector('#std-results');
   var countEl = overlay.querySelector('#std-count');
@@ -125,6 +136,159 @@
   var lastFocus = null;
   var scope = 'all';
   var kindFilter = '';
+  var hasOpened = false;
+  var collapsed = false;
+  var rect = null;
+  var drag = null;
+  var STORAGE_KEY = 'rust-book.std-lookup.rect.v1';
+  var MIN_WIDTH = 360;
+  var MIN_HEIGHT = 280;
+
+  function viewport() {
+    var docEl = document.documentElement;
+    return {
+      w: Math.max(1, docEl.clientWidth || window.innerWidth || 1),
+      h: Math.max(1, docEl.clientHeight || window.innerHeight || 1)
+    };
+  }
+
+  function clampRect(r) {
+    var vp = viewport();
+    var edge = vp.w <= 600 ? 8 : 12;
+    var maxW = Math.max(1, vp.w - edge * 2);
+    var maxH = Math.max(1, vp.h - edge * 2);
+    var minW = Math.min(MIN_WIDTH, maxW);
+    var minH = Math.min(MIN_HEIGHT, maxH);
+    var width = Number(r.width) || minW;
+    var height = Number(r.height) || minH;
+    width = Math.min(Math.max(width, minW), maxW);
+    height = Math.min(Math.max(height, minH), maxH);
+    var left = Number(r.left) || 0;
+    var top = Number(r.top) || 0;
+    left = Math.min(Math.max(left, edge), Math.max(edge, vp.w - edge - width));
+    top = Math.min(Math.max(top, edge), Math.max(edge, vp.h - edge - height));
+    return {
+      left: Math.round(left),
+      top: Math.round(top),
+      width: Math.round(width),
+      height: Math.round(height)
+    };
+  }
+
+  function defaultRect() {
+    var vp = viewport();
+    var edge = vp.w <= 600 ? 8 : 12;
+    var width = Math.min(500, Math.max(1, vp.w - edge * 2));
+    var height = Math.min(560, Math.round(vp.h * 0.62), Math.max(1, vp.h - edge * 2));
+    height = Math.max(Math.min(MIN_HEIGHT, vp.h - edge * 2), height);
+    var left = vp.w - width - (vp.w <= 600 ? 8 : 16);
+    var top = Math.round(vp.h * 0.08);
+    top = Math.max(edge, top);
+    return clampRect({ left: left, top: top, width: width, height: height });
+  }
+
+  function loadRect() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var saved = JSON.parse(raw);
+      return saved && typeof saved === 'object' ? saved : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function saveRect() {
+    if (!rect) return;
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(rect)); } catch (err) {}
+  }
+
+  function applyRect(r) {
+    rect = clampRect(r);
+    dialog.style.left = rect.left + 'px';
+    dialog.style.top = rect.top + 'px';
+    dialog.style.width = rect.width + 'px';
+    dialog.style.height = rect.height + 'px';
+  }
+
+  function setCollapsed(next) {
+    collapsed = !!next;
+    dialog.classList.toggle('is-collapsed', collapsed);
+    panel.hidden = collapsed;
+    collapseBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    collapseBtn.setAttribute('aria-label', collapsed ? '展开标准库速查面板' : '收起标准库速查面板');
+    collapseBtn.title = collapsed ? '展开面板' : '收起面板';
+    collapseBtn.textContent = collapsed ? '+' : '−';
+    if (rect) applyRect(rect);
+  }
+
+  function focusSearch(select) {
+    searchInput.focus();
+    if (select) searchInput.select();
+  }
+
+  function copyText(text, btn) {
+    function done(ok) {
+      btn.textContent = ok ? '已复制 ✓' : '复制失败';
+      if (btn.__stdTimer) clearTimeout(btn.__stdTimer);
+      btn.__stdTimer = setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    }
+    function fallback() {
+      var prev = document.activeElement;
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      var ok = false;
+      try {
+        ta.select();
+        ok = document.execCommand('copy');
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      if (prev && typeof prev.focus === 'function') prev.focus();
+      done(ok);
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function makeCodeBox(text, className, heading, label) {
+    var box = document.createElement('div');
+    box.className = 'std-code-box';
+    var row = document.createElement('div');
+    row.className = 'std-section-row';
+    var title = document.createElement('h3');
+    title.className = 'std-section-title';
+    title.textContent = heading;
+    var pre = document.createElement('pre');
+    pre.className = className;
+    if (className === 'std-code') {
+      var code = document.createElement('code');
+      code.textContent = text;
+      pre.appendChild(code);
+    } else {
+      pre.textContent = text;
+    }
+    var copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'std-copy';
+    copy.textContent = '复制';
+    copy.setAttribute('aria-label', label);
+    copy.addEventListener('click', function () { copyText(text, copy); });
+    row.appendChild(title);
+    row.appendChild(copy);
+    box.appendChild(row);
+    box.appendChild(pre);
+    detailEl.appendChild(box);
+  }
 
   function lower(s) {
     return (s || '').toLowerCase();
@@ -176,6 +340,7 @@
     btn.type = 'button';
     btn.className = 'std-result';
     btn.__stdId = entry.id;
+    btn.title = entry.fullName || entry.name;
     btn.addEventListener('click', function () { selectEntry(entry.id); });
 
     var name = document.createElement('span');
@@ -339,20 +504,11 @@
     head.appendChild(official);
     detailEl.appendChild(head);
 
-    var sig = document.createElement('pre');
-    sig.className = 'std-sig';
-    sig.textContent = entry.signature || '';
-    detailEl.appendChild(sig);
+    makeCodeBox(entry.signature || '', 'std-sig', '函数签名', '复制函数签名');
 
     addText('它是干什么的', 'std-summary', entry.summary || '');
 
-    addLabel('最小例子');
-    var example = document.createElement('pre');
-    example.className = 'std-code';
-    var code = document.createElement('code');
-    code.textContent = entry.example || '';
-    example.appendChild(code);
-    detailEl.appendChild(example);
+    makeCodeBox(entry.example || '', 'std-code', '最小例子', '复制示例代码');
 
     addText('注意 / 容易混', 'std-note', entry.note || '');
 
@@ -435,31 +591,109 @@
     if (!keepDetailScroll) detailEl.scrollTop = 0;
   }
 
-  function openModal() {
+  function openModal(selectSearch) {
     if (!overlay.hidden) {
-      searchInput.focus();
-      searchInput.select();
+      focusSearch(!!selectSearch);
       return;
     }
     lastFocus = document.activeElement;
+    if (!rect) rect = clampRect(loadRect() || defaultRect());
+    else rect = clampRect(rect);
+    setCollapsed(false);
+    applyRect(rect);
     overlay.hidden = false;
-    document.body.classList.add('std-modal-open');
     openBtn.setAttribute('aria-expanded', 'true');
-    searchInput.value = '';
-    activeId = entries.length ? entries[0].id : null;
-    applyQuery('');
-    listEl.scrollTop = 0;
-    detailEl.scrollTop = 0;
-    searchInput.focus();
-    searchInput.select();
+    if (!hasOpened) {
+      hasOpened = true;
+      activeId = entries.length ? entries[0].id : null;
+      applyQuery('');
+      listEl.scrollTop = 0;
+      detailEl.scrollTop = 0;
+    }
+    focusSearch(!!selectSearch);
   }
 
   function closeModal() {
     if (overlay.hidden) return;
+    var hadFocus = dialog.contains(document.activeElement);
+    endPointer();
     overlay.hidden = true;
-    document.body.classList.remove('std-modal-open');
     openBtn.setAttribute('aria-expanded', 'false');
-    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+    if (hadFocus && lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  }
+
+  function startPointer(e, mode) {
+    if (overlay.hidden) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (!rect) rect = clampRect(loadRect() || defaultRect());
+    var target = mode === 'move' ? head : resizeHandle;
+    drag = {
+      mode: mode,
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height
+    };
+    if (mode === 'move') {
+      head.classList.add('is-dragging');
+      dialog.classList.add('is-dragging');
+    } else {
+      dialog.classList.add('is-resizing');
+    }
+    try { target.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  }
+
+  function movePointer(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x;
+    var dy = e.clientY - drag.y;
+    if (drag.mode === 'move') {
+      applyRect({ left: drag.left + dx, top: drag.top + dy, width: drag.width, height: drag.height });
+    } else {
+      applyRect({ left: drag.left, top: drag.top, width: drag.width + dx, height: drag.height + dy });
+    }
+    e.preventDefault();
+  }
+
+  function endPointer(e) {
+    if (!drag) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== drag.id) return;
+    var d = drag;
+    drag = null;
+    var target = d.mode === 'move' ? head : resizeHandle;
+    try { target.releasePointerCapture(d.id); } catch (err) {}
+    head.classList.remove('is-dragging');
+    dialog.classList.remove('is-dragging');
+    dialog.classList.remove('is-resizing');
+    if (rect) {
+      applyRect(rect);
+      saveRect();
+    }
+  }
+
+  function nudgeRect(key, step, mode) {
+    if (!rect || overlay.hidden) return false;
+    var r = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+    if (mode === 'move') {
+      if (key === 'ArrowLeft') r.left -= step;
+      else if (key === 'ArrowRight') r.left += step;
+      else if (key === 'ArrowUp') r.top -= step;
+      else if (key === 'ArrowDown') r.top += step;
+      else return false;
+    } else {
+      if (key === 'ArrowLeft') r.width -= step;
+      else if (key === 'ArrowRight') r.width += step;
+      else if (key === 'ArrowUp') r.height -= step;
+      else if (key === 'ArrowDown') r.height += step;
+      else return false;
+    }
+    applyRect(r);
+    saveRect();
+    return true;
   }
 
   function syncFilters() {
@@ -470,34 +704,36 @@
     }
   }
 
-  function trapFocus(e) {
-    var nodes = dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
-    var items = [];
-    for (var i = 0; i < nodes.length; i++) {
-      if (nodes[i].offsetParent !== null) items.push(nodes[i]);
-    }
-    if (!items.length) return;
-    var first = items[0];
-    var last = items[items.length - 1];
-    var cur = document.activeElement;
-    if (!dialog.contains(cur)) {
-      e.preventDefault();
-      (e.shiftKey ? last : first).focus();
-      return;
-    }
-    if (e.shiftKey && cur === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && cur === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  }
-
-  openBtn.addEventListener('click', openModal);
+  openBtn.addEventListener('click', function () { openModal(false); });
   closeBtn.addEventListener('click', closeModal);
-  overlay.addEventListener('click', function (e) {
-    if (e.target === overlay) closeModal();
+  collapseBtn.addEventListener('click', function () {
+    setCollapsed(!collapsed);
+    if (!collapsed) focusSearch(false);
+  });
+  head.addEventListener('pointerdown', function (e) {
+    if (e.target && e.target.closest && e.target.closest('button')) return;
+    startPointer(e, 'move');
+  });
+  head.addEventListener('pointermove', movePointer);
+  head.addEventListener('pointerup', endPointer);
+  head.addEventListener('pointercancel', endPointer);
+  resizeHandle.addEventListener('pointerdown', function (e) { startPointer(e, 'resize'); });
+  resizeHandle.addEventListener('pointermove', movePointer);
+  resizeHandle.addEventListener('pointerup', endPointer);
+  resizeHandle.addEventListener('pointercancel', endPointer);
+  head.addEventListener('keydown', function (e) {
+    if (e.target !== head) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      if (nudgeRect(e.key, e.shiftKey ? 48 : 16, 'move')) e.preventDefault();
+    }
+  });
+  resizeHandle.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      if (nudgeRect(e.key, e.shiftKey ? 48 : 16, 'resize')) e.preventDefault();
+    }
+  });
+  window.addEventListener('resize', function () {
+    if (!overlay.hidden && rect) applyRect(rect);
   });
 
   searchInput.addEventListener('input', function () {
@@ -527,7 +763,7 @@
     var isK = key === 'k' || key === 'K' || e.code === 'KeyK';
     if ((e.ctrlKey || e.metaKey) && !e.altKey && isK) {
       e.preventDefault();
-      openModal();
+      openModal(true);
       return;
     }
     if (overlay.hidden) return;
@@ -535,10 +771,6 @@
     if (key === 'Escape') {
       e.preventDefault();
       closeModal();
-      return;
-    }
-    if (key === 'Tab') {
-      trapFocus(e);
       return;
     }
     if (document.activeElement === searchInput && (key === 'ArrowDown' || key === 'ArrowUp')) {
